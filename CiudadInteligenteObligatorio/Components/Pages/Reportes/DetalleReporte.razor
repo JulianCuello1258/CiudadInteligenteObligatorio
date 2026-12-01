@@ -1,8 +1,7 @@
-﻿@page "/reportes/{Id:int}"
+@page "/reportes/{Id:int}"
 @inject ReporteApiService ReporteService
 @rendermode InteractiveServer
 @using CiudadInteligenteObligatorio.Service
-@using CiudadInteligenteObligatorio.Models
 
 <h3>Reporte @Id</h3>
 
@@ -18,29 +17,54 @@ else
 {
     <div class="card mb-3">
         <div class="card-body">
-            <h5>Imagen</h5>
-            <p class="card-text">Categoría: @reporte.NombreCategoria</p>
-            <p class="card-text">Descripcion: @reporte.Descripcion</p>
-            <p class="card-text">Ubicacion: @reporte.Direccion - @reporte.Barrio</p>
+            <p class="card-text">Categoría: @reporte.Categoria · @reporte.TipoProblema</p>
+            <p class="card-text">Descripción: @reporte.Descripcion</p>
+            <p class="card-text">Ubicación: @reporte.Direccion - @reporte.Barrio</p>
             <p class="card-text">Prioridad: @reporte.Prioridad</p>
             <p class="card-text">Estado: @reporte.Estado</p>
-            <p class="card-text">Fecha: @reporte.FechaCreacion.ToString("dd/MM/yyyy HH:mm")</p>
+            <p class="card-text">Autor: @reporte.Autor</p>
+            <p class="card-text">Fecha: @reporte.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</p>
             @if (reporte.FechaSolucion.HasValue)
             {
-                var demora = reporte.FechaSolucion.Value - reporte.FechaCreacion;
+                var demora = reporte.FechaSolucion.Value - reporte.FechaRegistro;
                 <p>Tiempo de resolución: @demora.Days días y @demora.Hours horas</p>
             }
         </div>
     </div>
-    @* Activar cuando LineaTiempoReporte tenga el parámetro Historial *@
-    @* <LineaTiempoReporte Historial="reporte.Historial" /> *@
+
+    @if (reporte.Fotos.Count > 0)
+    {
+        <h5>Fotos</h5>
+        <div class="mb-3">
+            @foreach (var foto in reporte.Fotos)
+            {
+                <img src="@foto" class="img-thumbnail me-2" style="max-height:160px" />
+            }
+        </div>
+    }
+
+    <h5>Historial</h5>
+    @foreach (var h in reporte.Historial)
+    {
+        <div class="small border-bottom py-1">
+            @h.FechaRegistro.ToString("dd/MM/yyyy HH:mm") · @h.Tipo · @h.Usuario
+            @if (!string.IsNullOrEmpty(h.EstadoNuevo))
+            {
+                <span> · @h.EstadoAnterior → @h.EstadoNuevo</span>
+            }
+            @if (!string.IsNullOrEmpty(h.Descripcion))
+            {
+                <div class="text-muted">@h.Descripcion</div>
+            }
+        </div>
+    }
 }
 
 @code {
     [Parameter]
     public int Id { get; set; }
 
-    private Reporte? reporte;
+    private ReporteReadDto? reporte;
     private bool cargando = true;
 
     protected override async Task OnParametersSetAsync()

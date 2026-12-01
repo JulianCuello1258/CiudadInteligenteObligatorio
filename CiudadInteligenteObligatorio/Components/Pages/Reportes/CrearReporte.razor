@@ -1,4 +1,4 @@
-﻿@page "/reportes/nuevo"
+@page "/reportes/nuevo"
 @using CiudadInteligenteObligatorio.Models
 @using CiudadInteligenteObligatorio.Service
 @rendermode InteractiveServer
@@ -11,6 +11,19 @@
 {
     <div class="alert alert-danger">@mensaje</div>
 }
+
+<div class="mb-3">
+    <label>Foto del problema (la IA completa el formulario por vos)</label>
+    <InputFile OnChange="AnalizarFoto" accept="image/jpeg,image/png,image/webp" class="form-control" />
+    @if (analizando)
+    {
+        <div class="small text-muted">Analizando imagen...</div>
+    }
+    @if (errorIA != null)
+    {
+        <div class="text-danger small">@errorIA</div>
+    }
+</div>
 
 <EditForm Model="reporte" OnValidSubmit="GuardarReporte">
     <DataAnnotationsValidator />
@@ -26,17 +39,17 @@
     <ValidationMessage For="@(() => reporte.CategoriaId)" />
 
     <label class="mt-3">Tipo de problema</label>
-    <InputSelect @bind-Value="reporte.TipoProblema" class="form-select" disabled="@(categoriaSeleccionada == null)">
-        <option value="">Seleccione un tipo de problema</option>
+    <InputSelect @bind-Value="reporte.TipoProblemaId" class="form-select" disabled="@(categoriaSeleccionada == null)">
+        <option value="0">Seleccione un tipo de problema</option>
         @if (categoriaSeleccionada != null)
         {
             @foreach (var tipoProblema in categoriaSeleccionada.Tipos)
             {
-                <option value="@tipoProblema.Nombre">@tipoProblema.Nombre</option>
+                <option value="@tipoProblema.Id">@tipoProblema.Nombre</option>
             }
         }
     </InputSelect>
-    <ValidationMessage For="@(() => reporte.TipoProblema)" />
+    <ValidationMessage For="@(() => reporte.TipoProblemaId)" />
 
     <label class="mt-3">Descripción</label>
     <InputTextArea @bind-Value="reporte.Descripcion" class="form-control" rows="4" placeholder="Descripción del reporte" />
@@ -47,14 +60,14 @@
     <ValidationMessage For="@(() => reporte.Direccion)" />
 
     <label class="mt-3">Barrio</label>
-    <InputSelect @bind-Value="reporte.Barrio" class="form-select">
-        <option value="">Seleccione un barrio</option>
+    <InputSelect @bind-Value="reporte.BarrioId" class="form-select">
+        <option value="0">Seleccione un barrio</option>
         @foreach (var barrio in barrios)
         {
-            <option value="@barrio.Nombre">@barrio.Nombre</option>
+            <option value="@barrio.Id">@barrio.Nombre</option>
         }
     </InputSelect>
-    <ValidationMessage For="@(() => reporte.Barrio)" />
+    <ValidationMessage For="@(() => reporte.BarrioId)" />
 
     <label class="mt-3">Razón (opcional)</label>
     <InputText @bind-Value="reporte.Razon" class="form-control" placeholder="Ej: Raíces" />
@@ -85,8 +98,10 @@
     private const int maxFotos = 5;
     private const long maxTamanio = 5 * 1024 * 1024; // 5 MB
     private string? errorFotos;
+    private string? errorIA;
     private string? mensaje;
     private bool guardando = false;
+    private bool analizando = false;
 
     protected override async Task OnInitializedAsync()
     {
@@ -133,9 +148,43 @@
     private void CargarCategorias()
     {
         categoriaSeleccionada = categorias.FirstOrDefault(c => c.Id == reporte.CategoriaId);
-        reporte.TipoProblema = "";
+        reporte.TipoProblemaId = 0;
     }
 
+    private async Task AnalizarFoto(InputFileChangeEventArgs e)
+    {
+        analizando = true;
+        errorIA = null;
+        try
+        {
+            var sugerencia = await reporteApiService.AnalizarImagenAsync(e.File);
+            if (sugerencia != null)
+            {
+                if (sugerencia.CategoriaId != null)
+                {
+                    reporte.CategoriaId = sugerencia.CategoriaId.Value;
+                    CargarCategorias(); // carga los tipos de esa categoría
+                }
+                if (sugerencia.TipoProblemaId != null)
+                {
+                    reporte.TipoProblemaId = sugerencia.TipoProblemaId.Value;
+                }
+                if (!string.IsNullOrWhiteSpace(sugerencia.Descripcion))
+                {
+                    reporte.Descripcion = sugerencia.Descripcion;
+                }
+            }
+        }
+        catch (Exception)
+        {
+            // Si falla la IA, el formulario sigue funcionando a mano
+            errorIA = "No se pudo analizar la imagen (máx. 2 MB, JPG/PNG/WEBP). Completá el formulario a mano.";
+        }
+        finally
+        {
+            analizando = false;
+        }
+    }
 
     private async Task GuardarReporte()
     {
@@ -154,14 +203,14 @@
                 await reporteApiService.UploadFotosAsync(nuevo.Id, imagen);
             }
             Navigation.NavigateTo($"/reportes/{idCreado}");
-        } 
+        }
         catch (Exception)
         {
             if (idCreado != null)
             {
                 mensaje = $"Error al subir la imagen. El reporte se creó ({idCreado}), pero no se pudo subir la imagen.";
             }
-            else 
+            else
             {
                 mensaje = "Error al crear el reporte.";
             }

@@ -1,11 +1,11 @@
-﻿@page "/reportes"
+@page "/reportes"
 @rendermode InteractiveServer
 @using CiudadInteligenteObligatorio.Models
 @using CiudadInteligenteObligatorio.Service
 @inject ReporteApiService reporteApiService
 @inject NavigationManager Navigation
 
-<h3>ListaReportes</h3>
+<h3>Reportes</h3>
 
 <a href="/reportes/nuevo" class="btn btn-primary mb-3">Nuevo Reporte</a>
 
@@ -17,14 +17,14 @@ else if (error != null)
 {
     <p class="text-danger">@error</p>
 }
-else if (busqueda.RepXPagina.Count == 0)
+else if (busqueda.Items.Count == 0)
 {
     <p>No hay reportes que coincidan con la busqueda.</p>
 }
 else
 {
     <p>Total: @busqueda.Total reportes</p>
-    @foreach (var reporte in busqueda.RepXPagina)
+    @foreach (var reporte in busqueda.Items)
     {
         <ReporteCard Reporte="reporte" OnVerDetalle="VerDetalle" />
     }
@@ -38,12 +38,13 @@ else
     private FiltroReportes filtro = new();
     private bool Cargando = true;
     private string? error;
-    private PaginaResultado<Reporte> busqueda = new();
+    private PaginaResultado busqueda = new();
 
     protected override async Task OnInitializedAsync()
     {
         await CargarReportes();
     }
+
     public async Task CargarReportes()
     {
         Cargando = true;
@@ -54,18 +55,12 @@ else
         }
         catch (HttpRequestException)
         {
-            error = $"No se pudo consultar con la API";
+            error = "No se pudo consultar con la API";
         }
         finally
         {
             Cargando = false;
         }
-    }
-
-    private async Task Buscar()
-    {
-        filtro.Pagina = 1;
-        await CargarReportes();
     }
 
     private async Task Siguiente()
@@ -84,5 +79,4 @@ else
     {
         Navigation.NavigateTo($"/reportes/{id}");
     }
-
 }

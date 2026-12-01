@@ -5,24 +5,30 @@
 
         public int Id { get; set; }
         public int CategoriaId { get; set; }
-        public Categoria? Categoria { get; set; }
-        public string TipoProblema { get; set; } = string.Empty;
+        public int TipoProblemaId { get; set; }
+        public TipoProblema? TipoProblema { get; set; }
         public string Descripcion { get; set; } = string.Empty;
-        public string Direccion { get; set; } = string.Empty;
-        public string Barrio { get; set; } = string.Empty;
+        public Categoria? Categoria { get; set; }
+
+        public int BarrioId { get; set; }
+        public Barrio? Barrio { get; set; }
         public double? Latitud { get; set; }
         public double? Longitud { get; set; }
+
         public string Razon { get; set; } = string.Empty;
         public string Prioridad { get; set; } = string.Empty;
         public string Estado { get; set; } = "Reportado";
         public bool Reabierto { get; set; }
+        public string Direccion { get; set; } = string.Empty;
+
         public string MotivoRechazo { get; set; } = string.Empty;
         public bool? Resultado { get; set; }
        
         public int AutorId { get; set; }
         public Usuario? Autor { get; set; }
         public int? ReportePrincipalId { get; set; }
-        public Reporte ReportePrincipal { get; set; }
+        public Reporte? ReportePrincipal { get; set; }
+
         public int? ObraId { get; set; }
         public Obra? Obra { get; set; }
         public DateTime FechaRegistro { get; set; } = DateTime.Now;
