@@ -1,8 +1,13 @@
-﻿@page "/registro"
+@page "/registro"
 
-<div class="container d-flex justify-content-center align-items-center vh-100">
-    <div class="card shadow p-4" style="width: 100%; max-width: 450px;">
-        <h3 class="text-center mb-4">Crear una cuenta</h3>
+<PageTitle>Registro - Colonia Ciudad Inteligente</PageTitle>
+
+<div class="inst-auth-wrap">
+    <div class="inst-auth-card">
+        <div class="inst-auth-kicker">Alta de Usuario</div>
+        <h3 class="mb-1">Crear una cuenta</h3>
+        <p class="text-muted small mb-4">Complete el formulario para habilitar su acceso al sistema.</p>
+
         <form>
             <div class="mb-3">
                 <label for="regNombre" class="form-label">Nombre completo</label>
@@ -21,7 +26,7 @@
                 <input type="password" class="form-control" id="regPasswordConfirm" required placeholder="Confirma tu contraseña">
             </div>
             <button type="submit" class="btn btn-primary w-100">Registrarse</button>
-            <p class="text-center mt-3 mb-0">
+            <p class="text-center small text-muted mt-3 mb-0 pt-3 border-top">
                 ¿Ya tienes cuenta? <a href="/login">Inicia sesión</a>
             </p>
         </form>

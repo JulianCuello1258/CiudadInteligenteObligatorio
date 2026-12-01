@@ -1,10 +1,88 @@
-﻿@page "/"
+@page "/"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Inicio - Colonia Ciudad Inteligente</PageTitle>
 
-<h1>Bienvenido a Colonia Ciudad Inteligente</h1>
-<div class="row">
-    <div class="col-md-12">
-        <p>¡Esta es nuestra comunidad donde los ciudadanos pueden interactuar y reportar problemas en nuestra ciudad!</p>
+<section class="inst-hero">
+    <span class="inst-hero-badge">Portal Ciudadano · Gestión de Incidencias</span>
+    <h1>Bienvenido a Colonia Ciudad Inteligente</h1>
+    <p>
+        Plataforma oficial de participación y gestión ciudadana donde los vecinos pueden registrar,
+        consultar y realizar el seguimiento de problemas en la vía pública y servicios de la ciudad.
+    </p>
+</section>
+
+<section aria-label="Servicios disponibles">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="inst-service-card">
+                <div>
+                    <div class="inst-service-code">Gestión 01</div>
+                    <h2>Ingresar Reporte</h2>
+                    <p>Registre un nuevo inconveniente urbano indicando ubicación, categoría y documentación fotográfica.</p>
+                </div>
+                <div>
+                    <a href="/reportes/nuevo" class="btn btn-primary btn-sm">Nuevo Reporte</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="inst-service-card">
+                <div>
+                    <div class="inst-service-code">Consulta 02</div>
+                    <h2>Listado de Reportes</h2>
+                    <p>Consulte el estado de las solicitudes registradas, su barrio correspondiente y el historial de avances.</p>
+                </div>
+                <div>
+                    <a href="/reportes" class="btn btn-outline-primary btn-sm">Ver Reportes</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="inst-service-card">
+                <div>
+                    <div class="inst-service-code">Acceso 03</div>
+                    <h2>Cuenta Ciudadana</h2>
+                    <p>Inicie sesión o regístrese para acceder a las herramientas del portal con su usuario personal.</p>
+                </div>
+                <div>
+                    <a href="/Login" class="btn btn-secondary btn-sm">Iniciar Sesión</a>
+                </div>
+            </div>
+        </div>
     </div>
-</div>
+</section>
+
+<section class="inst-info-strip" aria-label="Información del procedimiento">
+    <div class="inst-info-strip-title">Procedimiento de Atención</div>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="d-flex align-items-start">
+                <span class="inst-step-num">1</span>
+                <div>
+                    <strong class="d-block small">Registro de la solicitud</strong>
+                    <span class="small text-muted">Complete los datos del problema y adjunte fotografías de respaldo si lo desea.</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="d-flex align-items-start">
+                <span class="inst-step-num">2</span>
+                <div>
+                    <strong class="d-block small">Evaluación y asignación</strong>
+                    <span class="small text-muted">El reporte queda catalogado por área y barrio para su correspondiente seguimiento.</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="d-flex align-items-start">
+                <span class="inst-step-num">3</span>
+                <div>
+                    <strong class="d-block small">Seguimiento transparente</strong>
+                    <span class="small text-muted">Consulte en todo momento la ficha del expediente y su historial de cambios.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -2,47 +2,94 @@
     position: relative;
     display: flex;
     flex-direction: column;
+    min-height: 100vh;
 }
 
 main {
     flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background-color: #f4f6f9;
+}
+
+.content {
+    flex: 1;
 }
 
 .sidebar {
-    background-image: linear-gradient(180deg, rgb(5, 39, 103) 0%, #3a0647 70%);
+    background-color: #002347;
+    border-right: 1px solid #001a35;
 }
 
 .top-row {
-    background-color: #f7f7f7;
-    border-bottom: 1px solid #d6d5d5;
-    justify-content: flex-end;
-    height: 3.5rem;
+    background-color: #ffffff;
+    border-top: 3px solid #003366;
+    border-bottom: 1px solid #d5dce4;
+    justify-content: space-between;
+    min-height: 3.75rem;
     display: flex;
     align-items: center;
+    gap: 1rem;
+}
+
+.top-row-context {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #334e68;
+    letter-spacing: 0.01em;
+}
+
+.top-row-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background-color: #c49a2c;
+    flex-shrink: 0;
+}
+
+.top-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
 }
 
     .top-row ::deep a, .top-row ::deep .btn-link {
         white-space: nowrap;
-        margin-left: 1.5rem;
         text-decoration: none;
     }
 
-    .top-row ::deep a:hover, .top-row ::deep .btn-link:hover {
-        text-decoration: underline;
+    .top-row ::deep a.btn:hover {
+        text-decoration: none;
     }
 
-    .top-row ::deep a:first-child {
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
+.inst-footer {
+    background-color: #ffffff;
+    border-top: 1px solid #d5dce4;
+    padding-top: 0.9rem;
+    padding-bottom: 0.9rem;
+    font-size: 0.8rem;
+    color: #52606d;
+}
+
+.inst-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
 
 @media (max-width: 640.98px) {
     .top-row {
         justify-content: space-between;
     }
 
-    .top-row ::deep a, .top-row ::deep .btn-link {
-        margin-left: 0;
+    .top-row-context span:last-child {
+        font-size: 0.78rem;
     }
 }
 
@@ -52,47 +99,44 @@ main {
     }
 
     .sidebar {
-        width: 250px;
+        width: 260px;
         height: 100vh;
         position: sticky;
         top: 0;
+        flex-shrink: 0;
     }
 
     .top-row {
         position: sticky;
         top: 0;
-        z-index: 1;
+        z-index: 10;
     }
 
-    .top-row.auth ::deep a:first-child {
-        flex: 1;
-        text-align: right;
-        width: 0;
-    }
-
-    .top-row, article {
+    .top-row, article, .inst-footer {
         padding-left: 2rem !important;
-        padding-right: 1.5rem !important;
+        padding-right: 2rem !important;
     }
 }
 
 #blazor-error-ui {
     color-scheme: light only;
-    background: lightyellow;
+    background: #fffbeb;
+    border-top: 2px solid #c49a2c;
     bottom: 0;
-    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.12);
     box-sizing: border-box;
     display: none;
     left: 0;
-    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    padding: 0.65rem 1.25rem 0.75rem 1.25rem;
     position: fixed;
     width: 100%;
     z-index: 1000;
+    font-size: 0.9rem;
 }
 
     #blazor-error-ui .dismiss {
         cursor: pointer;
         position: absolute;
         right: 0.75rem;
-        top: 0.5rem;
+        top: 0.55rem;
     }

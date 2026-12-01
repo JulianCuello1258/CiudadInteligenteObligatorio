@@ -1,8 +1,17 @@
-<div class="card mb-2">
-    <div class="card-body">
-        <h5 class="card-title">@Reporte.Id · @Reporte.Categoria</h5>
-        <p class="card-text">@Reporte.TipoProblema · @Reporte.Barrio</p>
-        <p class="card-text">@Reporte.Estado · @Reporte.FechaRegistro.ToString("dd/MM/yyyy")</p>
+<div class="inst-record-card">
+    <div class="inst-record-header">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="inst-record-id">#@Reporte.Id</span>
+            <h5 class="inst-record-title">@Reporte.Categoria</h5>
+        </div>
+        <span class="inst-status-pill">@Reporte.Estado</span>
+    </div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="inst-record-meta">
+            <span><strong>Tipo:</strong> @Reporte.TipoProblema</span>
+            <span><strong>Barrio:</strong> @Reporte.Barrio</span>
+            <span><strong>Fecha:</strong> @Reporte.FechaRegistro.ToString("dd/MM/yyyy")</span>
+        </div>
         <button class="btn btn-outline-primary btn-sm" @onclick="() => OnVerDetalle.InvokeAsync(Reporte.Id)">Ver detalle</button>
     </div>
 </div>

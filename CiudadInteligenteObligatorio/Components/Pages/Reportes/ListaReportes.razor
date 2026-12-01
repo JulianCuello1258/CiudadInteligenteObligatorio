@@ -5,33 +5,50 @@
 @inject ReporteApiService reporteApiService
 @inject NavigationManager Navigation
 
-<h3>Reportes</h3>
+<PageTitle>Reportes - Colonia Ciudad Inteligente</PageTitle>
 
-<a href="/reportes/nuevo" class="btn btn-primary mb-3">Nuevo Reporte</a>
+<div class="inst-page-header">
+    <div>
+        <span class="inst-page-kicker">Registro Público de Incidencias</span>
+        <h3 class="inst-page-title">Reportes</h3>
+        <p class="inst-page-subtitle">Listado oficial de reportes ciudadanos ingresados en el sistema.</p>
+    </div>
+    <a href="/reportes/nuevo" class="btn btn-primary">Nuevo Reporte</a>
+</div>
 
 @if (Cargando)
 {
-    <p>Cargando reportes...</p>
+    <div class="inst-state-box">
+        <p class="mb-0">Cargando reportes...</p>
+    </div>
 }
 else if (error != null)
 {
-    <p class="text-danger">@error</p>
+    <div class="alert alert-danger">@error</div>
 }
 else if (busqueda.Items.Count == 0)
 {
-    <p>No hay reportes que coincidan con la busqueda.</p>
+    <div class="inst-state-box">
+        <p class="mb-0">No hay reportes que coincidan con la busqueda.</p>
+    </div>
 }
 else
 {
-    <p>Total: @busqueda.Total reportes</p>
+    <div class="inst-toolbar">
+        <span>Total: <strong>@busqueda.Total</strong> reportes</span>
+        <span>Página <strong>@busqueda.Pagina</strong> de <strong>@busqueda.TotalPaginas</strong></span>
+    </div>
+
     @foreach (var reporte in busqueda.Items)
     {
         <ReporteCard Reporte="reporte" OnVerDetalle="VerDetalle" />
     }
 
-    <button class="btn btn-secondary" disabled="@(filtro.Pagina == 1)" @onclick="Anterior">Anterior</button>
-    <span> Página @busqueda.Pagina de @busqueda.TotalPaginas </span>
-    <button class="btn btn-secondary" disabled="@(filtro.Pagina >= busqueda.TotalPaginas)" @onclick="Siguiente">Siguiente</button>
+    <div class="inst-pagination">
+        <button class="btn btn-secondary btn-sm" disabled="@(filtro.Pagina == 1)" @onclick="Anterior">Anterior</button>
+        <span class="inst-pagination-info">Página @busqueda.Pagina de @busqueda.TotalPaginas</span>
+        <button class="btn btn-secondary btn-sm" disabled="@(filtro.Pagina >= busqueda.TotalPaginas)" @onclick="Siguiente">Siguiente</button>
+    </div>
 }
 
 @code {
