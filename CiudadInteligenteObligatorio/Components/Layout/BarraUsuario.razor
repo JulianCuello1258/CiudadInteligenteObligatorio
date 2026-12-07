@@ -1,0 +1,49 @@
+﻿@rendermode InteractiveServer
+@implements IDisposable
+@inject SesionUsuario sesion
+@inject NavigationManager Navigation
+
+@* Parte derecha de la barra superior: quién está logueado, o los botones para entrar *@
+
+@if (sesion.EstaLogueado)
+{
+    <div class="inst-user">
+        <div class="inst-user-text">
+            <span class="inst-user-name">@sesion.Nombre</span>
+            <span class="inst-user-role">@sesion.Rol</span>
+        </div>
+        <span class="inst-avatar" aria-hidden="true">@Estilos.Iniciales(sesion.Nombre)</span>
+        <button class="btn btn-secondary btn-sm" @onclick="CerrarSesion">Cerrar sesión</button>
+    </div>
+}
+else
+{
+    <a href="/registro" class="btn btn-secondary btn-sm">Registrarse</a>
+    <a href="/login" class="btn btn-primary btn-sm">Iniciar Sesión</a>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        sesion.Cambio += Actualizar;
+    }
+
+    // Después de un F5 recupera la sesión guardada en el navegador
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await sesion.RestaurarAsync();
+        }
+    }
+
+    private void Actualizar() => InvokeAsync(StateHasChanged);
+
+    private async Task CerrarSesion()
+    {
+        await sesion.CerrarAsync();
+        Navigation.NavigateTo("/login");
+    }
+
+    public void Dispose() => sesion.Cambio -= Actualizar;
+}

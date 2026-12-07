@@ -34,12 +34,15 @@ builder.Services.AddScoped<ICatalogoService, CatalogoService>();
 builder.Services.AddScoped<IReporteService, ReporteService>();
 builder.Services.AddScoped<IReporteRepository, ReporteRepository>();
 
-builder.Services.AddScoped<IChatRepository, ChatRepository>();
 builder.Services.AddScoped<IChatService, ChatService>();
 builder.Services.AddHttpClient<OpenRouterService>();
+builder.Services.AddHttpClient<UploadthingService>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+builder.Services.AddScoped<IUsuarioService, UsuarioService>();
+builder.Services.AddScoped<IRecursoService, RecursoService>();
+builder.Services.AddScoped<IRecursoRepository, RecursoRepository>();
 
 
 var jwtKey = builder.Configuration["Jwt_Key"]

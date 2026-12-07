@@ -11,7 +11,7 @@ namespace Obligatorio.Api.Data
         public DbSet<CodigoVerificacion> CodigosVerificacion { get; set; }
         public DbSet<Categoria> Categorias { get; set; }
         public DbSet<TipoProblema> TiposProblema { get; set; }
-        public DbSet<Barrio> Barrios { get; set; }
+
         public DbSet<Reporte> Reportes { get; set; }
         public DbSet<Foto> Fotos { get; set; }
         public DbSet<HistorialReporte> Historiales { get; set; }
@@ -21,7 +21,6 @@ namespace Obligatorio.Api.Data
         public DbSet<Recurso> Recursos { get; set; }
         public DbSet<Obra> Obras { get; set; }
         public DbSet<RegistroAuditoria> Auditoria { get; set; }
-        public DbSet<BotAnalizadorImg> BotAnalizadorImgs { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -30,18 +29,29 @@ namespace Obligatorio.Api.Data
             modelBuilder.Entity<Categoria>().HasData(
                 new Categoria { Id = 1, Nombre = "Alumbrado" },
                 new Categoria { Id = 2, Nombre = "Calles" },
-                new Categoria { Id = 3, Nombre = "Limpieza" }
+                new Categoria { Id = 3, Nombre = "Limpieza" },
+                new Categoria { Id = 4, Nombre = "Veredas" },
+                new Categoria { Id = 5, Nombre = "Cables" },
+                new Categoria { Id = 6, Nombre = "Espacios públicos" },
+                new Categoria { Id = 7, Nombre = "Tránsito" }
             );
             modelBuilder.Entity<TipoProblema>().HasData(
                 new TipoProblema { Id = 1, Nombre = "Foco quemado", CategoriaId = 1 },
                 new TipoProblema { Id = 2, Nombre = "Bache", CategoriaId = 2 },
-                new TipoProblema { Id = 3, Nombre = "Basura acumulada", CategoriaId = 3 }
+                new TipoProblema { Id = 3, Nombre = "Basura acumulada", CategoriaId = 3 },
+                new TipoProblema { Id = 4, Nombre = "Luminaria rota", CategoriaId = 1 },
+                new TipoProblema { Id = 5, Nombre = "Calle inundada", CategoriaId = 2 },
+                new TipoProblema { Id = 6, Nombre = "Contenedor desbordado", CategoriaId = 3 },
+                new TipoProblema { Id = 7, Nombre = "Vereda en mal estado", CategoriaId = 4 },
+                new TipoProblema { Id = 8, Nombre = "Baldosas levantadas por raíces", CategoriaId = 4 },
+                new TipoProblema { Id = 9, Nombre = "Cable caído", CategoriaId = 5 },
+                new TipoProblema { Id = 10, Nombre = "Cable colgando", CategoriaId = 5 },
+                new TipoProblema { Id = 11, Nombre = "Juegos o bancos rotos", CategoriaId = 6 },
+                new TipoProblema { Id = 12, Nombre = "Árbol caído", CategoriaId = 6 },
+                new TipoProblema { Id = 13, Nombre = "Semáforo apagado", CategoriaId = 7 },
+                new TipoProblema { Id = 14, Nombre = "Señal de tránsito dañada", CategoriaId = 7 }
             );
-            modelBuilder.Entity<Barrio>().HasData(
-                new Barrio { Id = 1, Nombre = "Centro" },
-                new Barrio { Id = 2, Nombre = "Cordón" },
-                new Barrio { Id = 3, Nombre = "Pocitos" }
-            );
+
             modelBuilder.Entity<Usuario>()
                 .HasIndex(u => u.Email)
                 .IsUnique();
@@ -62,6 +72,16 @@ namespace Obligatorio.Api.Data
                     Email = "ciudadano@prueba.com",
                     PasswordHash = "",
                     Rol = "Ciudadano",
+                    Activo = true,
+                    FechaRegistro = new DateTime(2026, 1, 1)
+                },
+                new Usuario
+                {
+                    Id = 6,
+                    Nombre = "Administrador",
+                    Email = "admin@ciudad.com",
+                    PasswordHash = "AQAAAAIAAYagAAAAEPFouBRXUrGw+Lcd0phoTuhLtJbMY+oTkTlNmEeOQaEiJkdMvWwlWGej1LBXHsYqyw==",
+                    Rol = "Administrador",
                     Activo = true,
                     FechaRegistro = new DateTime(2026, 1, 1)
                 }

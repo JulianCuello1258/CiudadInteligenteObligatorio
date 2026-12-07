@@ -6,18 +6,34 @@
     </div>
 
     <main>
-        <div class="top-row px-4">
-            <a href="/Login" class="btn btn-primary">Iniciar Sesión</a>
-        </div>
+        <header class="top-row px-4">
+            <div class="top-row-context">
+                <span class="top-row-dot" aria-hidden="true"></span>
+                <span>Portal de Atención y Gestión Ciudadana</span>
+            </div>
+            <div class="top-row-actions">
+                @* Muestra el usuario logueado o los botones de acceso (componente interactivo) *@
+                <BarraUsuario />
+            </div>
+        </header>
 
         <article class="content px-4">
-            @Body
+            <div class="inst-container">
+                @Body
+            </div>
         </article>
+
+        <footer class="inst-footer px-4">
+            <div class="inst-container inst-footer-inner">
+                <span>Colonia Ciudad Inteligente · Sistema de Gestión de Problemas Urbanos</span>
+                <span>Atención Ciudadana</span>
+            </div>
+        </footer>
     </main>
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
+    Ha ocurrido un error inesperado.
+    <a href="." class="reload">Recargar</a>
     <span class="dismiss">🗙</span>
 </div>

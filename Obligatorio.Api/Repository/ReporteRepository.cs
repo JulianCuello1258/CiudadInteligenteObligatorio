@@ -17,25 +17,31 @@ namespace Obligatorio.Api.Repository
 
         public async Task<PaginaResultado> BuscarAsync(
             int? categoriaId,
-            int? barrioId,
             int? autorId,
             int pagina,
             int tamanio,
             string? estado,
             string? prioridad,
             DateTime? fechaDesde,
-            DateTime? fechaHasta)
+            DateTime? fechaHasta,
+            string ordenarPor,
+            bool descendente,
+            int usuarioActualId,
+            bool esAdministrador)
         {
             IQueryable<Reporte> query = _context.Reportes.AsNoTracking();
+
+            // Un reporte rechazado solo lo ven los administradores y su autor en "Mis reportes"
+            bool esMisReportes = autorId.HasValue && autorId.Value == usuarioActualId;
+
+            if (!esAdministrador && !esMisReportes)
+            {
+                query = query.Where(r => r.Estado != "Rechazado");
+            }
 
             if (categoriaId.HasValue)
             {
                 query = query.Where(r => r.CategoriaId == categoriaId.Value);
-            }
-
-            if (barrioId.HasValue)
-            {
-                query = query.Where(r => r.BarrioId == barrioId.Value);
             }
 
             if (autorId.HasValue)
@@ -67,7 +73,21 @@ namespace Obligatorio.Api.Repository
 
             int total = await query.CountAsync();
 
-            query = query.OrderByDescending(r => r.FechaRegistro).ThenBy(r => r.Id);
+            // Ordenar por fecha, estado o categoría (se puede combinar con los filtros)
+            IOrderedQueryable<Reporte> ordenada = ordenarPor switch
+            {
+                "estado" => descendente
+                    ? query.OrderByDescending(r => r.Estado)
+                    : query.OrderBy(r => r.Estado),
+                "categoria" => descendente
+                    ? query.OrderByDescending(r => r.Categoria!.Nombre)
+                    : query.OrderBy(r => r.Categoria!.Nombre),
+                _ => descendente
+                    ? query.OrderByDescending(r => r.FechaRegistro)
+                    : query.OrderBy(r => r.FechaRegistro)
+            };
+
+            query = ordenada.ThenBy(r => r.Id);
 
             int salto = (pagina - 1) * tamanio;
 
@@ -79,10 +99,10 @@ namespace Obligatorio.Api.Repository
                     Id = r.Id,
                     CategoriaId = r.CategoriaId,
                     Categoria = r.Categoria!.Nombre,
+                    TipoProblemaId = r.TipoProblemaId,
                     TipoProblema = r.TipoProblema!.Nombre,
                     Descripcion = r.Descripcion,
                     Direccion = r.Direccion,
-                    Barrio = r.Barrio!.Nombre,
                     Latitud = r.Latitud,
                     Longitud = r.Longitud,
                     Razon = r.Razon,
@@ -91,9 +111,22 @@ namespace Obligatorio.Api.Repository
                     Reabierto = r.Reabierto,
                     MotivoRechazo = r.MotivoRechazo,
                     Autor = r.Autor!.Nombre,
+                    AutorId = r.AutorId,
                     FechaRegistro = r.FechaRegistro,
                     FechaSolucion = r.FechaSolucion,
-                    Fotos = r.Fotos.Select(f => f.Url).ToList()
+                    ResultadoEsperado = r.Resultado,
+                    ReportePrincipalId = r.ReportePrincipalId,
+                    ObraId = r.ObraId,
+                    Fotos = r.Fotos.Select(f => new FotoReadDto
+                    {
+                        Id = f.Id,
+                        Url = f.Url,
+                        Verificada = f.Verificada,
+                        Autor = f.Usuario!.Nombre,
+                        FechaRegistro = f.FechaRegistro,
+                        Latitud = f.Latitud,
+                        Longitud = f.Longitud
+                    }).ToList()
                 })
                 .ToListAsync();
 
@@ -112,9 +145,9 @@ namespace Obligatorio.Api.Repository
             return await _context.Reportes
                 .Include(r => r.Categoria)
                 .Include(r => r.TipoProblema)
-                .Include(r => r.Barrio)
                 .Include(r => r.Autor)
                 .Include(r => r.Fotos)
+                    .ThenInclude(f => f.Usuario)
                 .Include(r => r.Historial)
                     .ThenInclude(h => h.Usuario)
                 .FirstOrDefaultAsync(r => r.Id == id);
@@ -124,6 +157,40 @@ namespace Obligatorio.Api.Repository
         {
             await _context.Reportes.AddAsync(reporte);
             await _context.SaveChangesAsync();
+        }
+
+        public async Task<int> ContarFotosAsync(int reporteId)
+        {
+            return await _context.Fotos.CountAsync(f => f.ReporteId == reporteId);
+        }
+
+        public async Task AddFotosAsync(List<Foto> fotos)
+        {
+            await _context.Fotos.AddRangeAsync(fotos);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task UpdateAsync(Reporte reporte)
+        {
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<List<int>> GetDuplicadosAsync(int reporteId)
+        {
+            return await _context.Reportes
+                .Where(r => r.ReportePrincipalId == reporteId)
+                .Select(r => r.Id)
+                .ToListAsync();
+        }
+
+        public async Task<bool> TieneEmpleadosAsync(int reporteId)
+        {
+            return await _context.AsignacionesEmpleado.AnyAsync(r => r.ReporteId == reporteId && r.Activa);
+        }
+
+        public async Task<bool> EmpleadoAsignadoAsync(int reporteId, int empleadoId)
+        {
+            return await _context.AsignacionesEmpleado.AnyAsync(r => r.ReporteId == reporteId && r.EmpleadoId == empleadoId && r.Activa);
         }
     }
 }

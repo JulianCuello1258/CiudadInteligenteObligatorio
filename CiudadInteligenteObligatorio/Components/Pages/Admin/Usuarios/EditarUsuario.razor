@@ -1,5 +1,243 @@
-﻿<h3>EditarUsuario</h3>
+﻿@page "/admin/usuarios/nuevo"
+@page "/admin/usuarios/{Id:int}/editar"
+@rendermode InteractiveServer
+@inject UsuarioApiService usuarioApiService
+@inject NavigationManager Navigation
+
+<PageTitle>@(EsNuevo ? "Nuevo Usuario" : "Editar Usuario") - Colonia Ciudad Inteligente</PageTitle>
+
+@* Crear usa UsuarioCreateDto (con email y contraseña). Editar usa UsuarioUpdateDto (sin email ni contraseña). *@
+
+<RequiereRol Roles="Administrador" OnListo="Cargar">
+    <div class="inst-page-header">
+        <div>
+            <span class="inst-page-kicker">Usuarios</span>
+            <h3 class="inst-page-title">@(EsNuevo ? "Nuevo Usuario" : $"Editar Usuario N° {Id}")</h3>
+            <p class="inst-page-subtitle">@(EsNuevo ? "Alta de empleados y administradores: nombre, área, cargo y correo. Los ciudadanos se registran solos." : "El correo y la contraseña no se modifican desde acá. Los cambios de rol, área o cargo quedan en la auditoría.")</p>
+        </div>
+        <a href="/admin/usuarios" class="btn btn-secondary btn-sm">Volver al listado</a>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="inst-state-box">
+            <p class="mb-0">Cargando...</p>
+        </div>
+    }
+    else
+    {
+        @if (error != null)
+        {
+            <div class="alert alert-danger">@error</div>
+        }
+
+        <div class="inst-card inst-card-accent">
+            <div class="inst-card-header">
+                <span>Datos del usuario</span>
+            </div>
+            <div class="inst-card-body">
+                @if (EsNuevo)
+                {
+                    <EditForm Model="nuevo" OnValidSubmit="Crear">
+                        <DataAnnotationsValidator />
+
+                        <div class="inst-section-title">Datos personales</div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="inst-label">Nombre completo</label>
+                                <InputText @bind-Value="nuevo.Nombre" class="form-control" />
+                                <ValidationMessage For="@(() => nuevo.Nombre)" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="inst-label">Correo electrónico</label>
+                                <InputText type="email" @bind-Value="nuevo.Email" class="form-control" />
+                                <ValidationMessage For="@(() => nuevo.Email)" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="inst-label">Contraseña inicial</label>
+                                <InputText type="password" @bind-Value="nuevo.Password" class="form-control" placeholder="Mínimo 8 caracteres" />
+                                <ValidationMessage For="@(() => nuevo.Password)" />
+                            </div>
+                        </div>
+
+                        <div class="inst-section-title">Rol en el sistema</div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="inst-label">Rol</label>
+                                <InputSelect @bind-Value="nuevo.Rol" class="form-select">
+                                    <option value="Empleado">Empleado</option>
+                                    <option value="Administrador">Administrador</option>
+                                </InputSelect>
+                                <ValidationMessage For="@(() => nuevo.Rol)" />
+                            </div>
+                            <div class="col-md-6"></div>
+                            <div class="col-md-6">
+                                <label class="inst-label">Área</label>
+                                <InputText @bind-Value="nuevo.Area" class="form-control" placeholder="Ej: Alumbrado público" />
+                                <ValidationMessage For="@(() => nuevo.Area)" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="inst-label">Cargo</label>
+                                <InputText @bind-Value="nuevo.Cargo" class="form-control" placeholder="Ej: Electricista" />
+                                <ValidationMessage For="@(() => nuevo.Cargo)" />
+                            </div>
+                        </div>
+
+                        <div class="inst-form-actions">
+                            <a href="/admin/usuarios" class="btn btn-secondary">Cancelar</a>
+                            <button type="submit" class="btn btn-primary" disabled="@guardando">
+                                @(guardando ? "Guardando..." : "Crear usuario")
+                            </button>
+                        </div>
+                    </EditForm>
+                }
+                else
+                {
+                    <div class="inst-toolbar">
+                        <span>Correo: <strong>@email</strong></span>
+                    </div>
+
+                    <EditForm Model="edicion" OnValidSubmit="Actualizar">
+                        <DataAnnotationsValidator />
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="inst-label">Nombre completo</label>
+                                <InputText @bind-Value="edicion.Nombre" class="form-control" />
+                                <ValidationMessage For="@(() => edicion.Nombre)" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="inst-label">Rol</label>
+                                <InputSelect @bind-Value="edicion.Rol" class="form-select">
+                                    @foreach (var rol in Constantes.Roles)
+                                    {
+                                        <option value="@rol">@rol</option>
+                                    }
+                                </InputSelect>
+                                <ValidationMessage For="@(() => edicion.Rol)" />
+                            </div>
+                            <div class="col-md-3"></div>
+                            <div class="col-md-6">
+                                <label class="inst-label">Área</label>
+                                <InputText @bind-Value="edicion.Area" class="form-control" />
+                                <ValidationMessage For="@(() => edicion.Area)" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="inst-label">Cargo</label>
+                                <InputText @bind-Value="edicion.Cargo" class="form-control" />
+                                <ValidationMessage For="@(() => edicion.Cargo)" />
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <InputCheckbox @bind-Value="edicion.Activo" class="form-check-input" id="activo" />
+                                    <label class="form-check-label" for="activo">Usuario activo (puede iniciar sesión)</label>
+                                </div>
+                                <div class="inst-help">Al desactivarlo no puede iniciar sesión, pero sus registros se conservan. No se puede desactivar a un empleado que lidera un reporte en curso: primero cambiá el líder.</div>
+                            </div>
+                        </div>
+
+                        <div class="inst-form-actions">
+                            <a href="/admin/usuarios" class="btn btn-secondary">Cancelar</a>
+                            <button type="submit" class="btn btn-primary" disabled="@guardando">
+                                @(guardando ? "Guardando..." : "Guardar cambios")
+                            </button>
+                        </div>
+                    </EditForm>
+                }
+            </div>
+        </div>
+    }
+</RequiereRol>
 
 @code {
+    [Parameter]
+    public int Id { get; set; }
 
+    private bool EsNuevo => Id == 0;
+
+    private UsuarioCreateDto nuevo = new();
+    private UsuarioUpdateDto edicion = new();
+    private string email = "";
+    private bool cargando = true;
+    private bool guardando;
+    private string? error;
+
+    private async Task Cargar()
+    {
+        cargando = true;
+        try
+        {
+            if (!EsNuevo)
+            {
+                var usuario = await usuarioApiService.GetByIdAsync(Id);
+                email = usuario.Email;
+                edicion = new UsuarioUpdateDto
+                {
+                    Nombre = usuario.Nombre,
+                    Rol = usuario.Rol,
+                    Area = usuario.Area,
+                    Cargo = usuario.Cargo,
+                    Activo = usuario.Activo
+                };
+            }
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task Crear()
+    {
+        guardando = true;
+        error = null;
+        try
+        {
+            await usuarioApiService.CreateAsync(nuevo);
+            Navigation.NavigateTo("/admin/usuarios");
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message; // ej: 409 "El email ya está registrado."
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private async Task Actualizar()
+    {
+        guardando = true;
+        error = null;
+        try
+        {
+            await usuarioApiService.UpdateAsync(Id, edicion);
+            Navigation.NavigateTo("/admin/usuarios");
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
 }

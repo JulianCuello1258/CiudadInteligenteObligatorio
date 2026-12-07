@@ -2,7 +2,6 @@
 {
     public class Reporte
     {
-
         public int Id { get; set; }
         public int CategoriaId { get; set; }
         public int TipoProblemaId { get; set; }
@@ -10,8 +9,7 @@
         public string Descripcion { get; set; } = string.Empty;
         public Categoria? Categoria { get; set; }
 
-        public int BarrioId { get; set; }
-        public Barrio? Barrio { get; set; }
+
         public double? Latitud { get; set; }
         public double? Longitud { get; set; }
 

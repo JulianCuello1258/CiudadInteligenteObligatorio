@@ -8,7 +8,7 @@
         public string TipoProblema { get; set; } = "";
         public string Descripcion { get; set; } = "";
         public string Direccion { get; set; } = "";
-        public string Barrio { get; set; } = "";
+
         public double? Latitud { get; set; }
         public double? Longitud { get; set; }
         public string Razon { get; set; } = "";

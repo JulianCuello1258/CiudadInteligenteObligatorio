@@ -1,5 +1,200 @@
-﻿<h3>DetalleObra</h3>
+﻿@page "/admin/obras/{Id:int}"
+@rendermode InteractiveServer
+@inject ObraApiService obraApiService
+@inject AuditoriaApiService auditoriaApiService
+@inject NavigationManager Navigation
+
+<PageTitle>Obra @Id - Colonia Ciudad Inteligente</PageTitle>
+
+<RequiereRol Roles="Administrador" OnListo="Cargar">
+    <div class="inst-page-header">
+        <div>
+            <span class="inst-page-kicker">Ficha de Obra · las obras finalizadas no se eliminan</span>
+            <h3 class="inst-page-title">@(obra?.Nombre ?? $"Obra N° {Id}")</h3>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/admin/obras/@Id/editar" class="btn btn-primary btn-sm">Editar</a>
+            <a href="/admin/obras" class="btn btn-secondary btn-sm">Volver al listado</a>
+        </div>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="inst-state-box">
+            <p class="mb-0">Cargando...</p>
+        </div>
+    }
+    else if (error != null)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+    else if (obra != null)
+    {
+        <div class="inst-card inst-card-accent mb-3">
+            <div class="inst-card-header">
+                <span>Datos de la obra</span>
+                <span class="@Estilos.Estado(obra.Estado)">@obra.Estado</span>
+            </div>
+            <div class="inst-card-body">
+                <div class="inst-detail-grid">
+                    <div class="inst-detail-field">
+                        <span class="inst-detail-label">Ubicación</span>
+                        <span class="inst-detail-value">@obra.Ubicacion</span>
+                    </div>
+                    <div class="inst-detail-field">
+                        <span class="inst-detail-label">Responsable</span>
+                        <span class="inst-detail-value">@obra.Responsable</span>
+                    </div>
+                    <div class="inst-detail-field">
+                        <span class="inst-detail-label">Inicio</span>
+                        <span class="inst-detail-value">@obra.FechaInicio.ToString("dd/MM/yyyy")</span>
+                    </div>
+                    <div class="inst-detail-field">
+                        <span class="inst-detail-label">Fin estimado</span>
+                        <span class="inst-detail-value">@obra.FinEstimado.ToString("dd/MM/yyyy")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="inst-card mb-3">
+            <div class="inst-card-header">
+                <span>Vincular un reporte a esta obra</span>
+            </div>
+            <div class="inst-card-body">
+                @if (errorVincular != null)
+                {
+                    <div class="alert alert-danger">@errorVincular</div>
+                }
+                <div class="d-flex gap-2 flex-wrap">
+                    <input type="number" class="form-control" style="max-width:220px" placeholder="N° de reporte" @bind="reporteAVincular" />
+                    <button class="btn btn-primary" @onclick="Vincular" disabled="@vinculando">Vincular</button>
+                </div>
+                <div class="inst-help">Usalo cuando varios reportes se resuelven con la misma obra (por ejemplo, muchos baches en una calle que se va a repavimentar).</div>
+            </div>
+        </div>
+
+        <div class="inst-toolbar">
+            <span>Reportes vinculados: <strong>@obra.Reportes.Count</strong></span>
+        </div>
+
+        @if (obra.Reportes.Count == 0)
+        {
+            <div class="inst-state-box">
+                <p class="mb-0">Todavía no hay reportes vinculados.</p>
+            </div>
+        }
+        @foreach (var reporte in obra.Reportes)
+        {
+            <ReporteCard Reporte="reporte" OnVerDetalle="VerReporte" MostrarAutor="true" />
+        }
+
+        @* Los cambios de estado de la obra quedan en el historial (registro de auditoría) *@
+        <div class="inst-section-title">Historial de la obra</div>
+        <div class="inst-card mb-3">
+            <div class="inst-card-body">
+                @if (historial.Count == 0)
+                {
+                    <p class="text-muted mb-0">@(errorHistorial ?? "Sin cambios registrados.")</p>
+                }
+                @foreach (var h in historial.OrderBy(x => x.FechaRegistro))
+                {
+                    <div class="inst-timeline-item">
+                        <div><strong>@h.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</strong> · @h.Accion · @h.Usuario</div>
+                        @if (!string.IsNullOrEmpty(h.ValorAnterior) || !string.IsNullOrEmpty(h.ValorNuevo))
+                        {
+                            <div class="text-muted mt-1">@h.ValorAnterior → @h.ValorNuevo</div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</RequiereRol>
 
 @code {
+    [Parameter]
+    public int Id { get; set; }
 
+    private ObraDto? obra;
+    private List<RegistroAuditoriaReadDto> historial = new();
+    private string? errorHistorial;
+    private int? reporteAVincular;
+    private bool cargando = true;
+    private bool vinculando;
+    private string? error;
+    private string? errorVincular;
+
+    private async Task Cargar()
+    {
+        cargando = true;
+        error = null;
+        try
+        {
+            obra = await obraApiService.GetByIdAsync(Id);
+            await CargarHistorial();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    // Si falla, la ficha de la obra igual se muestra
+    private async Task CargarHistorial()
+    {
+        errorHistorial = null;
+        try
+        {
+            var pagina = await auditoriaApiService.BuscarAsync(1, 100, "Obra", Id);
+            historial = pagina.Items;
+        }
+        catch (Exception)
+        {
+            errorHistorial = "No se pudo cargar el historial.";
+        }
+    }
+
+    private async Task Vincular()
+    {
+        errorVincular = null;
+        if (reporteAVincular == null || reporteAVincular <= 0)
+        {
+            errorVincular = "Ingresá un número de reporte válido.";
+            return;
+        }
+
+        vinculando = true;
+        try
+        {
+            await obraApiService.VincularReporteAsync(Id, reporteAVincular.Value);
+            reporteAVincular = null;
+            await Cargar();
+        }
+        catch (ApiException ex)
+        {
+            errorVincular = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            errorVincular = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            vinculando = false;
+        }
+    }
+
+    private void VerReporte(int reporteId)
+    {
+        Navigation.NavigateTo($"/reportes/{reporteId}");
+    }
 }

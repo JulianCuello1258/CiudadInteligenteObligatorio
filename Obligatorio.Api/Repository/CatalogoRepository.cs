@@ -22,21 +22,10 @@ namespace Obligatorio.Api.Repository
                 .ToListAsync();
         }
 
-        public async Task<List<Barrio>> GetBarriosAsync()
-        {
-            return await _context.Barrios
-                .OrderBy(b => b.Nombre)
-                .ToListAsync();
-        }
 
         public async Task<TipoProblema?> GetTipoProblemaByIdAsync(int id)
         {
             return await _context.TiposProblema.FindAsync(id);
-        }
-
-        public async Task<Barrio?> GetBarrioByIdAsync(int id)
-        {
-            return await _context.Barrios.FindAsync(id);
         }
     }
 }

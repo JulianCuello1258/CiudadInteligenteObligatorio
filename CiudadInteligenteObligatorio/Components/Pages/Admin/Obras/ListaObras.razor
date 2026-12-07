@@ -1,5 +1,101 @@
-﻿<h3>ListaObras</h3>
+﻿@page "/admin/obras"
+@rendermode InteractiveServer
+@inject ObraApiService obraApiService
+
+<PageTitle>Obras - Colonia Ciudad Inteligente</PageTitle>
+
+<RequiereRol Roles="Administrador" OnListo="Cargar">
+    <div class="inst-page-header">
+        <div>
+            <span class="inst-page-kicker">Administración</span>
+            <h3 class="inst-page-title">Obras Públicas</h3>
+            <p class="inst-page-subtitle">Obras planificadas y en ejecución, con los reportes que resuelven.</p>
+        </div>
+        <a href="/admin/obras/nueva" class="btn btn-primary">Nueva Obra</a>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="inst-state-box">
+            <p class="mb-0">Cargando obras...</p>
+        </div>
+    }
+    else if (error != null)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+    else if (obras.Count == 0)
+    {
+        <div class="inst-state-box">
+            <p class="mb-2">No hay obras registradas.</p>
+            <a href="/admin/obras/nueva" class="btn btn-primary btn-sm">Registrar la primera obra</a>
+        </div>
+    }
+    else
+    {
+        <div class="inst-card">
+            <div class="inst-table-wrap">
+                <table class="inst-table">
+                    <thead>
+                        <tr>
+                            <th>Obra</th>
+                            <th>Ubicación</th>
+                            <th>Inicio</th>
+                            <th>Fin estimado</th>
+                            <th>Responsable</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var obra in obras)
+                        {
+                            <tr>
+                                <td><strong>@obra.Nombre</strong></td>
+                                <td class="small">@obra.Ubicacion</td>
+                                <td>@obra.FechaInicio.ToString("dd/MM/yyyy")</td>
+                                <td>@obra.FinEstimado.ToString("dd/MM/yyyy")</td>
+                                <td>@obra.Responsable</td>
+                                <td><span class="@Estilos.Estado(obra.Estado)">@obra.Estado</span></td>
+                                <td>
+                                    <div class="inst-actions">
+                                        <a href="/admin/obras/@obra.Id" class="btn btn-outline-primary btn-sm">Ver</a>
+                                        <a href="/admin/obras/@obra.Id/editar" class="btn btn-secondary btn-sm">Editar</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</RequiereRol>
 
 @code {
+    private List<ObraDto> obras = new();
+    private bool cargando = true;
+    private string? error;
 
+    private async Task Cargar()
+    {
+        cargando = true;
+        error = null;
+        try
+        {
+            obras = await obraApiService.GetAllAsync();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
 }

@@ -26,5 +26,42 @@ namespace Obligatorio.Api.Repository
             await _context.Usuarios.AddAsync(usuario);
             await _context.SaveChangesAsync();
         }
+
+        public async Task<List<Usuario>> GetAllAsync(string? rol)
+        {
+            IQueryable<Usuario> query = _context.Usuarios.AsNoTracking();
+
+            if(!string.IsNullOrEmpty(rol))
+            {
+                query = query.Where(u => u.Rol == rol);
+            }
+            return await query.OrderBy(u => u.Nombre).ToListAsync();
+        }
+
+        public async Task<Usuario?> GetByIdAsync(int id)
+        {
+            return await _context.Usuarios.FindAsync(id);
+        }
+
+        public async Task<bool> EmailExisteAsync(string email)
+        {
+            return await _context.Usuarios.AnyAsync(u => u.Email == email);
+        }
+
+        public async Task UpdateAsync(Usuario usuario)
+        {
+            await _context.SaveChangesAsync();
+        }
+
+        // ¿Es líder de algún reporte que todavía está en curso (Reportado o En proceso)?
+        public async Task<bool> LiderReporteAsync(int usuarioId)
+        {
+            return await _context.AsignacionesEmpleado.AnyAsync(a =>
+                a.EmpleadoId == usuarioId &&
+                a.EsLider &&
+                a.Activa &&
+                _context.Reportes.Any(r => r.Id == a.ReporteId &&
+                    (r.Estado == "Reportado" || r.Estado == "En proceso")));
+        }
     }
 }

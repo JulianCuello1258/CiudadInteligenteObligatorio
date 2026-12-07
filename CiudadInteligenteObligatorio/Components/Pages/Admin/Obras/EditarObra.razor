@@ -1,0 +1,166 @@
+﻿@page "/admin/obras/nueva"
+@page "/admin/obras/{Id:int}/editar"
+@rendermode InteractiveServer
+@inject ObraApiService obraApiService
+@inject NavigationManager Navigation
+
+<PageTitle>@(EsNueva ? "Nueva Obra" : "Editar Obra") - Colonia Ciudad Inteligente</PageTitle>
+
+@* La misma página sirve para crear (Id = 0) y para editar (Id > 0) *@
+
+<RequiereRol Roles="Administrador" OnListo="Cargar">
+    <div class="inst-page-header">
+        <div>
+            <span class="inst-page-kicker">Obras Públicas</span>
+            <h3 class="inst-page-title">@(EsNueva ? "Nueva Obra" : $"Editar Obra N° {Id}")</h3>
+            <p class="inst-page-subtitle">Datos de la obra, fechas y departamento responsable.</p>
+        </div>
+        <a href="/admin/obras" class="btn btn-secondary btn-sm">Volver al listado</a>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="inst-state-box">
+            <p class="mb-0">Cargando...</p>
+        </div>
+    }
+    else
+    {
+        @if (error != null)
+        {
+            <div class="alert alert-danger">@error</div>
+        }
+
+        <div class="inst-card inst-card-accent">
+            <div class="inst-card-header">
+                <span>Datos de la obra</span>
+            </div>
+            <div class="inst-card-body">
+                <EditForm Model="obra" OnValidSubmit="Guardar">
+                    <DataAnnotationsValidator />
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="inst-label">Nombre</label>
+                            <InputText @bind-Value="obra.Nombre" class="form-control" placeholder="Ej: Repavimentación Av. General Flores" />
+                            <ValidationMessage For="@(() => obra.Nombre)" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="inst-label">Estado</label>
+                            <InputSelect @bind-Value="obra.Estado" class="form-select">
+                                @foreach (var estado in Constantes.EstadosObra)
+                                {
+                                    <option value="@estado">@estado</option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="@(() => obra.Estado)" />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="inst-label">Ubicación</label>
+                            <InputText @bind-Value="obra.Ubicacion" class="form-control" placeholder="Ej: Av. General Flores entre 18 de Julio y Rivera" />
+                            <ValidationMessage For="@(() => obra.Ubicacion)" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="inst-label">Fecha de inicio</label>
+                            <InputDate @bind-Value="obra.FechaInicio" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="inst-label">Fin estimado</label>
+                            <InputDate @bind-Value="obra.FinEstimado" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="inst-label">Responsable</label>
+                            <InputText @bind-Value="obra.Responsable" class="form-control" placeholder="Departamento o persona" />
+                            <ValidationMessage For="@(() => obra.Responsable)" />
+                        </div>
+                    </div>
+
+                    <div class="inst-form-actions">
+                        <a href="/admin/obras" class="btn btn-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary" disabled="@guardando">
+                            @(guardando ? "Guardando..." : "Guardar")
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    }
+</RequiereRol>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private bool EsNueva => Id == 0;
+
+    private ObraDto obra = new()
+    {
+        FechaInicio = DateOnly.FromDateTime(DateTime.Today),
+        FinEstimado = DateOnly.FromDateTime(DateTime.Today.AddMonths(1))
+    };
+    private bool cargando = true;
+    private bool guardando;
+    private string? error;
+
+    private async Task Cargar()
+    {
+        cargando = true;
+        try
+        {
+            if (!EsNueva)
+            {
+                obra = await obraApiService.GetByIdAsync(Id);
+            }
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task Guardar()
+    {
+        error = null;
+        if (obra.FinEstimado < obra.FechaInicio)
+        {
+            error = "El fin estimado no puede ser anterior a la fecha de inicio.";
+            return;
+        }
+
+        guardando = true;
+        try
+        {
+            if (EsNueva)
+            {
+                await obraApiService.CreateAsync(obra);
+            }
+            else
+            {
+                await obraApiService.UpdateAsync(Id, obra);
+            }
+            Navigation.NavigateTo("/admin/obras");
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+}

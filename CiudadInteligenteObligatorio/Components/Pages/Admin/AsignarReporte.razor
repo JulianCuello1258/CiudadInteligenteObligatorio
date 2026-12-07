@@ -1,5 +1,291 @@
-﻿<h3>AsignarReporte</h3>
+﻿@page "/admin/reportes/{Id:int}/asignar"
+@rendermode InteractiveServer
+@inject ReporteApiService reporteApiService
+@inject UsuarioApiService usuarioApiService
+@inject RecursoApiService recursoApiService
+@inject ReparacionApiService reparacionApiService
+@inject NavigationManager Navigation
+
+<PageTitle>Asignar Reporte @Id - Colonia Ciudad Inteligente</PageTitle>
+
+<RequiereRol Roles="Administrador" OnListo="Cargar">
+    <div class="inst-page-header">
+        <div>
+            <span class="inst-page-kicker">Asignación de Trabajo</span>
+            <h3 class="inst-page-title">Asignar Reporte #@Id</h3>
+            @if (reporte != null)
+            {
+                <p class="inst-page-subtitle">@reporte.Categoria · @reporte.TipoProblema — @reporte.Direccion</p>
+            }
+        </div>
+        <a href="/reportes/@Id" class="btn btn-secondary btn-sm">Volver al reporte</a>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="inst-state-box">
+            <p class="mb-0">Cargando...</p>
+        </div>
+    }
+    else if (errorCarga != null)
+    {
+        <div class="alert alert-danger">@errorCarga</div>
+    }
+    else
+    {
+        @if (reporte != null)
+        {
+            <div class="inst-toolbar">
+                <span>Estado actual: <span class="@Estilos.Estado(reporte.Estado)">@reporte.Estado</span></span>
+                <span>Prioridad: <span class="@Estilos.Prioridad(reporte.Prioridad)">@(string.IsNullOrEmpty(reporte.Prioridad) ? "Sin asignar" : reporte.Prioridad)</span></span>
+            </div>
+        }
+
+        @if (error != null)
+        {
+            <div class="alert alert-danger">@error</div>
+        }
+
+        @if (!PuedeAsignar)
+        {
+            <div class="alert alert-warning">
+                Solo se pueden asignar empleados a reportes <strong>verificados</strong>.
+                Este reporte está @(reporte?.Estado.ToLower()). <a href="/reportes/@Id">Ir al reporte</a>
+            </div>
+        }
+        else
+        {
+        <div class="row g-3">
+            <div class="col-md-7">
+                <div class="inst-card h-100">
+                    <div class="inst-card-header">
+                        <span>Empleados</span>
+                        <span class="text-muted small">@seleccionEmpleados.Count seleccionados</span>
+                    </div>
+                    <div class="inst-card-body">
+                        @if (empleados.Count == 0)
+                        {
+                            <p class="text-muted mb-0">No hay empleados activos.</p>
+                        }
+                        else
+                        {
+                            <div class="inst-check-list">
+                                @foreach (var empleado in empleados)
+                                {
+                                    var elegido = seleccionEmpleados.Contains(empleado.Id);
+                                    <div class="inst-check-item @(elegido ? "selected" : "")">
+                                        <input class="form-check-input" type="checkbox" id="emp-@empleado.Id"
+                                               checked="@elegido"
+                                               @onchange="(ChangeEventArgs e) => CambiarEmpleado(empleado.Id, e)" />
+                                        <span class="inst-avatar inst-avatar-sm">@Estilos.Iniciales(empleado.Nombre)</span>
+                                        <label for="emp-@empleado.Id">
+                                            @empleado.Nombre
+                                            @if (!string.IsNullOrEmpty(empleado.Cargo))
+                                            {
+                                                <span class="text-muted small"> · @empleado.Cargo</span>
+                                            }
+                                        </label>
+
+                                        @if (elegido)
+                                        {
+                                            <span class="inst-check-extra">
+                                                <input class="form-check-input" type="radio" name="lider" id="lider-@empleado.Id"
+                                                       checked="@(liderId == empleado.Id)"
+                                                       @onchange="() => liderId = empleado.Id" />
+                                                <label for="lider-@empleado.Id">Líder</label>
+                                            </span>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            <div class="inst-help">Todo reporte asignado tiene exactamente un líder: dirige la reparación y es quien lo marca como solucionado.</div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <div class="inst-card h-100">
+                    <div class="inst-card-header">
+                        <span>Recursos disponibles</span>
+                        <span class="text-muted small">@seleccionRecursos.Count seleccionados</span>
+                    </div>
+                    <div class="inst-card-body">
+                        @if (recursos.Count == 0)
+                        {
+                            <p class="text-muted mb-0">No hay recursos disponibles.</p>
+                        }
+                        else
+                        {
+                            <div class="inst-check-list">
+                                @foreach (var recurso in recursos)
+                                {
+                                    var elegido = seleccionRecursos.Contains(recurso.Id);
+                                    <div class="inst-check-item @(elegido ? "selected" : "")">
+                                        <input class="form-check-input" type="checkbox" id="rec-@recurso.Id"
+                                               checked="@elegido"
+                                               @onchange="(ChangeEventArgs e) => CambiarRecurso(recurso.Id, e)" />
+                                        <label for="rec-@recurso.Id">@recurso.Nombre</label>
+                                        <span class="inst-check-extra">@recurso.Tipo</span>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <Confirmacion Visible="confirmando"
+                      Mensaje="@MensajeConfirmacion()"
+                      TextoConfirmar="Sí, asignar"
+                      OnConfirmar="Guardar"
+                      OnCancelar="() => confirmando = false" />
+
+        <div class="inst-form-actions">
+            <a href="/reportes/@Id" class="btn btn-secondary">Cancelar</a>
+            <button class="btn btn-primary" @onclick="PedirConfirmacion" disabled="@(guardando || confirmando)">
+                @(guardando ? "Guardando..." : "Confirmar asignación")
+            </button>
+        </div>
+        }
+    }
+</RequiereRol>
 
 @code {
+    [Parameter]
+    public int Id { get; set; }
 
+    private ReporteReadDto? reporte;
+    private List<UsuarioReadDto> empleados = new();
+    private List<RecursoDto> recursos = new();
+    private List<int> seleccionEmpleados = new();
+    private List<int> seleccionRecursos = new();
+    private int? liderId;
+    private bool cargando = true;
+    private bool guardando;
+    private bool confirmando;
+
+    // Solo reportes verificados (con prioridad) que todavía no terminaron; también se puede sumar gente a uno en proceso.
+    // Asignar no cambia el estado: queda en el historial.
+    private bool PuedeAsignar => reporte != null
+        && !string.IsNullOrEmpty(reporte.Prioridad)
+        && !reporte.ReportePrincipalId.HasValue
+        && Constantes.EstadosEnCurso.Contains(reporte.Estado);
+
+    private string MensajeConfirmacion()
+    {
+        var lider = empleados.FirstOrDefault(e => e.Id == liderId)?.Nombre ?? "-";
+        var texto = $"¿Asignar {seleccionEmpleados.Count} empleado(s) con {lider} como líder y {seleccionRecursos.Count} recurso(s)?";
+        texto += " Los recursos pasan a En uso.";
+        return texto;
+    }
+
+    private void PedirConfirmacion()
+    {
+        error = null;
+        if (seleccionEmpleados.Count == 0)
+        {
+            error = "Elegí al menos un empleado.";
+            return;
+        }
+        if (liderId == null || !seleccionEmpleados.Contains(liderId.Value))
+        {
+            error = "Designá un líder entre los empleados elegidos.";
+            return;
+        }
+        confirmando = true;
+    }
+    private string? errorCarga;
+    private string? error;
+
+    private async Task Cargar()
+    {
+        cargando = true;
+        errorCarga = null;
+        try
+        {
+            reporte = await reporteApiService.GetByIdAsync(Id);
+
+            var todos = await usuarioApiService.GetAllAsync("Empleado");
+            empleados = todos.Where(u => u.Activo).OrderBy(u => u.Nombre).ToList();
+
+            recursos = await recursoApiService.GetAllAsync("Disponible");
+        }
+        catch (ApiException ex)
+        {
+            errorCarga = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            errorCarga = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void CambiarEmpleado(int empleadoId, ChangeEventArgs e)
+    {
+        var marcado = e.Value is bool valor && valor;
+
+        if (marcado && !seleccionEmpleados.Contains(empleadoId))
+        {
+            seleccionEmpleados.Add(empleadoId);
+        }
+        else if (!marcado)
+        {
+            seleccionEmpleados.Remove(empleadoId);
+        }
+
+        // Si el líder ya no está seleccionado, el líder pasa a ser el primero de la lista
+        if (liderId == null || !seleccionEmpleados.Contains(liderId.Value))
+        {
+            liderId = seleccionEmpleados.Count > 0 ? seleccionEmpleados[0] : null;
+        }
+    }
+
+    private void CambiarRecurso(int recursoId, ChangeEventArgs e)
+    {
+        var marcado = e.Value is bool valor && valor;
+
+        if (marcado && !seleccionRecursos.Contains(recursoId))
+        {
+            seleccionRecursos.Add(recursoId);
+        }
+        else if (!marcado)
+        {
+            seleccionRecursos.Remove(recursoId);
+        }
+    }
+
+    private async Task Guardar()
+    {
+        confirmando = false;
+        guardando = true;
+        try
+        {
+            var dto = new AsignacionCreateDto
+            {
+                EmpleadoIds = seleccionEmpleados,
+                LiderId = liderId,
+                RecursoIds = seleccionRecursos
+            };
+            await reparacionApiService.AsignarAsync(Id, dto);
+            Navigation.NavigateTo($"/reportes/{Id}");
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
 }

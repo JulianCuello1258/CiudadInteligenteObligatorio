@@ -1,5 +1,32 @@
-﻿<h3>Confirmacion</h3>
+﻿@* Cuadro de confirmación ("¿Estás seguro?"). La página decide cuándo se ve con Visible.
+   Los botones son type="button" para que, si está dentro de un formulario, no lo envíen. *@
+
+@if (Visible)
+{
+    <div class="inst-confirm">
+        <p class="mb-2"><strong>Confirmar acción.</strong> @Mensaje</p>
+        <button type="button" class="btn btn-primary btn-sm me-2" @onclick="Confirmar">@TextoConfirmar</button>
+        <button type="button" class="btn btn-secondary btn-sm" @onclick="Cancelar">Cancelar</button>
+    </div>
+}
 
 @code {
+    [Parameter]
+    public bool Visible { get; set; }
 
+    [Parameter]
+    public string Mensaje { get; set; } = "¿Estás seguro?";
+
+    [Parameter]
+    public string TextoConfirmar { get; set; } = "Confirmar";
+
+    [Parameter]
+    public EventCallback OnConfirmar { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancelar { get; set; }
+
+    private Task Confirmar() => OnConfirmar.InvokeAsync();
+
+    private Task Cancelar() => OnCancelar.InvokeAsync();
 }

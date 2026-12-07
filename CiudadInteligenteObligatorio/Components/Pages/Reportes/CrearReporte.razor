@@ -1,159 +1,254 @@
-@page "/reportes/nuevo"
-@using CiudadInteligenteObligatorio.Models
-@using CiudadInteligenteObligatorio.Service
+﻿@page "/reportes/nuevo"
 @rendermode InteractiveServer
 @inject ReporteApiService reporteApiService
+@inject SesionUsuario sesion
 @inject NavigationManager Navigation
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
-<h3>Crear Reporte</h3>
+<PageTitle>Nuevo Reporte - Colonia Ciudad Inteligente</PageTitle>
 
-@if (mensaje != null)
-{
-    <div class="alert alert-danger">@mensaje</div>
-}
+<RequiereRol Roles="Ciudadano,Empleado" OnListo="CargarCategorias">
+    <div class="inst-page-header">
+        <div>
+            <span class="inst-page-kicker">Ingreso de Solicitud</span>
+            <h3 class="inst-page-title">Crear Reporte</h3>
+            <p class="inst-page-subtitle">Complete los datos requeridos para registrar formalmente la incidencia.</p>
+        </div>
+        <a href="/reportes/misreportes" class="btn btn-secondary btn-sm">Volver a mis reportes</a>
+    </div>
 
-<div class="mb-3">
-    <label>Foto del problema (la IA completa el formulario por vos)</label>
-    <InputFile OnChange="AnalizarFoto" accept="image/jpeg,image/png,image/webp" class="form-control" />
-    @if (analizando)
+    @if (mensaje != null)
     {
-        <div class="small text-muted">Analizando imagen...</div>
+        <div class="alert alert-danger">@mensaje</div>
     }
-    @if (errorIA != null)
-    {
-        <div class="text-danger small">@errorIA</div>
-    }
-</div>
 
-<EditForm Model="reporte" OnValidSubmit="GuardarReporte">
-    <DataAnnotationsValidator />
-
-    <label>Categoría</label>
-    <InputSelect @bind-Value="reporte.CategoriaId" @bind-Value:after="CargarCategorias" class="form-select">
-        <option value="0">Seleccione una categoría</option>
-        @foreach (var categoria in categorias)
-        {
-            <option value="@categoria.Id">@categoria.Nombre</option>
-        }
-    </InputSelect>
-    <ValidationMessage For="@(() => reporte.CategoriaId)" />
-
-    <label class="mt-3">Tipo de problema</label>
-    <InputSelect @bind-Value="reporte.TipoProblemaId" class="form-select" disabled="@(categoriaSeleccionada == null)">
-        <option value="0">Seleccione un tipo de problema</option>
-        @if (categoriaSeleccionada != null)
-        {
-            @foreach (var tipoProblema in categoriaSeleccionada.Tipos)
+    <div class="inst-card mb-3">
+        <div class="inst-card-header">
+            <span>Asistencia automática mediante fotografía (opcional)</span>
+            <span class="inst-tag inst-tag-gold">IA</span>
+        </div>
+        <div class="inst-card-body">
+            <label class="inst-label">Foto del problema</label>
+            <InputFile OnChange="AnalizarFoto" accept="image/jpeg,image/png,image/webp" class="form-control" />
+            <div class="inst-help">Subí una foto (máx. 2 MB) y la IA sugiere la categoría, el tipo de problema y la descripción. Después podés corregirlos.</div>
+            @if (analizando)
             {
-                <option value="@tipoProblema.Id">@tipoProblema.Nombre</option>
+                <div class="alert alert-info mt-3 mb-0">Analizando imagen...</div>
             }
-        }
-    </InputSelect>
-    <ValidationMessage For="@(() => reporte.TipoProblemaId)" />
+            @if (sugerenciaAplicada)
+            {
+                <div class="alert alert-success mt-3 mb-0">La IA completó el formulario. Revisá los datos antes de enviar.</div>
+            }
+            @if (errorIA != null)
+            {
+                <div class="alert alert-warning mt-3 mb-0">@errorIA</div>
+            }
+        </div>
+    </div>
 
-    <label class="mt-3">Descripción</label>
-    <InputTextArea @bind-Value="reporte.Descripcion" class="form-control" rows="4" placeholder="Descripción del reporte" />
-    <ValidationMessage For="@(() => reporte.Descripcion)" />
+    <div class="inst-card inst-card-accent">
+        <div class="inst-card-header">
+            <span>Formulario de Registro</span>
+        </div>
+        <div class="inst-card-body">
+            <EditForm EditContext="editContext" OnValidSubmit="GuardarReporte">
+                <DataAnnotationsValidator />
 
-    <label class="mt-3">Dirección</label>
-    <InputText @bind-Value="reporte.Direccion" class="form-control" placeholder="Ej: Calle Artigas 245, esquina Sarandí" />
-    <ValidationMessage For="@(() => reporte.Direccion)" />
+                <div class="inst-section-title">1 · ¿Qué problema hay?</div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="inst-label">Categoría</label>
+                        <InputSelect @bind-Value="reporte.CategoriaId" @bind-Value:after="CargarTipos" class="form-select">
+                            <option value="0">Seleccione una categoría</option>
+                            @foreach (var categoria in categorias)
+                            {
+                                <option value="@categoria.Id">@categoria.Nombre</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="@(() => reporte.CategoriaId)" />
+                    </div>
 
-    <label class="mt-3">Barrio</label>
-    <InputSelect @bind-Value="reporte.BarrioId" class="form-select">
-        <option value="0">Seleccione un barrio</option>
-        @foreach (var barrio in barrios)
-        {
-            <option value="@barrio.Id">@barrio.Nombre</option>
-        }
-    </InputSelect>
-    <ValidationMessage For="@(() => reporte.BarrioId)" />
+                    <div class="col-md-6">
+                        <label class="inst-label">Tipo de problema</label>
+                        <InputSelect @bind-Value="reporte.TipoProblemaId" class="form-select" disabled="@(categoriaSeleccionada == null)">
+                            <option value="0">Seleccione un tipo de problema</option>
+                            @if (categoriaSeleccionada != null)
+                            {
+                                @foreach (var tipoProblema in categoriaSeleccionada.Tipos)
+                                {
+                                    <option value="@tipoProblema.Id">@tipoProblema.Nombre</option>
+                                }
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="@(() => reporte.TipoProblemaId)" />
+                    </div>
 
-    <label class="mt-3">Razón (opcional)</label>
-    <InputText @bind-Value="reporte.Razon" class="form-control" placeholder="Ej: Raíces" />
-    <ValidationMessage For="@(() => reporte.Razon)" />
+                    <div class="col-12">
+                        <label class="inst-label">Descripción</label>
+                        <InputTextArea @bind-Value="reporte.Descripcion" class="form-control" rows="4" placeholder="Contá qué pasa, desde cuándo y cualquier detalle útil" />
+                        <ValidationMessage For="@(() => reporte.Descripcion)" />
+                    </div>
 
-    <label class="mt-3">Fotos (opcional, hasta 5, máx. 5 MB cada una)</label>
-    <InputFile OnChange="SeleccionarImagen" multiple accept="image/*" class="form-control" />
-    @if (errorFotos != null)
-    {
-        <div class="text-danger">@errorFotos</div>
-    }
-    @foreach (var imagen in imagenSeleccionadas)
-    {
-        <div class="small text-muted"> @imagen.Name (@(imagen.Size / 1024) KB)</div>
-    }
+                    <div class="col-12">
+                        <label class="inst-label">Razón (opcional)</label>
+                        <InputText @bind-Value="reporte.Razon" class="form-control" placeholder="Ej: Raíces" />
+                        <ValidationMessage For="@(() => reporte.Razon)" />
+                    </div>
+                </div>
 
-    <button type="submit" class="btn btn-primary mt-3" disabled="@guardando">
-        @(guardando ? "Enviando..." : "Enviar reporte")
-    </button>
-</EditForm>
+                <div class="inst-section-title">2 · ¿Dónde está?</div>
+                @* Mapa de Leaflet (wwwroot/mapa.js): toma la ubicación del dispositivo y se puede cambiar con un clic *@
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <span class="inst-help mt-0">@(avisoMapa ?? "Usamos la ubicación de tu dispositivo. Si no es el lugar exacto, hacé clic en el mapa para cambiarla.")</span>
+                    <button type="button" class="btn btn-outline-primary btn-sm" @onclick="Ubicarme">📍 Usar mi ubicación</button>
+                </div>
+                <div id="mapa-reporte" class="inst-map"></div>
+                <ValidationMessage For="@(() => reporte.Latitud)" />
+
+                <div class="mt-3">
+                    <label class="inst-label">Dirección</label>
+                    <InputText @bind-Value="reporte.Direccion" class="form-control" placeholder="Ej: Calle Artigas 245, esquina Sarandí" />
+                    <ValidationMessage For="@(() => reporte.Direccion)" />
+                </div>
+
+                <div class="inst-section-title">3 · Fotos (opcional)</div>
+                <AltaFotos OnCambio="FotosElegidas" />
+
+                <div class="inst-form-actions">
+                    <a href="/reportes/misreportes" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary" disabled="@guardando">
+                        @(guardando ? "Enviando..." : "Enviar reporte")
+                    </button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</RequiereRol>
 
 @code {
     private ReporteCreateDto reporte = new();
+    private EditContext editContext = default!;
     private List<Categoria> categorias = new();
-    private List<Barrio> barrios = new();
     private Categoria? categoriaSeleccionada;
-    private List<IBrowserFile> imagenSeleccionadas = new();
-    private const int maxFotos = 5;
-    private const long maxTamanio = 5 * 1024 * 1024; // 5 MB
-    private string? errorFotos;
+    private List<IBrowserFile> fotos = new();
     private string? errorIA;
     private string? mensaje;
-    private bool guardando = false;
-    private bool analizando = false;
+    private bool guardando;
+    private bool analizando;
+    private bool sugerenciaAplicada;
 
-    protected override async Task OnInitializedAsync()
+    // Mapa: centro inicial en Colonia del Sacramento
+    private const double LatitudInicial = -34.4626;
+    private const double LongitudInicial = -57.8400;
+    private DotNetObjectReference<CrearReporte>? refMapa;
+    private bool paginaLista;
+    private string? avisoMapa;
+
+    protected override void OnInitialized()
+    {
+        // El EditContext permite avisarle al formulario cuando un campo cambia desde el código (mapa / IA)
+        editContext = new EditContext(reporte);
+    }
+
+    private async Task CargarCategorias()
     {
         try
         {
             categorias = await reporteApiService.GetCategoriasAsync();
-            barrios = await reporteApiService.GetBarriosAsync();
         }
         catch (Exception)
         {
-            mensaje = "No se pudieron cargar las categorías y los barrios.";
+            mensaje = "No se pudieron cargar las categorías.";
+        }
+        finally
+        {
+            // Ya se ve el formulario: en el próximo dibujado se crea el mapa
+            paginaLista = true;
         }
     }
 
-    private void SeleccionarImagen(InputFileChangeEventArgs e)
+    // El mapa se crea recién cuando existe el <div id="mapa-reporte"> (después de RequiereRol)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        errorFotos = null;
-        imagenSeleccionadas.Clear();
-
-        if (e.FileCount > maxFotos)
+        if (paginaLista && refMapa == null)
         {
-            errorFotos = $"Solo se permiten hasta {maxFotos} fotos.";
-            return;
-        }
-
-        foreach (var archivo in e.GetMultipleFiles(maxFotos))
-        {
-            if (!archivo.ContentType.StartsWith("image/"))
-            {
-                errorFotos = $"{archivo.Name}: no es una imagen.";
-                imagenSeleccionadas.Clear();
-                return;
-            }
-            if (archivo.Size > maxTamanio)
-            {
-                errorFotos = $"{archivo.Name}: excede el tamaño máximo (5 MB).";
-                imagenSeleccionadas.Clear();
-                return;
-            }
-            imagenSeleccionadas.Add(archivo);
+            refMapa = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("mapaReporte.iniciar", "mapa-reporte", refMapa, LatitudInicial, LongitudInicial);
+            await JS.InvokeVoidAsync("mapaReporte.ubicarme", refMapa);
         }
     }
 
-    private void CargarCategorias()
+    private async Task Ubicarme()
+    {
+        avisoMapa = null;
+        if (refMapa != null)
+        {
+            await JS.InvokeVoidAsync("mapaReporte.ubicarme", refMapa);
+        }
+    }
+
+    // La llama mapa.js cuando se hace clic en el mapa o cuando llega la ubicación del dispositivo
+    [JSInvokable]
+    public async Task UbicacionElegida(double lat, double lng)
+    {
+        avisoMapa = null;
+        var direccion = await JS.InvokeAsync<string>("mapaReporte.direccion", lat, lng);
+
+        reporte.Latitud = lat;
+        reporte.Longitud = lng;
+
+        if (!string.IsNullOrWhiteSpace(direccion))
+        {
+            reporte.Direccion = direccion.Length > 200 ? direccion[..200] : direccion;
+        }
+
+        // Para que se borre el mensaje "Elegí la ubicación en el mapa"
+        editContext.NotifyFieldChanged(editContext.Field(nameof(ReporteCreateDto.Latitud)));
+        editContext.NotifyFieldChanged(editContext.Field(nameof(ReporteCreateDto.Direccion)));
+        await InvokeAsync(StateHasChanged);
+    }
+
+    // La llama mapa.js si el dispositivo no dio la ubicación (sin permiso o sin GPS)
+    [JSInvokable]
+    public Task SinUbicacion()
+    {
+        avisoMapa = "No pudimos tomar la ubicación de tu dispositivo. Hacé clic en el mapa para marcar el lugar.";
+        return InvokeAsync(StateHasChanged);
+    }
+
+    // Al salir de la página se destruye el mapa y se libera la referencia
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (refMapa != null)
+            {
+                await JS.InvokeVoidAsync("mapaReporte.destruir");
+            }
+        }
+        catch (Exception)
+        {
+            // Si el navegador ya se desconectó no hay nada que limpiar
+        }
+        refMapa?.Dispose();
+    }
+
+    private void CargarTipos()
     {
         categoriaSeleccionada = categorias.FirstOrDefault(c => c.Id == reporte.CategoriaId);
         reporte.TipoProblemaId = 0;
     }
 
+    private void FotosElegidas(List<IBrowserFile> archivos)
+    {
+        fotos = archivos;
+    }
+
     private async Task AnalizarFoto(InputFileChangeEventArgs e)
     {
         analizando = true;
+        sugerenciaAplicada = false;
         errorIA = null;
         try
         {
@@ -163,7 +258,7 @@
                 if (sugerencia.CategoriaId != null)
                 {
                     reporte.CategoriaId = sugerencia.CategoriaId.Value;
-                    CargarCategorias(); // carga los tipos de esa categoría
+                    CargarTipos(); // carga los tipos de esa categoría
                 }
                 if (sugerencia.TipoProblemaId != null)
                 {
@@ -173,6 +268,7 @@
                 {
                     reporte.Descripcion = sugerencia.Descripcion;
                 }
+                sugerenciaAplicada = true;
             }
         }
         catch (Exception)
@@ -198,22 +294,24 @@
             var nuevo = await reporteApiService.CreateAsync(reporte);
             idCreado = nuevo.Id;
 
-            foreach (var imagen in imagenSeleccionadas)
+            foreach (var foto in fotos)
             {
-                await reporteApiService.UploadFotosAsync(nuevo.Id, imagen);
+                await reporteApiService.UploadFotosAsync(nuevo.Id, foto);
             }
+
             Navigation.NavigateTo($"/reportes/{idCreado}");
+        }
+        catch (ApiException ex)
+        {
+            mensaje = idCreado != null
+                ? $"El reporte se creó (N° {idCreado}), pero no se pudieron subir las fotos: {ex.Message}"
+                : ex.Message;
         }
         catch (Exception)
         {
-            if (idCreado != null)
-            {
-                mensaje = $"Error al subir la imagen. El reporte se creó ({idCreado}), pero no se pudo subir la imagen.";
-            }
-            else
-            {
-                mensaje = "Error al crear el reporte.";
-            }
+            mensaje = idCreado != null
+                ? $"El reporte se creó (N° {idCreado}), pero no se pudieron subir las fotos."
+                : "Error al crear el reporte.";
         }
         finally
         {

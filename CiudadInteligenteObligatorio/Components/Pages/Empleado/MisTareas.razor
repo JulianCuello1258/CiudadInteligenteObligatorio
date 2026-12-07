@@ -1,5 +1,106 @@
-﻿<h3>MisTareas</h3>
+﻿@page "/empleado/tareas"
+@rendermode InteractiveServer
+@inject ReparacionApiService reparacionApiService
+@inject SesionUsuario sesion
+@inject NavigationManager Navigation
+
+<PageTitle>Mis Tareas - Colonia Ciudad Inteligente</PageTitle>
+
+<RequiereRol Roles="Empleado" OnListo="Cargar">
+    <div class="inst-page-header">
+        <div>
+            <span class="inst-page-kicker">Área de Empleados</span>
+            <h3 class="inst-page-title">Mis Tareas</h3>
+            <p class="inst-page-subtitle">Solo los reportes en los que estás asignado. Se indica en cuáles sos el líder.</p>
+        </div>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="inst-state-box">
+            <p class="mb-0">Cargando tus tareas...</p>
+        </div>
+    }
+    else if (error != null)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+    else if (tareas.Items.Count == 0)
+    {
+        <div class="inst-state-box">
+            <p class="mb-0">No tenés tareas asignadas por ahora.</p>
+        </div>
+    }
+    else
+    {
+        <div class="inst-toolbar">
+            <span>Tareas asignadas: <strong>@tareas.Total</strong></span>
+            <span>Página <strong>@tareas.Pagina</strong> de <strong>@tareas.TotalPaginas</strong></span>
+        </div>
+
+        @foreach (var reporte in tareas.Items)
+        {
+            <ReporteCard Reporte="reporte" OnVerDetalle="VerTarea" TextoBoton="Abrir tarea" EmpleadoId="sesion.UsuarioId" />
+        }
+
+        <div class="inst-pagination">
+            <button class="btn btn-secondary btn-sm" disabled="@(pagina <= 1)" @onclick="Anterior">Anterior</button>
+            <span class="inst-pagination-info">Página @tareas.Pagina de @tareas.TotalPaginas</span>
+            <button class="btn btn-secondary btn-sm" disabled="@(pagina >= tareas.TotalPaginas)" @onclick="Siguiente">Siguiente</button>
+        </div>
+    }
+</RequiereRol>
 
 @code {
+    private PaginaResultado tareas = new();
+    private int pagina = 1;
+    private bool cargando = true;
+    private string? error;
 
+    private async Task Cargar()
+    {
+        cargando = true;
+        error = null;
+
+        if (sesion.UsuarioId == 0)
+        {
+            error = "No se pudo identificar tu usuario. Cerrá sesión y volvé a entrar.";
+            cargando = false;
+            return;
+        }
+
+        try
+        {
+            tareas = await reparacionApiService.GetTareasAsync(sesion.UsuarioId, pagina);
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task Siguiente()
+    {
+        pagina++;
+        await Cargar();
+    }
+
+    private async Task Anterior()
+    {
+        pagina--;
+        await Cargar();
+    }
+
+    private void VerTarea(int id)
+    {
+        Navigation.NavigateTo($"/empleado/tareas/{id}");
+    }
 }

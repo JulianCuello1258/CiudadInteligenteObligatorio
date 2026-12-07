@@ -1,4 +1,4 @@
-using CiudadInteligenteObligatorio.Components;
+﻿using CiudadInteligenteObligatorio.Components;
 using CiudadInteligenteObligatorio.Service;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,6 +17,8 @@ builder.Services.AddHttpClient<RecursoApiService>(client => client.BaseAddress =
 builder.Services.AddHttpClient<ObraApiService>(client => client.BaseAddress = url);
 builder.Services.AddHttpClient<EstadisticaApiService>(client => client.BaseAddress = url);
 builder.Services.AddHttpClient<AuditoriaApiService>(client => client.BaseAddress = url);
+
+builder.Services.AddScoped<SesionUsuario>();
 
 var app = builder.Build();
 

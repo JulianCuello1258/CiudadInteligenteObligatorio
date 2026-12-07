@@ -1,9 +1,50 @@
-<div class="card mb-2">
-    <div class="card-body">
-        <h5 class="card-title">@Reporte.Id · @Reporte.Categoria</h5>
-        <p class="card-text">@Reporte.TipoProblema · @Reporte.Barrio</p>
-        <p class="card-text">@Reporte.Estado · @Reporte.FechaRegistro.ToString("dd/MM/yyyy")</p>
-        <button class="btn btn-outline-primary btn-sm" @onclick="() => OnVerDetalle.InvokeAsync(Reporte.Id)">Ver detalle</button>
+﻿@* Tarjeta de un reporte en los listados.
+   Los reportes públicos no muestran datos personales: el autor solo se ve si MostrarAutor = true (administrador). *@
+
+<div class="inst-record-card">
+    <div class="inst-record-header">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="inst-record-id">#@Reporte.Id</span>
+            <h5 class="inst-record-title">@Reporte.Categoria · @Reporte.TipoProblema</h5>
+            @if (EsLider)
+            {
+                <span class="inst-tag inst-tag-gold">Sos el líder</span>
+            }
+            @if (Reporte.Reabierto)
+            {
+                <span class="inst-tag inst-tag-warn">Reabierto</span>
+            }
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            @if (!string.IsNullOrEmpty(Reporte.Prioridad))
+            {
+                <span class="@Estilos.Prioridad(Reporte.Prioridad)">@Reporte.Prioridad</span>
+            }
+            <span class="@Estilos.Estado(Reporte.Estado)">@Reporte.Estado</span>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="inst-record-meta">
+            <span><strong>Ubicación:</strong> @(string.IsNullOrEmpty(Reporte.Direccion) ? "-" : Reporte.Direccion)</span>
+            <span><strong>Fecha:</strong> @Reporte.FechaRegistro.ToString("dd/MM/yyyy")</span>
+            @if (Reporte.TiempoResolucion.HasValue)
+            {
+                <span><strong>Resuelto en:</strong> @Estilos.Duracion(Reporte.TiempoResolucion.Value)</span>
+            }
+            @if (Reporte.ReportePrincipalId.HasValue)
+            {
+                <span><strong>Duplicado de:</strong> #@Reporte.ReportePrincipalId</span>
+            }
+            @if (Reporte.Recursos.Count > 0)
+            {
+                <span><strong>Recursos:</strong> @string.Join(", ", Reporte.Recursos.Select(r => r.Nombre))</span>
+            }
+            @if (MostrarAutor && !string.IsNullOrEmpty(Reporte.Autor))
+            {
+                <span><strong>Autor:</strong> @Reporte.Autor</span>
+            }
+        </div>
+        <button class="btn btn-outline-primary btn-sm" @onclick="() => OnVerDetalle.InvokeAsync(Reporte.Id)">@TextoBoton</button>
     </div>
 </div>
 
@@ -13,4 +54,18 @@
 
     [Parameter]
     public EventCallback<int> OnVerDetalle { get; set; }
+
+    // Permite cambiar el texto del botón (ej: "Abrir tarea")
+    [Parameter]
+    public string TextoBoton { get; set; } = "Ver detalle";
+
+    // Solo el administrador ve quién hizo el reporte
+    [Parameter]
+    public bool MostrarAutor { get; set; }
+
+    // Si se pasa, indica si ese empleado es el líder del reporte (Mis tareas)
+    [Parameter]
+    public int? EmpleadoId { get; set; }
+
+    private bool EsLider => EmpleadoId.HasValue && Reporte.Empleados.Any(e => e.EmpleadoId == EmpleadoId && e.EsLider);
 }

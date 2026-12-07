@@ -19,15 +19,6 @@ namespace Obligatorio.Api.Service
             return categorias.Select(ToReadDto).ToList();
         }
 
-        public async Task<List<CatalogoReadDto>> GetBarriosAsync()
-        {
-            var barrios = await _repository.GetBarriosAsync();
-            return barrios.Select(b => new CatalogoReadDto
-            {
-                Id = b.Id,
-                Nombre = b.Nombre
-            }).ToList();
-        }
 
         private static CategoriaReadDto ToReadDto(Categoria categoria)
         {

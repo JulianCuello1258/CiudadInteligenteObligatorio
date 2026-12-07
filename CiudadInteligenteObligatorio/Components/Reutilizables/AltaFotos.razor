@@ -1,5 +1,70 @@
-﻿<h3>AltaFotos</h3>
+﻿@* Selector de fotos con validación (cantidad y tamaño).
+   En el celular deja elegir entre sacar una foto con la cámara o elegirla de la galería.
+   Se acepta cualquier formato de imagen, hasta 5 fotos de 5 MB cada una.
+   No sube nada: le pasa a la página la lista de archivos válidos con OnCambio. *@
+
+<InputFile OnChange="Seleccionar" multiple accept="image/*" class="form-control" />
+<div class="inst-help">Sacá una foto con la cámara o elegila de la galería. Hasta @MaxFotos fotos de máximo @(MaxTamanio / 1024 / 1024) MB cada una. Quedan "sin verificar" hasta que las revise un administrador.</div>
+
+@if (error != null)
+{
+    <div class="validation-message">@error</div>
+}
+
+@if (archivos.Count > 0)
+{
+    <div class="inst-file-list">
+        @foreach (var archivo in archivos)
+        {
+            <div>📎 @archivo.Name (@(archivo.Size / 1024) KB)</div>
+        }
+    </div>
+}
 
 @code {
+    [Parameter]
+    public int MaxFotos { get; set; } = 5;
 
+    [Parameter]
+    public long MaxTamanio { get; set; } = 5 * 1024 * 1024; // 5 MB
+
+    [Parameter]
+    public EventCallback<List<IBrowserFile>> OnCambio { get; set; }
+
+    private List<IBrowserFile> archivos = new();
+    private string? error;
+
+    private async Task Seleccionar(InputFileChangeEventArgs e)
+    {
+        error = null;
+        archivos.Clear();
+
+        if (e.FileCount > MaxFotos)
+        {
+            error = $"Solo se permiten hasta {MaxFotos} fotos.";
+            await OnCambio.InvokeAsync(new List<IBrowserFile>());
+            return;
+        }
+
+        foreach (var archivo in e.GetMultipleFiles(MaxFotos))
+        {
+            // Algunos celulares no mandan el tipo (ej: fotos HEIC): se aceptan igual
+            if (!string.IsNullOrEmpty(archivo.ContentType) && !archivo.ContentType.StartsWith("image/"))
+            {
+                error = $"{archivo.Name}: no es una imagen.";
+                archivos.Clear();
+                break;
+            }
+            if (archivo.Size > MaxTamanio)
+            {
+                error = $"{archivo.Name}: supera el tamaño máximo ({MaxTamanio / 1024 / 1024} MB).";
+                archivos.Clear();
+                break;
+            }
+            archivos.Add(archivo);
+        }
+
+        // Se manda una copia de la lista para que la página no dependa de la nuestra
+        await OnCambio.InvokeAsync(archivos.ToList());
+    }
 }

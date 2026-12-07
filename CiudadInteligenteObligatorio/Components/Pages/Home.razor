@@ -1,10 +1,93 @@
 ﻿@page "/"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Inicio - Colonia Ciudad Inteligente</PageTitle>
 
-<h1>Bienvenido a Colonia Ciudad Inteligente</h1>
-<div class="row">
-    <div class="col-md-12">
-        <p>¡Esta es nuestra comunidad donde los ciudadanos pueden interactuar y reportar problemas en nuestra ciudad!</p>
+<section class="inst-hero">
+    <h1>Bienvenido a Colonia Ciudad Inteligente</h1>
+    <p>
+        Plataforma oficial de participación y gestión ciudadana donde los ciudadanos registran problemas
+        en la vía pública.
+    </p>
+</section>
+
+<section aria-label="Servicios disponibles">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="inst-service-card">
+                <div>
+                    <h2>Ingresar Reporte</h2>
+                    <p>Registre un inconveniente urbano en 3 pasos: qué pasa, dónde (ubicación de su dispositivo o a elección) y fotos. La IA puede completar el formulario a partir de una foto.</p>
+                </div>
+                <div>
+                    <a href="/reportes/nuevo" class="btn btn-primary btn-sm">Nuevo Reporte</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="inst-service-card">
+                <div>
+                    <h2>Mis Reportes</h2>
+                    <p>Listado de todos tus reportes hechos hasta la fecha en un solo lugar.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="/reportes/misreportes" class="btn btn-outline-primary btn-sm">Ver Reportes</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="inst-service-card">
+                <div>
+                    <h2>Reportes de la Ciudad</h2>
+                    <p>Consulte los reportes, hechos por los ciudadanos de la ciudad, las respuestas de la administración, entre otras cosas.</p>
+                </div>
+                <div>
+                    <a href="/reportes" class="btn btn-outline-primary btn-sm">Ver Reportes</a>
+                </div>
+            </div>
+        </div>
     </div>
-</div>
+</section>
+
+<section class="inst-info-strip" aria-label="Información del procedimiento">
+    <div class="inst-info-strip-title">Procedimiento de Atención</div>
+    <div class="row g-3">
+        <div class="col-md-3">
+            <div class="d-flex align-items-start">
+                <span class="inst-step-num">1</span>
+                <div>
+                    <strong class="d-block small">Reportado</strong>
+                    <span class="small text-muted">Usted describe el problema, marca el lugar y adjunta fotos al reporte.</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="d-flex align-items-start">
+                <span class="inst-step-num">2</span>
+                <div>
+                    <strong class="d-block small">Verificado</strong>
+                    <span class="small text-muted">La administración revisa el reporte, confirma la autenticidad y define la prioridad. También puede rechazarlo o unirlo a un duplicado.</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="d-flex align-items-start">
+                <span class="inst-step-num">3</span>
+                <div>
+                    <strong class="d-block small">Asignación de profesionales</strong>
+                    <span class="small text-muted">Se asigna un equipo profesional al reporte, con un líder y recursos destinados al reporte. Los profesionales registran avances e informes del trayecto hasta la solución.</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="d-flex align-items-start">
+                <span class="inst-step-num">4</span>
+                <div>
+                    <strong class="d-block small">Solución y verificación</strong>
+                    <span class="small text-muted">El líder lo cierra con fotos del resultado y el administrador confirma la solución, un ciudadano puede reabrir el reporte, si este no está resuelto o presenta otro problema.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

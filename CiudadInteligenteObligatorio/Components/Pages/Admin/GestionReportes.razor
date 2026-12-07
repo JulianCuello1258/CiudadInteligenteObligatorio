@@ -1,5 +1,299 @@
-﻿<h3>GestionReportes</h3>
+﻿@page "/admin/reportes"
+@rendermode InteractiveServer
+@inject ReporteApiService reporteApiService
+
+<PageTitle>Gestión de Reportes - Colonia Ciudad Inteligente</PageTitle>
+
+<RequiereRol Roles="Administrador" OnListo="Inicializar">
+    <div class="inst-page-header">
+        <div>
+            <span class="inst-page-kicker">Administración</span>
+            <h3 class="inst-page-title">Gestión de Reportes</h3>
+            <p class="inst-page-subtitle">Verificá, priorizá, rechazá, uní duplicados y asigná los reportes de los ciudadanos.</p>
+        </div>
+        <a href="/admin/estadisticas" class="btn btn-outline-primary btn-sm">Ver estadísticas</a>
+    </div>
+
+    @* Atajos por estado. Los reportes nuevos sin verificar son los "Reportado" sin prioridad. *@
+    <div class="inst-chips">
+        <button class="btn btn-sm @(filtro.Estado == null ? "btn-primary" : "btn-outline-primary")" @onclick="() => FiltrarEstado(null)">Todos</button>
+        @foreach (var estado in Constantes.EstadosReporte)
+        {
+            <button class="btn btn-sm @(filtro.Estado == estado ? "btn-primary" : "btn-outline-primary")" @onclick="() => FiltrarEstado(estado)">
+                @estado
+            </button>
+        }
+    </div>
+
+    <div class="inst-card mb-3">
+        <div class="inst-card-header">
+            <span>Filtros de búsqueda</span>
+        </div>
+        <div class="inst-card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="inst-label">Categoría</label>
+                    <select class="form-select" @bind="filtro.CategoriaId">
+                        <option value="">Todas</option>
+                        @foreach (var categoria in categorias)
+                        {
+                            <option value="@categoria.Id">@categoria.Nombre</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="inst-label">Estado</label>
+                    <select class="form-select" @bind="filtro.Estado">
+                        <option value="">Todos</option>
+                        @foreach (var estado in Constantes.EstadosReporte)
+                        {
+                            <option value="@estado">@estado</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="inst-label">Prioridad</label>
+                    <select class="form-select" @bind="filtro.Prioridad">
+                        <option value="">Todas</option>
+                        @foreach (var prioridad in Constantes.Prioridades)
+                        {
+                            <option value="@prioridad">@prioridad</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="inst-label">Desde</label>
+                    <input type="date" class="form-control" @bind="filtro.FechaDesde" />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="inst-label">Hasta</label>
+                    <input type="date" class="form-control" @bind="filtro.FechaHasta" />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="inst-label">Ordenar por</label>
+                    <select class="form-select" @bind="filtro.OrdenarPor">
+                        <option value="fecha">Fecha</option>
+                        <option value="estado">Estado</option>
+                        <option value="categoria">Categoría</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="inst-label">Orden</label>
+                    <select class="form-select" @bind="Sentido">
+                        <option value="desc">@(filtro.OrdenarPor == "fecha" ? "Más Nuevos" : "Z a A")</option>
+                        <option value="asc">@(filtro.OrdenarPor == "fecha" ? "Más Antiguos" : "A a Z")</option>
+                    </select>
+                </div>
+            </div>
+
+            @if (errorFiltro != null)
+            {
+                <div class="validation-message mt-2">@errorFiltro</div>
+            }
+
+            <div class="d-flex justify-content-end gap-2 mt-3">
+                <button class="btn btn-secondary btn-sm" @onclick="LimpiarFiltros">Limpiar</button>
+                <button class="btn btn-primary btn-sm" @onclick="Buscar">Buscar</button>
+            </div>
+        </div>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="inst-state-box">
+            <p class="mb-0">Cargando reportes...</p>
+        </div>
+    }
+    else if (error != null)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+    else if (busqueda.Items.Count == 0)
+    {
+        <div class="inst-state-box">
+            <p class="mb-0">No hay reportes que coincidan con la búsqueda.</p>
+        </div>
+    }
+    else
+    {
+        <div class="inst-toolbar">
+            <span>Total: <strong>@busqueda.Total</strong> reportes</span>
+            <span>Página <strong>@busqueda.Pagina</strong> de <strong>@busqueda.TotalPaginas</strong></span>
+        </div>
+
+        <div class="inst-card">
+            <div class="inst-table-wrap">
+                <table class="inst-table">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Fecha</th>
+                            <th>Categoría / tipo</th>
+                            <th>Ubicación</th>
+                            <th>Autor</th>
+                            <th>Prioridad</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in busqueda.Items)
+                        {
+                            <tr>
+                                <td><span class="inst-record-id">#@r.Id</span></td>
+                                <td>@r.FechaRegistro.ToString("dd/MM/yyyy")</td>
+                                <td><strong>@r.Categoria</strong><br /><span class="small text-muted">@r.TipoProblema</span></td>
+                                <td class="small">@r.Direccion</td>
+                                <td class="small">@r.Autor</td>
+                                <td><span class="@Estilos.Prioridad(r.Prioridad)">@(string.IsNullOrEmpty(r.Prioridad) ? "Sin asignar" : r.Prioridad)</span></td>
+                                <td>
+                                    <span class="@Estilos.Estado(r.Estado)">@r.Estado</span>
+                                    @if (r.Reabierto)
+                                    {
+                                        <span class="inst-tag inst-tag-warn ms-1">Reabierto</span>
+                                    }
+                                    @if (r.ReportePrincipalId.HasValue)
+                                    {
+                                        <span class="inst-tag ms-1">Duplicado de #@r.ReportePrincipalId</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="inst-actions">
+                                        <a href="/reportes/@r.Id" class="btn btn-outline-primary btn-sm">@(SinVerificar(r) ? "Verificar" : "Gestionar")</a>
+                                        @if (PuedeAsignar(r))
+                                        {
+                                            <a href="/admin/reportes/@r.Id/asignar" class="btn btn-secondary btn-sm">Asignar</a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="inst-pagination">
+            <button class="btn btn-secondary btn-sm" disabled="@(filtro.Pagina <= 1)" @onclick="Anterior">Anterior</button>
+            <span class="inst-pagination-info">Página @busqueda.Pagina de @busqueda.TotalPaginas</span>
+            <button class="btn btn-secondary btn-sm" disabled="@(filtro.Pagina >= busqueda.TotalPaginas)" @onclick="Siguiente">Siguiente</button>
+        </div>
+    }
+</RequiereRol>
 
 @code {
+    private FiltroReportes filtro = new() { Tamanio = 20 };
+    private PaginaResultado busqueda = new();
+    private List<Categoria> categorias = new();
+    private bool cargando = true;
+    private string? error;
 
+    private async Task Inicializar()
+    {
+        try
+        {
+            categorias = await reporteApiService.GetCategoriasAsync();
+        }
+        catch (Exception)
+        {
+        }
+        await CargarReportes();
+    }
+
+    private async Task CargarReportes()
+    {
+        cargando = true;
+        error = null;
+        try
+        {
+            busqueda = await reporteApiService.GetAllAsync(filtro);
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task FiltrarEstado(string? estado)
+    {
+        filtro.Estado = estado;
+        filtro.Pagina = 1;
+        await CargarReportes();
+    }
+
+    private async Task Siguiente()
+    {
+        filtro.Pagina++;
+        await CargarReportes();
+    }
+
+    private async Task Anterior()
+    {
+        filtro.Pagina--;
+        await CargarReportes();
+    }
+
+    // Un reporte nuevo está sin verificar mientras no tenga prioridad
+    private static bool SinVerificar(ReporteReadDto r)
+    {
+        return r.Estado == Constantes.Reportado && string.IsNullOrEmpty(r.Prioridad) && !r.ReportePrincipalId.HasValue;
+    }
+
+    // Se asigna un reporte verificado (con prioridad) que todavía no terminó
+    private static bool PuedeAsignar(ReporteReadDto r)
+    {
+        return !string.IsNullOrEmpty(r.Prioridad) && Constantes.EstadosEnCurso.Contains(r.Estado) && !r.ReportePrincipalId.HasValue;
+    }
+
+    // ----- Filtros de búsqueda -----
+    private string? errorFiltro;
+
+    // El select trabaja con texto; se traduce al bool del filtro
+    private string Sentido
+    {
+        get => filtro.Descendente ? "desc" : "asc";
+        set => filtro.Descendente = value == "desc";
+    }
+
+    private async Task Buscar()
+    {
+        errorFiltro = null;
+        if (filtro.FechaDesde.HasValue && filtro.FechaHasta.HasValue && filtro.FechaDesde > filtro.FechaHasta)
+        {
+            errorFiltro = "La fecha 'Desde' no puede ser mayor que 'Hasta'.";
+            return;
+        }
+
+        // Al cambiar los filtros se vuelve a la primera página
+        filtro.Pagina = 1;
+        await CargarReportes();
+    }
+
+    private async Task LimpiarFiltros()
+    {
+        errorFiltro = null;
+        filtro.CategoriaId = null;
+        filtro.Estado = null;
+        filtro.Prioridad = null;
+        filtro.FechaDesde = null;
+        filtro.FechaHasta = null;
+        filtro.OrdenarPor = "fecha";
+        filtro.Descendente = true;
+        filtro.Pagina = 1;
+        await CargarReportes();
+    }
 }

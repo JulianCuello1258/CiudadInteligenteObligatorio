@@ -1,5 +1,99 @@
-﻿<h3>CodigoVerificacion</h3>
+﻿@page "/verificar-codigo"
+@rendermode InteractiveServer
+@inject AutenticacionApiService authApi
+@inject SesionUsuario sesion
+@inject NavigationManager Navigation
+
+<PageTitle>Código de acceso - Colonia Ciudad Inteligente</PageTitle>
+
+@* Segundo paso del login del administrador: además del usuario y la contraseña,
+   tiene que ingresar el código de un solo uso que el sistema le manda al correo en cada inicio de sesión. *@
+
+<div class="inst-auth-wrap">
+    <div class="inst-auth-card">
+        <div class="inst-auth-kicker">Verificación de Identidad</div>
+        <h3 class="mb-1">Código de acceso</h3>
+        <p class="text-muted small mb-4">Por seguridad, a los administradores les enviamos un código de 6 caracteres al correo cada vez que inician sesión.</p>
+
+        @if (error != null)
+        {
+            <div class="alert alert-danger">@error</div>
+        }
+
+        <EditForm Model="modelo" OnValidSubmit="Verificar">
+            <DataAnnotationsValidator />
+
+            <div class="mb-3">
+                <label for="verEmail" class="form-label">Correo electrónico</label>
+                <InputText id="verEmail" type="email" @bind-Value="modelo.Email" class="form-control" />
+                <ValidationMessage For="@(() => modelo.Email)" />
+            </div>
+
+            <div class="mb-4">
+                <label for="verCodigo" class="form-label">Código</label>
+                <InputText id="verCodigo" @bind-Value="modelo.Codigo" class="form-control text-center fw-bold" maxlength="6" placeholder="------" autocomplete="one-time-code" />
+                <ValidationMessage For="@(() => modelo.Codigo)" />
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100" disabled="@cargando">
+                @(cargando ? "Verificando..." : "Entrar")
+            </button>
+        </EditForm>
+
+        <p class="text-center small text-muted mt-3 mb-0 pt-3 border-top">
+            ¿No te llegó el código? <a href="/login">Volvé a iniciar sesión</a> y te mandamos uno nuevo.
+        </p>
+    </div>
+</div>
 
 @code {
+    // Llega con el correo ya cargado desde el login: /verificar-codigo?email=admin@mail.com
+    [SupplyParameterFromQuery]
+    public string? Email { get; set; }
 
+    private VerificarCodigoModel modelo = new();
+    private bool cargando;
+    private string? error;
+
+    protected override void OnInitialized()
+    {
+        if (!string.IsNullOrWhiteSpace(Email))
+        {
+            modelo.Email = Email;
+        }
+    }
+
+    private async Task Verificar()
+    {
+        cargando = true;
+        error = null;
+        try
+        {
+            var respuesta = await authApi.VerificarCodigoAsync(modelo);
+            if (respuesta == null || string.IsNullOrEmpty(respuesta.AccessToken))
+            {
+                error = "El código es incorrecto o ya venció.";
+                return;
+            }
+
+            await sesion.IniciarAsync(respuesta);
+            Navigation.NavigateTo("/admin/reportes");
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo conectar con la API.";
+        }
+        catch (Exception)
+        {
+            error = "No se pudo verificar el código. Intentá de nuevo.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
 }

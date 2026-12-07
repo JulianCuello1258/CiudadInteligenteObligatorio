@@ -1,5 +1,139 @@
-﻿<h3>Auditoria</h3>
+﻿@page "/admin/auditoria"
+@rendermode InteractiveServer
+@inject AuditoriaApiService auditoriaApiService
+
+<PageTitle>Auditoría - Colonia Ciudad Inteligente</PageTitle>
+
+<RequiereRol Roles="Administrador" OnListo="Cargar">
+    <div class="inst-page-header">
+        <div>
+            <span class="inst-page-kicker">Administración</span>
+            <h3 class="inst-page-title">Auditoría</h3>
+            <p class="inst-page-subtitle">Registro de los cambios importantes: quién los hizo, cuándo y qué valor había antes.</p>
+        </div>
+    </div>
+
+    <div class="inst-card mb-3">
+        <div class="inst-card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="inst-label">Entidad</label>
+                    <select class="form-select" @bind="cosa">
+                        <option value="">Todas</option>
+                        @foreach (var entidad in Constantes.EntidadesAuditadas)
+                        {
+                            <option value="@entidad">@entidad</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-primary" @onclick="Buscar">Buscar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="inst-state-box">
+            <p class="mb-0">Cargando...</p>
+        </div>
+    }
+    else if (error != null)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+    else if (pagina.Items.Count == 0)
+    {
+        <div class="inst-state-box">
+            <p class="mb-0">No hay registros de auditoría.</p>
+        </div>
+    }
+    else
+    {
+        <div class="inst-card">
+            <div class="inst-table-wrap">
+                <table class="inst-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Usuario</th>
+                            <th>Entidad</th>
+                            <th>Acción</th>
+                            <th>Valor anterior</th>
+                            <th>Valor nuevo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in pagina.Items)
+                        {
+                            <tr>
+                                <td class="text-nowrap">@r.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@r.Usuario</td>
+                                <td><span class="inst-tag">@r.Cosa</span> <span class="small text-muted">N° @r.CosaId</span></td>
+                                <td>@r.Accion</td>
+                                <td class="small text-muted">@r.ValorAnterior</td>
+                                <td class="small">@r.ValorNuevo</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="inst-pagination">
+            <button class="btn btn-secondary btn-sm" disabled="@(numeroPagina <= 1)" @onclick="Anterior">Anterior</button>
+            <span class="inst-pagination-info">Página @pagina.Pagina de @pagina.TotalPaginas</span>
+            <button class="btn btn-secondary btn-sm" disabled="@(numeroPagina >= pagina.TotalPaginas)" @onclick="Siguiente">Siguiente</button>
+        </div>
+    }
+</RequiereRol>
 
 @code {
+    private PaginaAuditoria pagina = new();
+    private string? cosa;
+    private int numeroPagina = 1;
+    private const int Tamanio = 20;
+    private bool cargando = true;
+    private string? error;
 
+    private async Task Cargar()
+    {
+        cargando = true;
+        error = null;
+        try
+        {
+            pagina = await auditoriaApiService.BuscarAsync(numeroPagina, Tamanio, cosa);
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task Buscar()
+    {
+        numeroPagina = 1;
+        await Cargar();
+    }
+
+    private async Task Siguiente()
+    {
+        numeroPagina++;
+        await Cargar();
+    }
+
+    private async Task Anterior()
+    {
+        numeroPagina--;
+        await Cargar();
+    }
 }

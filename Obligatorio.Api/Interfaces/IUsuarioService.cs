@@ -1,6 +1,15 @@
-﻿namespace Obligatorio.Api.Interfaces
+﻿using Obligatorio.Api.DTOs;
+
+namespace Obligatorio.Api.Interfaces
 {
     public interface IUsuarioService
     {
+        Task<List<UsuarioReadDto>> GetAllAsync(string? rol);
+
+        Task<UsuarioReadDto> GetByIdAsync(int id);
+
+        Task<UsuarioReadDto> CreateAsync(UsuarioCreateDto dto);
+
+        Task UpdateAsync(int id, UsuarioUpdateDto dto);
     }
 }

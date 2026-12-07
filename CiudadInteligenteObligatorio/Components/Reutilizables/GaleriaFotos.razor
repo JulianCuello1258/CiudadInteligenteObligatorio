@@ -1,0 +1,96 @@
+﻿@inject ReporteApiService reporteApiService
+
+@* Muestra las fotos de un reporte o de un avance con su estado.
+   Todas las fotos quedan "sin verificar" hasta que un administrador las revisa.
+   Si PuedeVerificar = true (administrador), cada foto sin verificar tiene su botón. *@
+
+@if (Fotos.Count == 0)
+{
+    <p class="text-muted mb-0">@TextoVacio</p>
+}
+else
+{
+    @if (error != null)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+    <div class="inst-photo-grid">
+        @foreach (var foto in Fotos)
+        {
+            <div class="inst-photo">
+                <a href="@foto.Url" target="_blank"><img src="@foto.Url" alt="Foto" /></a>
+                <div class="inst-photo-info">
+                    @if (foto.Verificada)
+                    {
+                        <span class="inst-tag inst-tag-ok">Verificada</span>
+                    }
+                    else
+                    {
+                        <span class="inst-tag inst-tag-warn">Sin verificar</span>
+                    }
+                    <span>@foto.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</span>
+                    @if (MostrarAutor && !string.IsNullOrEmpty(foto.Autor))
+                    {
+                        <span>· @foto.Autor</span>
+                    }
+                </div>
+                @if (PuedeVerificar && !foto.Verificada)
+                {
+                    <button type="button" class="btn btn-outline-primary btn-sm" disabled="@(verificando == foto.Id)" @onclick="() => Verificar(foto)">
+                        @(verificando == foto.Id ? "Guardando..." : "Marcar verificada")
+                    </button>
+                }
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter]
+    public List<FotoDto> Fotos { get; set; } = new();
+
+    [Parameter]
+    public int ReporteId { get; set; }
+
+    // Solo el administrador verifica fotos
+    [Parameter]
+    public bool PuedeVerificar { get; set; }
+
+    // El autor de la foto es un dato personal: solo se muestra al administrador y al equipo
+    [Parameter]
+    public bool MostrarAutor { get; set; }
+
+    [Parameter]
+    public string TextoVacio { get; set; } = "Sin fotos.";
+
+    // Avisa a la página para que vuelva a cargar el reporte
+    [Parameter]
+    public EventCallback OnVerificada { get; set; }
+
+    private int? verificando;
+    private string? error;
+
+    private async Task Verificar(FotoDto foto)
+    {
+        error = null;
+        verificando = foto.Id;
+        try
+        {
+            await reporteApiService.VerificarFotoAsync(ReporteId, foto.Id);
+            foto.Verificada = true;
+            await OnVerificada.InvokeAsync();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            verificando = null;
+        }
+    }
+}

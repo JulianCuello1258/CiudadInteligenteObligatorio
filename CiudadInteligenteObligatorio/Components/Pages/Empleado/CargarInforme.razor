@@ -1,5 +1,306 @@
-﻿<h3>CargarInforme</h3>
+﻿@page "/empleado/tareas/{Id:int}/informe"
+@rendermode InteractiveServer
+@inject ReporteApiService reporteApiService
+@inject ReparacionApiService reparacionApiService
+@inject SesionUsuario sesion
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<PageTitle>Informe de Jornada - Colonia Ciudad Inteligente</PageTitle>
+
+@* Informe de jornada del empleado: trabajo realizado, dificultades (y cómo se abordaron),
+   recursos utilizados y fotos. Antes de enviarlo se pide una confirmación.
+   Una vez enviado no se borra: si tiene un error, se carga una versión nueva
+   (?reemplaza=N° del informe) y la anterior se conserva. *@
+
+<RequiereRol Roles="Empleado" OnListo="Cargar">
+    <div class="inst-page-header">
+        <div>
+            <span class="inst-page-kicker">Registro de Trabajo</span>
+            <h3 class="inst-page-title">@(Reemplaza.HasValue ? "Corregir informe" : "Informe de jornada") — Reporte #@Id</h3>
+            <p class="inst-page-subtitle">Contá qué se hizo hoy. Las fotos conservan autor, fecha y ubicación y sirven como evidencia.</p>
+        </div>
+        <a href="/empleado/tareas/@Id" class="btn btn-secondary btn-sm">Volver a la tarea</a>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="inst-state-box">
+            <p class="mb-0">Cargando...</p>
+        </div>
+    }
+    else if (errorCarga != null)
+    {
+        <div class="alert alert-danger">@errorCarga</div>
+    }
+    else
+    {
+        @if (Reemplaza.HasValue)
+        {
+            <div class="alert alert-info">Vas a cargar una <strong>nueva versión</strong> del informe. La versión anterior no se borra: queda guardada como "versión anterior".</div>
+        }
+
+        @if (error != null)
+        {
+            <div class="alert alert-danger">@error</div>
+        }
+
+        <div class="inst-card inst-card-accent">
+            <div class="inst-card-header">
+                <span>Informe de jornada</span>
+                <span class="inst-tag inst-tag-gold">Informe</span>
+            </div>
+            <div class="inst-card-body">
+                <EditForm EditContext="contexto" OnValidSubmit="PedirConfirmacion">
+                    <DataAnnotationsValidator />
+
+                    <div class="d-flex justify-content-between align-items-end">
+                        <div class="inst-section-title mb-1">Trabajo realizado</div>
+                        <button type="button" class="btn btn-outline-secondary btn-sm @(escuchando ? "inst-dictado-activo" : "")" @onclick="AlternarDictado" title="Dictar con el micrófono">
+                            @(escuchando ? "■ Detener dictado" : "🎤 Dictar")
+                        </button>
+                    </div>
+                    @if (avisoDictado != null)
+                    {
+                        <div class="inst-help">@avisoDictado</div>
+                    }
+                    <InputTextArea @bind-Value="informe.Descripcion" class="form-control" rows="4" placeholder="Qué se hizo en la jornada y cómo quedó" />
+                    <ValidationMessage For="@(() => informe.Descripcion)" />
+
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <label class="inst-label">Dificultades (si hubo)</label>
+                            <InputTextArea @bind-Value="informe.Dificultades" class="form-control" rows="3" placeholder="Ej: El poste estaba en mal estado" />
+                            <ValidationMessage For="@(() => informe.Dificultades)" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="inst-label">¿Cómo se abordaron o se van a abordar? @(string.IsNullOrWhiteSpace(informe.Dificultades) ? "" : "(obligatorio)")</label>
+                            <InputTextArea @bind-Value="informe.AbordajeDificultades" class="form-control" rows="3" placeholder="Ej: Se pidió un poste nuevo, se cambia el jueves" />
+                            <ValidationMessage For="@(() => informe.AbordajeDificultades)" />
+                        </div>
+                        <div class="col-12">
+                            <label class="inst-label">Recursos utilizados</label>
+                            <InputTextArea @bind-Value="informe.RecursosUsados" class="form-control" rows="2" placeholder="Vehículos, herramientas y materiales usados" />
+                            <ValidationMessage For="@(() => informe.RecursosUsados)" />
+                        </div>
+                    </div>
+
+                    <div class="inst-section-title">Fotos del trabajo (al menos una)</div>
+                    <AltaFotos OnCambio="FotosElegidas" />
+
+                    <Confirmacion Visible="confirmando"
+                                  Mensaje="Revisá que los datos estén bien: una vez enviado, el informe no se borra (solo se puede corregir con una versión nueva)."
+                                  TextoConfirmar="Sí, enviar informe"
+                                  OnConfirmar="Enviar"
+                                  OnCancelar="() => confirmando = false" />
+
+                    <div class="inst-form-actions">
+                        <a href="/empleado/tareas/@Id" class="btn btn-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary" disabled="@(enviando || confirmando)">
+                            @(enviando ? "Enviando..." : "Enviar informe")
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    }
+</RequiereRol>
 
 @code {
+    [Parameter]
+    public int Id { get; set; }
 
+    // N° del informe que se corrige (viene en la URL: ?reemplaza=12)
+    [SupplyParameterFromQuery]
+    public int? Reemplaza { get; set; }
+
+    private AvanceCreateDto informe = new() { Tipo = "Informe" };
+    private EditContext contexto = default!;
+    private List<IBrowserFile> fotos = new();
+    private bool cargando = true;
+    private bool confirmando;
+    private bool enviando;
+    private string? errorCarga;
+    private string? error;
+
+    protected override void OnInitialized()
+    {
+        contexto = new EditContext(informe);
+    }
+
+    // Si es una corrección, el formulario arranca con los datos del informe anterior.
+    // Si no, los recursos utilizados arrancan con los recursos asignados al reporte.
+    private async Task Cargar()
+    {
+        cargando = true;
+        try
+        {
+            var reporte = await reporteApiService.GetByIdAsync(Id);
+
+            if (!reporte.Empleados.Any(e => e.EmpleadoId == sesion.UsuarioId))
+            {
+                errorCarga = "No estás asignado a este reporte.";
+                return;
+            }
+            if (!Constantes.EstadosEnCurso.Contains(reporte.Estado))
+            {
+                errorCarga = $"El reporte está {reporte.Estado.ToLower()}: ya no se cargan informes.";
+                return;
+            }
+
+            if (Reemplaza.HasValue)
+            {
+                var anterior = reporte.Avances.FirstOrDefault(a => a.Id == Reemplaza.Value && a.Tipo == "Informe");
+                if (anterior == null || anterior.ReemplazadoPorId.HasValue || anterior.UsuarioId != sesion.UsuarioId)
+                {
+                    errorCarga = "Ese informe no existe, ya fue corregido o no es tuyo.";
+                    return;
+                }
+                informe.Descripcion = anterior.Descripcion;
+                informe.Dificultades = anterior.Dificultades;
+                informe.AbordajeDificultades = anterior.AbordajeDificultades;
+                informe.RecursosUsados = anterior.RecursosUsados;
+                informe.ReemplazaAId = anterior.Id;
+            }
+            else if (reporte.Recursos.Count > 0)
+            {
+                informe.RecursosUsados = string.Join(", ", reporte.Recursos.Select(r => r.Nombre));
+            }
+        }
+        catch (ApiException ex)
+        {
+            errorCarga = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            errorCarga = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void FotosElegidas(List<IBrowserFile> archivos)
+    {
+        fotos = archivos;
+    }
+
+    private void PedirConfirmacion()
+    {
+        error = null;
+        if (!string.IsNullOrWhiteSpace(informe.Dificultades) && string.IsNullOrWhiteSpace(informe.AbordajeDificultades))
+        {
+            error = "Explicá cómo se abordaron (o se van a abordar) las dificultades.";
+            return;
+        }
+        if (fotos.Count == 0)
+        {
+            error = "Adjuntá al menos una foto del trabajo.";
+            return;
+        }
+        confirmando = true;
+    }
+
+    private async Task Enviar()
+    {
+        confirmando = false;
+        enviando = true;
+        error = null;
+        try
+        {
+            informe.Tipo = "Informe";
+            await reparacionApiService.AgregarAvanceAsync(Id, informe, fotos);
+            Navigation.NavigateTo($"/empleado/tareas/{Id}");
+        }
+        catch (ApiException ex)
+        {
+            error = $"No se pudo enviar el informe: {ex.Message}";
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo enviar el informe: no hay conexión con la API.";
+        }
+        finally
+        {
+            enviando = false;
+        }
+    }
+
+    // ---------- Dictado por voz (wwwroot/dictado.js): la nota de voz se transcribe a texto ----------
+    private DotNetObjectReference<CargarInforme>? refDictado;
+    private bool escuchando;
+    private string? avisoDictado;
+
+    private async Task AlternarDictado()
+    {
+        avisoDictado = null;
+        try
+        {
+            if (escuchando)
+            {
+                await JS.InvokeVoidAsync("dictado.detener");
+                escuchando = false;
+                return;
+            }
+
+            refDictado ??= DotNetObjectReference.Create(this);
+            var ok = await JS.InvokeAsync<bool>("dictado.iniciar", refDictado);
+            if (ok)
+            {
+                escuchando = true;
+                avisoDictado = "Escuchando... hablá cerca del micrófono.";
+            }
+            else
+            {
+                avisoDictado = "Este navegador no permite dictar (probá con Chrome o Edge).";
+            }
+        }
+        catch (JSException)
+        {
+            escuchando = false;
+            avisoDictado = "No se pudo usar el micrófono.";
+        }
+    }
+
+    // La llama dictado.js con cada frase reconocida: se agrega al final de la descripción
+    [JSInvokable]
+    public Task TextoDictado(string texto)
+    {
+        informe.Descripcion = string.IsNullOrWhiteSpace(informe.Descripcion) ? texto : $"{informe.Descripcion.TrimEnd()} {texto}";
+        contexto.NotifyFieldChanged(contexto.Field(nameof(AvanceCreateDto.Descripcion)));
+        return InvokeAsync(StateHasChanged);
+    }
+
+    // La llama dictado.js cuando el reconocimiento se corta (por silencio, error o al detenerlo)
+    [JSInvokable]
+    public Task DictadoTerminado(string error)
+    {
+        escuchando = false;
+        avisoDictado = error switch
+        {
+            "" => null,
+            "not-allowed" => "Permití el uso del micrófono en el navegador para poder dictar.",
+            "no-speech" => "No se escuchó nada. Probá de nuevo.",
+            _ => "Se cortó el dictado."
+        };
+        return InvokeAsync(StateHasChanged);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (escuchando)
+            {
+                await JS.InvokeVoidAsync("dictado.detener");
+            }
+        }
+        catch (Exception)
+        {
+            // El navegador ya se desconectó
+        }
+        refDictado?.Dispose();
+    }
 }

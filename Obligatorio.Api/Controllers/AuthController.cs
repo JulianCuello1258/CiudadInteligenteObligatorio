@@ -43,21 +43,17 @@ namespace Obligatorio.Api.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterRequestDto request)
         {
-            try
-            {
-                var resultado = await _authService.RegistrarAsync(request);
+            var resultado = await _authService.RegistrarAsync(request);
 
-                if (resultado == null)
+            if (resultado == null)
+            {
+                return Conflict(new
                 {
-                    return Conflict("El email ya está registrado.");
-                }
+                    mensaje = "El email ya está registrado."
+                });
+            }
 
-                return Created("/api/auth/login", resultado);
-            }
-            catch (Exception)
-            {
-                return StatusCode(500, "Error interno del servidor");
-            }
+            return Created("/api/auth/login", resultado);
         }
     }
 }

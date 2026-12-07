@@ -1,30 +1,103 @@
 ﻿@page "/login"
+@rendermode InteractiveServer
+@inject AutenticacionApiService authApi
+@inject SesionUsuario sesion
+@inject NavigationManager Navigation
 
-<div class="container d-flex justify-content-center align-items-center vh-100">
-    <div class="card shadow p-4" style="width: 100%; max-width: 450px;">
-        <h3 class="text-center mb-4">Iniciar Sesión</h3>
-        <form>
+<PageTitle>Iniciar Sesión - Colonia Ciudad Inteligente</PageTitle>
+
+<div class="inst-auth-wrap">
+    <div class="inst-auth-card">
+        <div class="inst-auth-kicker">Acceso al Sistema</div>
+        <h3 class="mb-1">Iniciar Sesión</h3>
+        <p class="text-muted small mb-4">Ingrese sus credenciales registradas para operar en el portal.</p>
+
+        @if (error != null)
+        {
+            <div class="alert alert-danger">@error</div>
+        }
+
+        <EditForm Model="modelo" OnValidSubmit="Entrar">
+            <DataAnnotationsValidator />
+
             <div class="mb-3">
                 <label for="loginEmail" class="form-label">Correo electrónico</label>
-                <input type="email" class="form-control" id="loginEmail" required placeholder="Ingresa tu correo electrónico">
+                <InputText id="loginEmail" type="email" @bind-Value="modelo.Email" class="form-control" placeholder="Ingresa tu correo electrónico" />
+                <ValidationMessage For="@(() => modelo.Email)" />
             </div>
-            <div class="mb-3">
+
+            <div class="mb-4">
                 <label for="loginPassword" class="form-label">Contraseña</label>
-                <input type="password" class="form-control" id="loginPassword" required placeholder="Ingresa tu contraseña">
+                <InputText id="loginPassword" type="password" @bind-Value="modelo.Password" class="form-control" placeholder="Ingresa tu contraseña" />
+                <ValidationMessage For="@(() => modelo.Password)" />
             </div>
-            <div class="mb-3 form-check">
-                <input type="checkbox" class="form-check-input" id="rememberMe">
-                <label class="form-check-label" for="rememberMe">Recordarme</label>
-            </div>
-            <button type="submit" class="btn btn-primary w-100">Entrar</button>
-            <p class="text-center mt-3 mb-0">
-                ¿No tienes cuenta? <a href="/Registro">Regístrate aquí</a>
+
+            <button type="submit" class="btn btn-primary w-100" disabled="@cargando">
+                @(cargando ? "Entrando..." : "Entrar")
+            </button>
+
+            <p class="text-center small text-muted mt-3 mb-0 pt-3 border-top">
+                ¿No tienes cuenta? <a href="/registro">Regístrate aquí</a>
             </p>
-        </form>
+        </EditForm>
     </div>
 </div>
 
-
 @code {
+    private LoginModel modelo = new();
+    private string? error;
+    private bool cargando;
 
+    private async Task Entrar()
+    {
+        cargando = true;
+        error = null;
+        try
+        {
+            var respuesta = await authApi.LoginAsync(modelo);
+            if (respuesta == null)
+            {
+                // No se dice cuál de los dos datos está mal
+                error = "Correo o contraseña incorrectos.";
+                return;
+            }
+
+            // Administrador: la API manda un código de un solo uso al correo y hay que ingresarlo
+            if (respuesta.RequiereCodigo)
+            {
+                Navigation.NavigateTo($"/verificar-codigo?email={Uri.EscapeDataString(modelo.Email)}");
+                return;
+            }
+
+            await sesion.IniciarAsync(respuesta);
+
+            // Cada rol arranca en su pantalla principal
+            var destino = respuesta.Rol switch
+            {
+                "Administrador" => "/admin/reportes",
+                "Empleado" => "/empleado/tareas",
+                _ => "/reportes/misreportes"
+            };
+            Navigation.NavigateTo(destino);
+        }
+        catch (ApiException ex)
+        {
+            // 403 = usuario inactivo (la API manda el motivo)
+            error = ex.Codigo == 403 && ex.Message.StartsWith("No tenés permiso")
+                ? "Tu usuario está inactivo. Comunicate con la administración."
+                : ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo conectar con la API (https://localhost:7001). Revisá que la API esté corriendo.";
+        }
+        catch (Exception)
+        {
+            error = "No se pudo iniciar sesión. Intentá de nuevo.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
 }

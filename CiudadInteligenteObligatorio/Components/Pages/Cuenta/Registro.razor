@@ -1,34 +1,93 @@
 ﻿@page "/registro"
+@rendermode InteractiveServer
+@inject AutenticacionApiService authApi
+@inject NavigationManager Navigation
 
-<div class="container d-flex justify-content-center align-items-center vh-100">
-    <div class="card shadow p-4" style="width: 100%; max-width: 450px;">
-        <h3 class="text-center mb-4">Crear una cuenta</h3>
-        <form>
+<PageTitle>Registro - Colonia Ciudad Inteligente</PageTitle>
+
+<div class="inst-auth-wrap">
+    <div class="inst-auth-card">
+        <div class="inst-auth-kicker">Registro Ciudadano</div>
+        <h3 class="mb-1">Crear una cuenta</h3>
+        <p class="text-muted small mb-4">Complete sus datos para poder ingresar y hacer el seguimiento de sus reportes.</p>
+
+        @if (error != null)
+        {
+            <div class="alert alert-danger">@error</div>
+        }
+
+        <EditForm Model="modelo" OnValidSubmit="Registrar">
+            <DataAnnotationsValidator />
+
             <div class="mb-3">
                 <label for="regNombre" class="form-label">Nombre completo</label>
-                <input type="text" class="form-control" id="regNombre" required placeholder="Ingresa tu nombre completo">
+                <InputText id="regNombre" @bind-Value="modelo.Nombre" class="form-control" placeholder="Ingresa tu nombre completo" />
+                <ValidationMessage For="@(() => modelo.Nombre)" />
             </div>
+
             <div class="mb-3">
                 <label for="regEmail" class="form-label">Correo electrónico</label>
-                <input type="email" class="form-control" id="regEmail" required placeholder="Ingresa tu correo electrónico">
+                <InputText id="regEmail" type="email" @bind-Value="modelo.Email" class="form-control" placeholder="Ingresa tu correo electrónico" />
+                <ValidationMessage For="@(() => modelo.Email)" />
             </div>
+
             <div class="mb-3">
                 <label for="regPassword" class="form-label">Contraseña</label>
-                <input type="password" class="form-control" id="regPassword" required placeholder="Ingresa tu contraseña">
+                <InputText id="regPassword" type="password" @bind-Value="modelo.Password" class="form-control" placeholder="Mínimo 8 caracteres" />
+                <ValidationMessage For="@(() => modelo.Password)" />
             </div>
-            <div class="mb-3">
-                <label for="regPasswordConfirm" class="form-label">Confirmar contraseña</label>
-                <input type="password" class="form-control" id="regPasswordConfirm" required placeholder="Confirma tu contraseña">
+
+            <div class="mb-4">
+                <label for="regConfirmar" class="form-label">Confirmar contraseña</label>
+                <InputText id="regConfirmar" type="password" @bind-Value="modelo.ConfirmarPassword" class="form-control" placeholder="Repetí la contraseña" />
+                <ValidationMessage For="@(() => modelo.ConfirmarPassword)" />
             </div>
-            <button type="submit" class="btn btn-primary w-100">Registrarse</button>
-            <p class="text-center mt-3 mb-0">
+
+            <button type="submit" class="btn btn-primary w-100" disabled="@cargando">
+                @(cargando ? "Registrando..." : "Registrarse")
+            </button>
+
+            <p class="text-center small text-muted mt-3 mb-0 pt-3 border-top">
                 ¿Ya tienes cuenta? <a href="/login">Inicia sesión</a>
             </p>
-        </form>
+        </EditForm>
     </div>
 </div>
 
-
 @code {
+    private RegistroModel modelo = new();
+    private string? error;
+    private bool cargando;
 
+    private async Task Registrar()
+    {
+        cargando = true;
+        error = null;
+        try
+        {
+            var ok = await authApi.RegistrarAsync(modelo);
+            if (!ok)
+            {
+                error = "Ese correo ya está registrado.";
+                return;
+            }
+            Navigation.NavigateTo("/login");
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo conectar con la API (https://localhost:7001). Revisá que la API esté corriendo.";
+        }
+        catch (Exception)
+        {
+            error = "No se pudo crear la cuenta. Intentá de nuevo.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
 }

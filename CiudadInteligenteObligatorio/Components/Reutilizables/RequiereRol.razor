@@ -1,0 +1,98 @@
+﻿@implements IDisposable
+@inject SesionUsuario sesion
+
+@* Protege una página: solo muestra su contenido si hay sesión y el rol es el correcto.
+   Uso:
+   <RequiereRol Roles="Administrador" OnListo="CargarDatos">
+       ...contenido de la página...
+   </RequiereRol>
+*@
+
+@if (!listo)
+{
+    <div class="inst-state-box">
+        <p class="mb-0">Cargando...</p>
+    </div>
+}
+else if (!sesion.EstaLogueado)
+{
+    <div class="inst-card inst-card-accent">
+        <div class="inst-card-body">
+            <span class="inst-page-kicker">Acceso restringido</span>
+            <h3 class="mb-2">Tenés que iniciar sesión</h3>
+            <p class="text-muted mb-3">Esta sección es solo para usuarios registrados del portal.</p>
+            <a href="/login" class="btn btn-primary btn-sm">Iniciar Sesión</a>
+            <a href="/registro" class="btn btn-secondary btn-sm ms-2">Registrarse</a>
+        </div>
+    </div>
+}
+else if (!TienePermiso())
+{
+    <div class="inst-card inst-card-accent">
+        <div class="inst-card-body">
+            <span class="inst-page-kicker">Acceso restringido</span>
+            <h3 class="mb-2">No tenés permiso para ver esta página</h3>
+            <p class="text-muted mb-3">Tu usuario tiene el rol <strong>@sesion.Rol</strong> y esta sección es para: @(Roles.Replace(",", ", ")).</p>
+            <a href="/" class="btn btn-primary btn-sm">Volver al inicio</a>
+        </div>
+    </div>
+}
+else
+{
+    @ChildContent
+}
+
+@code {
+    // Lo que está escrito entre <RequiereRol> y </RequiereRol>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    // Roles permitidos separados por coma (ej: "Administrador,Empleado").
+    // Si se deja vacío, alcanza con estar logueado.
+    [Parameter]
+    public string Roles { get; set; } = "";
+
+    // Se ejecuta UNA vez, cuando ya se sabe que el usuario puede ver la página.
+    // Ahí la página carga sus datos de la API (ya con el token disponible).
+    [Parameter]
+    public EventCallback OnListo { get; set; }
+
+    private bool listo;
+
+    protected override void OnInitialized()
+    {
+        sesion.Cambio += Actualizar;
+    }
+
+    // OnAfterRenderAsync solo corre cuando la página ya es interactiva (no en el prerender),
+    // que es cuando se puede leer la sesión guardada en el navegador.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await sesion.RestaurarAsync();
+            listo = true;
+            StateHasChanged();
+
+            if (sesion.EstaLogueado && TienePermiso())
+            {
+                await OnListo.InvokeAsync();
+            }
+        }
+    }
+
+    private bool TienePermiso()
+    {
+        if (string.IsNullOrWhiteSpace(Roles))
+        {
+            return true;
+        }
+        var permitidos = Roles.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        return sesion.TieneRol(permitidos);
+    }
+
+    // Si el usuario cierra sesión estando en la página, se vuelve a dibujar
+    private void Actualizar() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => sesion.Cambio -= Actualizar;
+}

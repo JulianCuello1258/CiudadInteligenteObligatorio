@@ -1,86 +1,1106 @@
-@page "/reportes/{Id:int}"
-@inject ReporteApiService ReporteService
+﻿@page "/reportes/{Id:int}"
 @rendermode InteractiveServer
-@using CiudadInteligenteObligatorio.Service
+@inject ReporteApiService reporteApiService
+@inject SesionUsuario sesion
 
-<h3>Reporte @Id</h3>
-
-@if (cargando)
-{
-    <p>Cargando ...</p>
-}
-else if (reporte == null)
-{
-    <p>No se encontró el reporte.</p>
-}
-else
-{
-    <div class="card mb-3">
-        <div class="card-body">
-            <p class="card-text">Categoría: @reporte.Categoria · @reporte.TipoProblema</p>
-            <p class="card-text">Descripción: @reporte.Descripcion</p>
-            <p class="card-text">Ubicación: @reporte.Direccion - @reporte.Barrio</p>
-            <p class="card-text">Prioridad: @reporte.Prioridad</p>
-            <p class="card-text">Estado: @reporte.Estado</p>
-            <p class="card-text">Autor: @reporte.Autor</p>
-            <p class="card-text">Fecha: @reporte.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</p>
-            @if (reporte.FechaSolucion.HasValue)
+<PageTitle>Reporte @Id - Colonia Ciudad Inteligente</PageTitle>
+<RequiereRol OnListo="Cargar">
+    <div class="inst-page-header">
+        <div>
+            <span class="inst-page-kicker">Ficha de Expediente</span>
+            <h3 class="inst-page-title">Reporte #@Id</h3>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            @if (reporte != null && EsAdministrador && PuedeAsignar)
             {
-                var demora = reporte.FechaSolucion.Value - reporte.FechaRegistro;
-                <p>Tiempo de resolución: @demora.Days días y @demora.Hours horas</p>
+                <a href="/admin/reportes/@reporte.Id/asignar" class="btn btn-primary btn-sm">Asignar empleados y recursos</a>
             }
+            @if (EsDelEquipo)
+            {
+                <a href="/empleado/tareas/@Id" class="btn btn-primary btn-sm">Ir a mi tarea</a>
+            }
+            <a href="@UrlVolver()" class="btn btn-secondary btn-sm">Volver al listado</a>
         </div>
     </div>
 
-    @if (reporte.Fotos.Count > 0)
+    @if (cargando)
     {
-        <h5>Fotos</h5>
-        <div class="mb-3">
-            @foreach (var foto in reporte.Fotos)
-            {
-                <img src="@foto" class="img-thumbnail me-2" style="max-height:160px" />
-            }
+        <div class="inst-state-box">
+            <p class="mb-0">Cargando...</p>
         </div>
     }
+    else if (error != null)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+    else if (reporte != null)
+    {
+        @* ---------- Avisos según la situación del reporte ---------- *@
+        @if (reporte.ReportePrincipalId.HasValue)
+        {
+            <div class="inst-banner inst-banner-info">
+                <div>
+                    <strong>Este reporte es un duplicado del reporte #@reporte.ReportePrincipalId.</strong>
+                    <div class="small text-muted">
+                        Describe el mismo problema y se atiende junto con el principal.
+                        @if (principal != null)
+                        {
+                            <span>Estado del principal: <span class="@Estilos.Estado(principal.Estado)">@principal.Estado</span></span>
+                        }
+                    </div>
+                </div>
+                <a href="/reportes/@reporte.ReportePrincipalId" class="btn btn-outline-primary btn-sm">Ver el avance del principal</a>
+            </div>
+        }
+        @if (reporte.Reabierto && !Constantes.EsFinal(reporte.Estado))
+        {
+            <div class="alert alert-warning">Este reporte fue reabierto porque el problema seguía. El motivo está en el historial.</div>
+        }
+        @if (reporte.Estado == Constantes.Rechazado && !string.IsNullOrEmpty(reporte.MotivoRechazo))
+        {
+            <div class="alert alert-danger"><strong>Reporte rechazado.</strong> Motivo: @reporte.MotivoRechazo</div>
+        }
+        @if (reporte.Estado == Constantes.Solucionado && Confirmado)
+        {
+            <div class="alert alert-success">Se confirmó que el problema quedó solucionado.</div>
+        }
 
-    <h5>Historial</h5>
-    @foreach (var h in reporte.Historial)
-    {
-        <div class="small border-bottom py-1">
-            @h.FechaRegistro.ToString("dd/MM/yyyy HH:mm") · @h.Tipo · @h.Usuario
-            @if (!string.IsNullOrEmpty(h.EstadoNuevo))
+        @* El autor o un administrador confirman la solución o reabren el reporte.
+           Reabrir pide un motivo y el reporte vuelve a "En proceso", marcado como reabierto. *@
+        @if (reporte.Estado == Constantes.Solucionado && !Confirmado && (EsAutor || EsAdministrador))
+        {
+            <div class="inst-banner">
+                <div>
+                    <strong>¿Se solucionó el problema?</strong>
+                    <div class="small text-muted">
+                        @(EsAdministrador && !EsAutor ? "El equipo marcó este reporte como solucionado. Podés confirmarlo o reabrirlo." : "El equipo marcó tu reporte como solucionado. Confirmanos si quedó bien.")
+                    </div>
+                </div>
+
+                @if (!reabriendo)
+                {
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-primary btn-sm" @onclick="() => confirmandoCierre = true" disabled="@enviandoConfirmacion">Confirmar solución</button>
+                        <button type="button" class="btn btn-secondary btn-sm" @onclick="() => reabriendo = true" disabled="@enviandoConfirmacion">Reabrir reporte</button>
+                    </div>
+                }
+            </div>
+
+            <Confirmacion Visible="confirmandoCierre"
+                          Mensaje="¿Confirmar que el problema quedó solucionado?"
+                          TextoConfirmar="Sí, confirmar"
+                          OnConfirmar="() => ResponderConfirmacion(true)"
+                          OnCancelar="() => confirmandoCierre = false" />
+
+            @if (reabriendo)
             {
-                <span> · @h.EstadoAnterior → @h.EstadoNuevo</span>
+                <div class="inst-card mb-3">
+                    <div class="inst-card-header"><span>Reabrir el reporte</span></div>
+                    <div class="inst-card-body">
+                        <label class="inst-label">Motivo (obligatorio)</label>
+                        <textarea class="form-control" rows="2" @bind="motivoReapertura" placeholder="Ej: El foco volvió a apagarse a los dos días"></textarea>
+                        <div class="inst-help">El reporte vuelve a "En proceso" para que el equipo lo revise.</div>
+                        <div class="d-flex justify-content-end gap-2 mt-3">
+                            <button type="button" class="btn btn-secondary btn-sm" @onclick="() => reabriendo = false">Cancelar</button>
+                            <button type="button" class="btn btn-primary btn-sm" @onclick="() => ResponderConfirmacion(false)" disabled="@enviandoConfirmacion">Reabrir reporte</button>
+                        </div>
+                    </div>
+                </div>
             }
-            @if (!string.IsNullOrEmpty(h.Descripcion))
+
+            @if (errorConfirmacion != null)
             {
-                <div class="text-muted">@h.Descripcion</div>
+                <div class="alert alert-danger">@errorConfirmacion</div>
             }
+        }
+
+        <div class="row g-3">
+            <div class="col-lg-8">
+                <div class="inst-card inst-card-accent mb-3">
+                    <div class="inst-card-header">
+                        <span>Datos Generales</span>
+                        <span class="@Estilos.Estado(reporte.Estado)">@reporte.Estado @(reporte.Reabierto ? "(reabierto)" : "")</span>
+                    </div>
+                    <div class="inst-card-body">
+                        <div class="inst-detail-grid mb-3">
+                            <div class="inst-detail-field">
+                                <span class="inst-detail-label">Categoría y Tipo</span>
+                                <span class="inst-detail-value">@reporte.Categoria · @reporte.TipoProblema</span>
+                            </div>
+                            <div class="inst-detail-field">
+                                <span class="inst-detail-label">Prioridad</span>
+                                <span class="@Estilos.Prioridad(reporte.Prioridad)">@(string.IsNullOrEmpty(reporte.Prioridad) ? "Sin asignar" : reporte.Prioridad)</span>
+                            </div>
+                            <div class="inst-detail-field">
+                                <span class="inst-detail-label">Ubicación</span>
+                                <span class="inst-detail-value">@reporte.Direccion</span>
+                            </div>
+                            @if (EsAdministrador && !string.IsNullOrEmpty(reporte.Autor))
+                            {
+                                <div class="inst-detail-field">
+                                    <span class="inst-detail-label">Autor</span>
+                                    <span class="inst-detail-value">@reporte.Autor</span>
+                                </div>
+                            }
+                            <div class="inst-detail-field">
+                                <span class="inst-detail-label">Fecha de registro</span>
+                                <span class="inst-detail-value">@reporte.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</span>
+                            </div>
+                            @if (reporte.TiempoResolucion.HasValue)
+                            {
+                                <div class="inst-detail-field">
+                                    <span class="inst-detail-label">Tiempo de resolución</span>
+                                    <span class="inst-detail-value">@Estilos.Duracion(reporte.TiempoResolucion.Value)</span>
+                                </div>
+                            }
+                            @if (reporte.ResultadoEsperado.HasValue)
+                            {
+                                <div class="inst-detail-field">
+                                    <span class="inst-detail-label">Resultado</span>
+                                    <span class="inst-detail-value">@(reporte.ResultadoEsperado.Value ? "El esperado" : "No fue el esperado")</span>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(reporte.Razon))
+                            {
+                                <div class="inst-detail-field">
+                                    <span class="inst-detail-label">Razón</span>
+                                    <span class="inst-detail-value">@reporte.Razon</span>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(reporte.Obra))
+                            {
+                                <div class="inst-detail-field">
+                                    <span class="inst-detail-label">Obra vinculada</span>
+                                    <span class="inst-detail-value">@reporte.Obra</span>
+                                </div>
+                            }
+                        </div>
+
+                        <span class="inst-detail-label">Descripción</span>
+                        <p class="mb-0">@reporte.Descripcion</p>
+                    </div>
+                </div>
+
+                <div class="inst-card mb-3">
+                    <div class="inst-card-header">
+                        <span>Fotos</span>
+                        <span class="text-muted small">@reporte.Fotos.Count</span>
+                    </div>
+                    <div class="inst-card-body">
+                        <GaleriaFotos Fotos="reporte.Fotos"
+                                      ReporteId="reporte.Id"
+                                      PuedeVerificar="EsAdministrador"
+                                      MostrarAutor="@(EsAdministrador || EsDelEquipo)"
+                                      TextoVacio="El reporte no tiene fotos."
+                                      OnVerificada="Refrescar" />
+                    </div>
+                </div>
+
+                @* Respuestas del administrador: el ciudadano las ve acá *@
+                <div class="inst-card mb-3">
+                    <div class="inst-card-header">
+                        <span>Respuestas de la administración</span>
+                        <span class="text-muted small">@reporte.Respuestas.Count</span>
+                    </div>
+                    <div class="inst-card-body">
+                        @if (reporte.Respuestas.Count == 0)
+                        {
+                            <p class="text-muted mb-0">Todavía no hay respuestas.</p>
+                        }
+                        @foreach (var respuesta in reporte.Respuestas.OrderBy(r => r.FechaRegistro))
+                        {
+                            <div class="inst-respuesta">
+                                <div class="inst-avance-meta">
+                                    <span>@respuesta.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</span>
+                                    @if (!string.IsNullOrEmpty(respuesta.Usuario))
+                                    {
+                                        <span>· @respuesta.Usuario</span>
+                                    }
+                                </div>
+                                <div>@respuesta.Mensaje</div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="inst-card mb-3">
+                    <div class="inst-card-header">
+                        <span>Avances e informes del trabajo</span>
+                        <span class="text-muted small">@reporte.Avances.Count</span>
+                    </div>
+                    <div class="inst-card-body">
+                        @* Los informes no se borran: si uno tenía un error, se carga una versión nueva y la anterior queda marcada *@
+                        @if (reporte.Avances.Count == 0)
+                        {
+                            <p class="text-muted mb-0">Todavía no hay avances registrados.</p>
+                        }
+                        @foreach (var avance in reporte.Avances.OrderBy(a => a.FechaRegistro))
+                        {
+                            var esVieja = avance.ReemplazadoPorId.HasValue;
+                            <div class="inst-avance @(avance.Tipo == "Informe" ? "inst-avance-informe" : "") @(esVieja ? "inst-avance-vieja" : "")">
+                                <div class="inst-avance-meta">
+                                    <span class="inst-tag @(avance.Tipo == "Informe" ? "inst-tag-gold" : "")">@(avance.Tipo == "Informe" ? "Informe de jornada" : "Avance")</span>
+                                    @if (avance.Tipo == "Informe" && (avance.Version > 1 || esVieja))
+                                    {
+                                        <span class="inst-tag">Versión @avance.Version</span>
+                                    }
+                                    @if (esVieja)
+                                    {
+                                        <span class="inst-tag inst-tag-warn">Versión anterior (reemplazada)</span>
+                                    }
+                                    <span>@avance.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</span>
+                                    <span>· @avance.Usuario</span>
+                                </div>
+                                <div><strong>@(avance.Tipo == "Informe" ? "Trabajo realizado: " : "")</strong>@avance.Descripcion</div>
+                                @if (!string.IsNullOrEmpty(avance.Dificultades))
+                                {
+                                    <div class="small text-muted mt-1"><strong>Dificultades:</strong> @avance.Dificultades</div>
+                                }
+                                @if (!string.IsNullOrEmpty(avance.AbordajeDificultades))
+                                {
+                                    <div class="small text-muted mt-1"><strong>Cómo se abordaron:</strong> @avance.AbordajeDificultades</div>
+                                }
+                                @if (!string.IsNullOrEmpty(avance.RecursosUsados))
+                                {
+                                    <div class="small text-muted mt-1"><strong>Recursos utilizados:</strong> @avance.RecursosUsados</div>
+                                }
+                                @if (avance.Fotos.Count > 0)
+                                {
+                                    <div class="mt-2">
+                                        <GaleriaFotos Fotos="avance.Fotos" ReporteId="reporte.Id" PuedeVerificar="false" MostrarAutor="true" />
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @* Duplicados: sus fotos e información se ven desde el principal como información adicional *@
+                @if (duplicados.Count > 0)
+                {
+                    <div class="inst-card mb-3">
+                        <div class="inst-card-header">
+                            <span>Reportes duplicados vinculados</span>
+                            <span class="text-muted small">@duplicados.Count</span>
+                        </div>
+                        <div class="inst-card-body">
+                            @foreach (var d in duplicados)
+                            {
+                                <div class="inst-avance">
+                                    <div class="inst-avance-meta">
+                                        <a href="/reportes/@d.Id" class="inst-record-id">#@d.Id</a>
+                                        <span>@d.FechaRegistro.ToString("dd/MM/yyyy")</span>
+                                        <span>· @d.Direccion</span>
+                                    </div>
+                                    <div class="mb-2">@d.Descripcion</div>
+                                    @if (d.Fotos.Count > 0)
+                                    {
+                                        <GaleriaFotos Fotos="d.Fotos" ReporteId="d.Id" PuedeVerificar="false" MostrarAutor="EsAdministrador" />
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="col-lg-4">
+                <div class="inst-card mb-3">
+                    <div class="inst-card-header">
+                        <span>Equipo asignado</span>
+                    </div>
+                    <div class="inst-card-body">
+                        @if (reporte.Empleados.Count == 0 && reporte.Recursos.Count == 0)
+                        {
+                            <p class="text-muted mb-0">Todavía no se asignó un equipo.</p>
+                        }
+                        else
+                        {
+                            <div class="inst-people mb-3">
+                                @foreach (var empleado in reporte.Empleados)
+                                {
+                                    <span class="inst-person">
+                                        <span class="inst-avatar inst-avatar-sm">@Estilos.Iniciales(empleado.Nombre)</span>
+                                        @empleado.Nombre
+                                        @if (empleado.EsLider)
+                                        {
+                                            <span class="inst-tag inst-tag-gold">Líder</span>
+                                        }
+                                    </span>
+                                }
+                            </div>
+                            @if (reporte.Recursos.Count > 0)
+                            {
+                                <span class="inst-detail-label">Recursos</span>
+                                <ul class="mb-0 ps-3">
+                                    @foreach (var recurso in reporte.Recursos)
+                                    {
+                                        <li>@recurso.Nombre <span class="text-muted small">(@recurso.Tipo)</span></li>
+                                    }
+                                </ul>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <div class="inst-card mb-3">
+                    <div class="inst-card-header">
+                        <span>Historial</span>
+                    </div>
+                    <div class="inst-card-body">
+                        @* Los registros no se editan ni se borran: al reabrir se agrega una entrada nueva *@
+                        @if (reporte.Historial.Count == 0)
+                        {
+                            <p class="text-muted mb-0">Sin movimientos todavía.</p>
+                        }
+                        @foreach (var h in reporte.Historial.OrderBy(x => x.FechaRegistro))
+                        {
+                            <div class="inst-timeline-item">
+                                <div>
+                                    <strong>@h.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</strong>
+                                    @if (!string.IsNullOrEmpty(h.Tipo))
+                                    {
+                                        <span class="inst-tag ms-1">@h.Tipo</span>
+                                    }
+                                    @if (!string.IsNullOrEmpty(h.Usuario))
+                                    {
+                                        <span class="text-muted"> · @h.Usuario</span>
+                                    }
+                                </div>
+                                @if (!string.IsNullOrEmpty(h.EstadoNuevo) && h.EstadoNuevo != h.EstadoAnterior)
+                                {
+                                    <div class="mt-1">
+                                        @if (!string.IsNullOrEmpty(h.EstadoAnterior))
+                                        {
+                                            <span class="@Estilos.Estado(h.EstadoAnterior)">@h.EstadoAnterior</span>
+                                            <span> → </span>
+                                        }
+                                        <span class="@Estilos.Estado(h.EstadoNuevo)">@h.EstadoNuevo</span>
+                                    </div>
+                                }
+                                @if (!string.IsNullOrEmpty(h.Descripcion))
+                                {
+                                    <div class="text-muted mt-1">@h.Descripcion</div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
         </div>
+
+        @* ---------- Gestión del administrador (según el estado) ---------- *@
+        @if (EsAdministrador)
+        {
+            <div class="inst-section-title">Gestión del reporte</div>
+
+            @* ----- Verificar: confirma o corrige categoría y tipo, define la prioridad.
+                     Antes hay que marcar todas las fotos como verificadas. ----- *@
+            @if (SinVerificar)
+            {
+                <div class="inst-card inst-card-accent mb-3">
+                    <div class="inst-card-header">
+                        <span>Verificar reporte</span>
+                        <span class="@Estilos.Estado(reporte.Estado)">@reporte.Estado</span>
+                    </div>
+                    <div class="inst-card-body">
+                        @if (errorVerificacion != null)
+                        {
+                            <div class="alert alert-danger">@errorVerificacion</div>
+                        }
+
+                        @if (FotosSinVerificar > 0)
+                        {
+                            <div class="alert alert-warning">
+                                Hay <strong>@FotosSinVerificar</strong> @(FotosSinVerificar == 1 ? "foto sin verificar" : "fotos sin verificar").
+                                Revisalas en la sección <strong>Fotos</strong> antes de aceptar el reporte.
+                            </div>
+                        }
+
+                        <EditForm Model="verificacion" OnValidSubmit="PedirConfirmacionVerificacion">
+                            <DataAnnotationsValidator />
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="inst-label">Categoría</label>
+                                    <InputSelect @bind-Value="verificacion.CategoriaId" @bind-Value:after="CambioCategoria" class="form-select">
+                                        <option value="0">Seleccione...</option>
+                                        @foreach (var categoria in categorias)
+                                        {
+                                            <option value="@categoria.Id">@categoria.Nombre</option>
+                                        }
+                                    </InputSelect>
+                                    <ValidationMessage For="@(() => verificacion.CategoriaId)" />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="inst-label">Tipo de problema</label>
+                                    <InputSelect @bind-Value="verificacion.TipoProblemaId" class="form-select">
+                                        <option value="0">Seleccione...</option>
+                                        @foreach (var tipo in TiposDeLaCategoria)
+                                        {
+                                            <option value="@tipo.Id">@tipo.Nombre</option>
+                                        }
+                                    </InputSelect>
+                                    <ValidationMessage For="@(() => verificacion.TipoProblemaId)" />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="inst-label">Prioridad</label>
+                                    <InputSelect @bind-Value="verificacion.Prioridad" class="form-select">
+                                        <option value="">Seleccione...</option>
+                                        @foreach (var prioridad in Constantes.Prioridades)
+                                        {
+                                            <option value="@prioridad">@prioridad</option>
+                                        }
+                                    </InputSelect>
+                                    <ValidationMessage For="@(() => verificacion.Prioridad)" />
+                                </div>
+                            </div>
+
+                            <Confirmacion Visible="confirmandoVerificacion"
+                                          Mensaje="¿Verificar el reporte? Queda listo para asignar empleados."
+                                          TextoConfirmar="Sí, verificar"
+                                          OnConfirmar="GuardarVerificacion"
+                                          OnCancelar="() => confirmandoVerificacion = false" />
+
+                            <div class="d-flex justify-content-end mt-3">
+                                <button type="submit" class="btn btn-primary btn-sm" disabled="@(guardandoVerificacion || confirmandoVerificacion || FotosSinVerificar > 0)">
+                                    @(guardandoVerificacion ? "Guardando..." : "Verificar reporte")
+                                </button>
+                            </div>
+                        </EditForm>
+                    </div>
+                </div>
+            }
+
+            @if (Verificado && reporte.Estado == Constantes.Reportado && reporte.Empleados.Count == 0 && !EsDuplicado)
+            {
+                <div class="inst-banner inst-banner-info">
+                    <div>
+                        <strong>Reporte verificado.</strong>
+                        <div class="small text-muted">El siguiente paso es asignar empleados (con un líder) y recursos.</div>
+                    </div>
+                    <a href="/admin/reportes/@reporte.Id/asignar" class="btn btn-primary btn-sm">Asignar</a>
+                </div>
+            }
+
+            @* ----- Marcar solucionado (el administrador también puede, además del líder) ----- *@
+            @if (reporte.Estado == Constantes.EnProceso)
+            {
+                <div class="inst-card inst-card-accent mb-3">
+                    <div class="inst-card-header">
+                        <span>Marcar como solucionado</span>
+                        <span class="inst-tag inst-tag-gold">Administrador</span>
+                    </div>
+                    <div class="inst-card-body">
+                        @if (errorSolucion != null)
+                        {
+                            <div class="alert alert-danger">@errorSolucion</div>
+                        }
+
+                        <EditForm Model="solucion" OnValidSubmit="PedirConfirmacionSolucion">
+                            <DataAnnotationsValidator />
+
+                            <label class="inst-label">¿El resultado fue el esperado?</label>
+                            <div class="d-flex gap-4 mb-1">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="resultado" id="res-si"
+                                           checked="@(solucion.ResultadoEsperado == true)" @onchange="() => solucion.ResultadoEsperado = true" />
+                                    <label class="form-check-label" for="res-si">Sí</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="resultado" id="res-no"
+                                           checked="@(solucion.ResultadoEsperado == false)" @onchange="() => solucion.ResultadoEsperado = false" />
+                                    <label class="form-check-label" for="res-no">No</label>
+                                </div>
+                            </div>
+                            <ValidationMessage For="@(() => solucion.ResultadoEsperado)" />
+
+                            <label class="inst-label mt-3">Comentario @(solucion.ResultadoEsperado == false ? "(contá qué faltó)" : "(opcional)")</label>
+                            <InputTextArea @bind-Value="solucion.Comentario" class="form-control" rows="2" />
+                            <ValidationMessage For="@(() => solucion.Comentario)" />
+
+                            <label class="inst-label mt-3">Fotos del resultado (al menos una)</label>
+                            <AltaFotos OnCambio="FotosSolucionElegidas" />
+
+                            <Confirmacion Visible="confirmandoSolucion"
+                                          Mensaje="¿Marcar el reporte como Solucionado? Después ya no se puede editar, solo reabrir."
+                                          TextoConfirmar="Sí, solucionado"
+                                          OnConfirmar="GuardarSolucion"
+                                          OnCancelar="() => confirmandoSolucion = false" />
+
+                            <div class="d-flex justify-content-end mt-3">
+                                <button type="submit" class="btn btn-primary btn-sm" disabled="@(guardandoSolucion || confirmandoSolucion)">
+                                    @(guardandoSolucion ? "Guardando..." : "Marcar solucionado")
+                                </button>
+                            </div>
+                        </EditForm>
+                    </div>
+                </div>
+            }
+
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    @* ----- Responder al ciudadano: lo ve en el detalle de su reporte ----- *@
+                    <div class="inst-card mb-3">
+                        <div class="inst-card-header">
+                            <span>Responder al ciudadano</span>
+                        </div>
+                        <div class="inst-card-body">
+                            @if (errorRespuesta != null)
+                            {
+                                <div class="alert alert-danger">@errorRespuesta</div>
+                            }
+                            @if (respuestaEnviada)
+                            {
+                                <div class="alert alert-success">Respuesta enviada.</div>
+                            }
+
+                            <EditForm Model="respuesta" OnValidSubmit="EnviarRespuesta">
+                                <DataAnnotationsValidator />
+                                <InputTextArea @bind-Value="respuesta.Mensaje" class="form-control" rows="3" placeholder="Ej: Recibimos tu reporte, el equipo de alumbrado pasa esta semana." />
+                                <ValidationMessage For="@(() => respuesta.Mensaje)" />
+                                <div class="d-flex justify-content-end mt-2">
+                                    <button type="submit" class="btn btn-primary btn-sm" disabled="@enviandoRespuesta">
+                                        @(enviandoRespuesta ? "Enviando..." : "Enviar respuesta")
+                                    </button>
+                                </div>
+                            </EditForm>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    @* Rechazar y unir duplicados solo mientras el reporte está Reportado *@
+                    @if (reporte.Estado == Constantes.Reportado && !EsDuplicado)
+                    {
+                        @* ----- Rechazar: el motivo es obligatorio. Solo lo ven el autor y los administradores. ----- *@
+                        <div class="inst-card mb-3">
+                            <div class="inst-card-header">
+                                <span>Rechazar reporte</span>
+                            </div>
+                            <div class="inst-card-body">
+                                <p class="small text-muted mb-2">Para reportes que no corresponden a la municipalidad, no son un problema real o son falsos.</p>
+
+                                @if (errorRechazo != null)
+                                {
+                                    <div class="alert alert-danger">@errorRechazo</div>
+                                }
+
+                                <label class="inst-label">Motivo del rechazo (obligatorio)</label>
+                                <textarea class="form-control" rows="2" @bind="motivoRechazo" placeholder="El ciudadano va a ver este motivo"></textarea>
+
+                                <Confirmacion Visible="confirmandoRechazo"
+                                              Mensaje="¿Rechazar el reporte? Ya no se va a poder editar y solo lo verán su autor y los administradores."
+                                              TextoConfirmar="Sí, rechazar"
+                                              OnConfirmar="GuardarRechazo"
+                                              OnCancelar="() => confirmandoRechazo = false" />
+
+                                <div class="d-flex justify-content-end mt-3">
+                                    <button type="button" class="btn btn-secondary btn-sm" @onclick="PedirConfirmacionRechazo" disabled="@(guardandoRechazo || confirmandoRechazo)">
+                                        @(guardandoRechazo ? "Guardando..." : "Rechazar")
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        @* ----- Duplicado: se vincula a un reporte principal, no se borra ----- *@
+                        <div class="inst-card mb-3">
+                            <div class="inst-card-header">
+                                <span>Marcar como duplicado</span>
+                            </div>
+                            <div class="inst-card-body">
+                                <p class="small text-muted mb-2">Si otro reporte ya describe este mismo problema, elegilo como principal.</p>
+
+                                @if (errorDuplicado != null)
+                                {
+                                    <div class="alert alert-danger">@errorDuplicado</div>
+                                }
+
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <input type="number" class="form-control" style="max-width:200px" placeholder="N° del reporte principal" @bind="principalBuscadoId" />
+                                    <button type="button" class="btn btn-outline-primary" @onclick="BuscarPrincipal" disabled="@buscandoPrincipal">
+                                        @(buscandoPrincipal ? "Buscando..." : "Buscar")
+                                    </button>
+                                </div>
+
+                                @* Antes de confirmar se muestra el reporte elegido, para no vincular uno equivocado *@
+                                @if (principalElegido != null)
+                                {
+                                    <div class="inst-avance mt-3">
+                                        <div class="inst-avance-meta">
+                                            <span class="inst-record-id">#@principalElegido.Id</span>
+                                            <span class="@Estilos.Estado(principalElegido.Estado)">@principalElegido.Estado</span>
+                                            <span>@principalElegido.FechaRegistro.ToString("dd/MM/yyyy")</span>
+                                        </div>
+                                        <div><strong>@principalElegido.Categoria · @principalElegido.TipoProblema</strong></div>
+                                        <div class="small text-muted">@principalElegido.Direccion</div>
+                                        <div class="d-flex justify-content-end mt-2">
+                                            <button type="button" class="btn btn-secondary btn-sm" @onclick="() => confirmandoDuplicado = true" disabled="@(guardandoDuplicado || confirmandoDuplicado)">
+                                                Vincular a este reporte
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <Confirmacion Visible="confirmandoDuplicado"
+                                                  Mensaje="@($"¿Marcar el reporte #{reporte.Id} como duplicado del #{principalElegido.Id}? Queda vinculado y sigue el avance del principal.")"
+                                                  TextoConfirmar="Sí, vincular"
+                                                  OnConfirmar="GuardarDuplicado"
+                                                  OnCancelar="() => confirmandoDuplicado = false" />
+                                }
+                            </div>
+                        </div>
+                    }
+                    else if (Constantes.EsFinal(reporte.Estado))
+                    {
+                        <div class="inst-state-box">
+                            <p class="mb-0">Un reporte @(reporte.Estado.ToLower()) no se puede editar.@(reporte.Estado == Constantes.Solucionado ? " Solo se puede confirmar o reabrir." : "")</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
     }
-}
+</RequiereRol>
 
 @code {
     [Parameter]
     public int Id { get; set; }
 
     private ReporteReadDto? reporte;
+    private ReporteReadDto? principal;
+    private List<ReporteReadDto> duplicados = new();
+    private List<Categoria> categorias = new();
     private bool cargando = true;
+    private string? error;
 
-    protected override async Task OnParametersSetAsync()
+    private bool EsAdministrador => sesion.TieneRol("Administrador");
+
+    // ¿El usuario logueado es quien hizo el reporte?
+    private bool EsAutor => reporte != null && reporte.AutorId != 0 && reporte.AutorId == sesion.UsuarioId;
+
+    // ¿El usuario logueado es un empleado asignado a este reporte?
+    private bool EsDelEquipo => reporte != null && sesion.TieneRol("Empleado")
+                                && reporte.Empleados.Any(e => e.EmpleadoId == sesion.UsuarioId);
+
+    // Verificar no cambia el estado: un reporte está verificado cuando ya tiene prioridad
+    private bool Verificado => reporte != null && !string.IsNullOrEmpty(reporte.Prioridad);
+
+    private bool EsDuplicado => reporte != null && reporte.ReportePrincipalId.HasValue;
+
+    private bool SinVerificar => reporte != null && reporte.Estado == Constantes.Reportado && !Verificado && !EsDuplicado;
+
+    // Confirmar la solución no cambia el estado: queda en el historial
+    private bool Confirmado => reporte != null && reporte.Historial.Any(h => h.Tipo == "Confirmación");
+
+    // Solo se asignan empleados a reportes verificados que todavía no terminaron
+    private bool PuedeAsignar => Verificado && !EsDuplicado && Constantes.EstadosEnCurso.Contains(reporte!.Estado);
+
+    private async Task Cargar()
     {
         cargando = true;
+        error = null;
         try
         {
-            reporte = await ReporteService.GetByIdAsync(Id);
+            reporte = await reporteApiService.GetByIdAsync(Id);
+            await CargarRelacionados();
+
+            // El formulario de verificación arranca con lo que ya tiene el reporte
+            verificacion = new VerificacionDto
+            {
+                CategoriaId = reporte.CategoriaId,
+                TipoProblemaId = reporte.TipoProblemaId,
+                Prioridad = reporte.Prioridad
+            };
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Codigo switch
+            {
+                404 => "No se encontró el reporte.",
+                403 => "No tenés permiso para ver este reporte.",
+                _ => ex.Message
+            };
         }
         catch (HttpRequestException)
         {
-            reporte = null;
+            error = "No se pudo conectar con la API.";
         }
         finally
         {
             cargando = false;
+        }
+    }
+
+    // Recarga sin mostrar "Cargando..." (por ejemplo, al verificar una foto)
+    private async Task Refrescar()
+    {
+        try
+        {
+            reporte = await reporteApiService.GetByIdAsync(Id);
+        }
+        catch (Exception)
+        {
+            // Si falla, queda lo que ya se veía
+        }
+    }
+
+    // Principal, duplicados y categorías. Si algo falla, la ficha igual se muestra.
+    private async Task CargarRelacionados()
+    {
+        principal = null;
+        duplicados = new List<ReporteReadDto>();
+        if (reporte == null)
+        {
+            return;
+        }
+
+        try
+        {
+            if (reporte.ReportePrincipalId.HasValue)
+            {
+                principal = await reporteApiService.GetByIdAsync(reporte.ReportePrincipalId.Value);
+            }
+            foreach (var id in reporte.Duplicados)
+            {
+                duplicados.Add(await reporteApiService.GetByIdAsync(id));
+            }
+        }
+        catch (Exception)
+        {
+        }
+
+        if (EsAdministrador && SinVerificar && categorias.Count == 0)
+        {
+            try
+            {
+                categorias = await reporteApiService.GetCategoriasAsync();
+            }
+            catch (Exception)
+            {
+            }
+        }
+    }
+
+    // Cada rol vuelve a su propio listado
+    private string UrlVolver()
+    {
+        if (sesion.TieneRol("Administrador")) return "/admin/reportes";
+        if (EsDelEquipo) return "/empleado/tareas";
+        if (EsAutor) return "/reportes/misreportes";
+        return "/reportes";
+    }
+
+    // ---------- Verificar el reporte ----------
+    private VerificacionDto verificacion = new();
+    private bool confirmandoVerificacion;
+    private bool guardandoVerificacion;
+    private string? errorVerificacion;
+
+    private int FotosSinVerificar => reporte?.Fotos.Count(f => !f.Verificada) ?? 0;
+
+    private List<TipoProblema> TiposDeLaCategoria =>
+        categorias.FirstOrDefault(c => c.Id == verificacion.CategoriaId)?.Tipos ?? new List<TipoProblema>();
+
+    private void CambioCategoria()
+    {
+        verificacion.TipoProblemaId = 0;
+    }
+
+    private void PedirConfirmacionVerificacion()
+    {
+        errorVerificacion = null;
+        if (FotosSinVerificar > 0)
+        {
+            errorVerificacion = "Primero verificá todas las fotos del reporte.";
+            return;
+        }
+        confirmandoVerificacion = true;
+    }
+
+    private async Task GuardarVerificacion()
+    {
+        confirmandoVerificacion = false;
+        guardandoVerificacion = true;
+        try
+        {
+            await reporteApiService.VerificarAsync(Id, verificacion);
+            await Cargar();
+        }
+        catch (ApiException ex)
+        {
+            errorVerificacion = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            errorVerificacion = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            guardandoVerificacion = false;
+        }
+    }
+
+    // ---------- Responder al ciudadano ----------
+    private RespuestaCreateDto respuesta = new();
+    private bool enviandoRespuesta;
+    private bool respuestaEnviada;
+    private string? errorRespuesta;
+
+    private async Task EnviarRespuesta()
+    {
+        enviandoRespuesta = true;
+        respuestaEnviada = false;
+        errorRespuesta = null;
+        try
+        {
+            await reporteApiService.ResponderAsync(Id, respuesta);
+            respuesta = new RespuestaCreateDto();
+            respuestaEnviada = true;
+            await Cargar();
+        }
+        catch (ApiException ex)
+        {
+            errorRespuesta = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            errorRespuesta = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            enviandoRespuesta = false;
+        }
+    }
+
+    // ---------- Rechazar ----------
+    private string motivoRechazo = "";
+    private bool confirmandoRechazo;
+    private bool guardandoRechazo;
+    private string? errorRechazo;
+
+    private void PedirConfirmacionRechazo()
+    {
+        errorRechazo = null;
+        if (string.IsNullOrWhiteSpace(motivoRechazo))
+        {
+            errorRechazo = "Para rechazar un reporte hay que indicar el motivo.";
+            return;
+        }
+        if (motivoRechazo.Length > 1000)
+        {
+            errorRechazo = "El motivo puede tener hasta 1000 caracteres.";
+            return;
+        }
+        confirmandoRechazo = true;
+    }
+
+    private async Task GuardarRechazo()
+    {
+        confirmandoRechazo = false;
+        guardandoRechazo = true;
+        try
+        {
+            await reporteApiService.CambiarEstadoAsync(Id, new CambioEstadoDto
+            {
+                Estado = Constantes.Rechazado,
+                Motivo = motivoRechazo.Trim()
+            });
+            motivoRechazo = "";
+            await Cargar();
+        }
+        catch (ApiException ex)
+        {
+            errorRechazo = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            errorRechazo = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            guardandoRechazo = false;
+        }
+    }
+
+    // ---------- Marcar duplicado ----------
+    private int? principalBuscadoId;
+    private ReporteReadDto? principalElegido;
+    private bool buscandoPrincipal;
+    private bool confirmandoDuplicado;
+    private bool guardandoDuplicado;
+    private string? errorDuplicado;
+
+    private async Task BuscarPrincipal()
+    {
+        errorDuplicado = null;
+        principalElegido = null;
+        confirmandoDuplicado = false;
+
+        if (principalBuscadoId == null || principalBuscadoId <= 0)
+        {
+            errorDuplicado = "Ingresá el número del reporte principal.";
+            return;
+        }
+        if (principalBuscadoId == Id)
+        {
+            errorDuplicado = "Un reporte no puede ser duplicado de sí mismo.";
+            return;
+        }
+
+        buscandoPrincipal = true;
+        try
+        {
+            var encontrado = await reporteApiService.GetByIdAsync(principalBuscadoId.Value);
+            if (encontrado.ReportePrincipalId.HasValue || encontrado.Estado == Constantes.Rechazado)
+            {
+                errorDuplicado = $"El reporte #{encontrado.Id} es un duplicado o está rechazado, y no puede ser principal.";
+                return;
+            }
+            principalElegido = encontrado;
+        }
+        catch (ApiException ex)
+        {
+            errorDuplicado = ex.Codigo == 404 ? "No existe un reporte con ese número." : ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            errorDuplicado = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            buscandoPrincipal = false;
+        }
+    }
+
+    private async Task GuardarDuplicado()
+    {
+        if (principalElegido == null)
+        {
+            return;
+        }
+
+        confirmandoDuplicado = false;
+        guardandoDuplicado = true;
+        try
+        {
+            await reporteApiService.MarcarDuplicadoAsync(Id, new MarcarDuplicadoDto
+            {
+                ReportePrincipalId = principalElegido.Id
+            });
+            principalElegido = null;
+            principalBuscadoId = null;
+            await Cargar();
+        }
+        catch (ApiException ex)
+        {
+            errorDuplicado = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            errorDuplicado = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            guardandoDuplicado = false;
+        }
+    }
+
+    // ---------- Marcar solucionado (administrador) ----------
+    private SolucionDto solucion = new();
+    private List<IBrowserFile> fotosSolucion = new();
+    private bool confirmandoSolucion;
+    private bool guardandoSolucion;
+    private string? errorSolucion;
+
+    private void FotosSolucionElegidas(List<IBrowserFile> archivos)
+    {
+        fotosSolucion = archivos;
+    }
+
+    private void PedirConfirmacionSolucion()
+    {
+        errorSolucion = null;
+        if (fotosSolucion.Count == 0)
+        {
+            errorSolucion = "Adjuntá al menos una foto del resultado.";
+            return;
+        }
+        if (solucion.ResultadoEsperado == false && string.IsNullOrWhiteSpace(solucion.Comentario))
+        {
+            errorSolucion = "Si el resultado no fue el esperado, contá qué faltó en el comentario.";
+            return;
+        }
+        confirmandoSolucion = true;
+    }
+
+    private async Task GuardarSolucion()
+    {
+        confirmandoSolucion = false;
+        guardandoSolucion = true;
+        try
+        {
+            await reporteApiService.MarcarSolucionadoAsync(Id, solucion, fotosSolucion);
+            solucion = new SolucionDto();
+            fotosSolucion = new List<IBrowserFile>();
+            await Cargar();
+        }
+        catch (ApiException ex)
+        {
+            errorSolucion = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            errorSolucion = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            guardandoSolucion = false;
+        }
+    }
+
+    // ---------- Confirmar la solución o reabrir (autor o administrador) ----------
+    private bool confirmandoCierre;
+    private bool reabriendo;
+    private bool enviandoConfirmacion;
+    private string motivoReapertura = "";
+    private string? errorConfirmacion;
+
+    private async Task ResponderConfirmacion(bool solucionado)
+    {
+        confirmandoCierre = false;
+        errorConfirmacion = null;
+        if (!solucionado && string.IsNullOrWhiteSpace(motivoReapertura))
+        {
+            errorConfirmacion = "Para reabrir el reporte tenés que indicar el motivo.";
+            return;
+        }
+        if (motivoReapertura.Length > 500)
+        {
+            errorConfirmacion = "El motivo puede tener hasta 500 caracteres.";
+            return;
+        }
+
+        enviandoConfirmacion = true;
+        try
+        {
+            await reporteApiService.ConfirmarSolucionAsync(Id, new ConfirmacionSolucionDto
+            {
+                Solucionado = solucionado,
+                Motivo = solucionado ? "" : motivoReapertura.Trim()
+            });
+            reabriendo = false;
+            motivoReapertura = "";
+            await Cargar();
+        }
+        catch (ApiException ex)
+        {
+            errorConfirmacion = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            errorConfirmacion = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            enviandoConfirmacion = false;
         }
     }
 }

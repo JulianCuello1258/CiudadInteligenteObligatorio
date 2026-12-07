@@ -125,63 +125,6 @@ namespace Obligatorio.Api.Migrations
                     b.ToTable("Avances");
                 });
 
-            modelBuilder.Entity("Obligatorio.Api.Models.Barrio", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    b.Property<string>("Nombre")
-                        .IsRequired()
-                        .HasColumnType("longtext");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Barrios");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Nombre = "Centro"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Nombre = "Cordón"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            Nombre = "Pocitos"
-                        });
-                });
-
-            modelBuilder.Entity("Obligatorio.Api.Models.BotAnalizadorImg", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    b.Property<string>("Contenido")
-                        .IsRequired()
-                        .HasColumnType("longtext");
-
-                    b.Property<Guid>("ConversacionId")
-                        .HasColumnType("char(36)");
-
-                    b.Property<DateTime>("Fecha")
-                        .HasColumnType("datetime(6)");
-
-                    b.Property<string>("Rol")
-                        .IsRequired()
-                        .HasColumnType("longtext");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("BotAnalizadorImgs");
-                });
-
             modelBuilder.Entity("Obligatorio.Api.Models.Categoria", b =>
                 {
                     b.Property<int>("Id")
@@ -211,6 +154,26 @@ namespace Obligatorio.Api.Migrations
                         {
                             Id = 3,
                             Nombre = "Limpieza"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Nombre = "Veredas"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Nombre = "Cables"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Nombre = "Espacios públicos"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Nombre = "Tránsito"
                         });
                 });
 
@@ -431,9 +394,6 @@ namespace Obligatorio.Api.Migrations
                     b.Property<int>("AutorId")
                         .HasColumnType("int");
 
-                    b.Property<int>("BarrioId")
-                        .HasColumnType("int");
-
                     b.Property<int>("CategoriaId")
                         .HasColumnType("int");
 
@@ -492,8 +452,6 @@ namespace Obligatorio.Api.Migrations
 
                     b.HasIndex("AutorId");
 
-                    b.HasIndex("BarrioId");
-
                     b.HasIndex("CategoriaId");
 
                     b.HasIndex("ObraId");
@@ -542,6 +500,72 @@ namespace Obligatorio.Api.Migrations
                             Id = 3,
                             CategoriaId = 3,
                             Nombre = "Basura acumulada"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CategoriaId = 1,
+                            Nombre = "Luminaria rota"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CategoriaId = 2,
+                            Nombre = "Calle inundada"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CategoriaId = 3,
+                            Nombre = "Contenedor desbordado"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CategoriaId = 4,
+                            Nombre = "Vereda en mal estado"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CategoriaId = 4,
+                            Nombre = "Baldosas levantadas por raíces"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CategoriaId = 5,
+                            Nombre = "Cable caído"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CategoriaId = 5,
+                            Nombre = "Cable colgando"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CategoriaId = 6,
+                            Nombre = "Juegos o bancos rotos"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            CategoriaId = 6,
+                            Nombre = "Árbol caído"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            CategoriaId = 7,
+                            Nombre = "Semáforo apagado"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            CategoriaId = 7,
+                            Nombre = "Señal de tránsito dañada"
                         });
                 });
 
@@ -554,11 +578,11 @@ namespace Obligatorio.Api.Migrations
                     b.Property<bool>("Activo")
                         .HasColumnType("tinyint(1)");
 
-                    b.Property<string>("Cargo")
+                    b.Property<string>("Area")
                         .IsRequired()
                         .HasColumnType("longtext");
 
-                    b.Property<string>("Contrasenia")
+                    b.Property<string>("Cargo")
                         .IsRequired()
                         .HasColumnType("longtext");
 
@@ -571,6 +595,10 @@ namespace Obligatorio.Api.Migrations
                         .HasColumnType("datetime(6)");
 
                     b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("longtext");
 
@@ -591,12 +619,25 @@ namespace Obligatorio.Api.Migrations
                         {
                             Id = 1,
                             Activo = true,
+                            Area = "",
                             Cargo = "",
-                            Contrasenia = "",
                             Email = "ciudadano@prueba.com",
                             FechaRegistro = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "Ciudadano Prueba",
+                            PasswordHash = "",
                             Rol = "Ciudadano"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Activo = true,
+                            Area = "",
+                            Cargo = "",
+                            Email = "admin@ciudad.com",
+                            FechaRegistro = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Nombre = "Administrador",
+                            PasswordHash = "AQAAAAIAAYagAAAAEPFouBRXUrGw+Lcd0phoTuhLtJbMY+oTkTlNmEeOQaEiJkdMvWwlWGej1LBXHsYqyw==",
+                            Rol = "Administrador"
                         });
                 });
 
@@ -706,12 +747,6 @@ namespace Obligatorio.Api.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Obligatorio.Api.Models.Barrio", "Barrio")
-                        .WithMany()
-                        .HasForeignKey("BarrioId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("Obligatorio.Api.Models.Categoria", "Categoria")
                         .WithMany()
                         .HasForeignKey("CategoriaId")
@@ -733,8 +768,6 @@ namespace Obligatorio.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Autor");
-
-                    b.Navigation("Barrio");
 
                     b.Navigation("Categoria");
 

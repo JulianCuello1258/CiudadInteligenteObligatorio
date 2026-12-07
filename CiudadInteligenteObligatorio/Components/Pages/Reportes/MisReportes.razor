@@ -1,7 +1,110 @@
 ﻿@page "/reportes/misreportes"
+@rendermode InteractiveServer
+@inject ReporteApiService reporteApiService
+@inject SesionUsuario sesion
+@inject NavigationManager Navigation
 
-<h3>MisReportes</h3>
+<PageTitle>Mis Reportes - Colonia Ciudad Inteligente</PageTitle>
+
+<RequiereRol Roles="Ciudadano,Empleado" OnListo="CargarReportes">
+    <div class="inst-page-header">
+        <div>
+            <span class="inst-page-kicker">Mis Solicitudes</span>
+            <h3 class="inst-page-title">Mis Reportes</h3>
+            <p class="inst-page-subtitle">Seguimiento de tus reportes: estado, historial, respuestas y tiempo de resolución.</p>
+        </div>
+        <a href="/reportes/nuevo" class="btn btn-primary">Nuevo Reporte</a>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="inst-state-box">
+            <p class="mb-0">Cargando tus reportes...</p>
+        </div>
+    }
+    else if (error != null)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+    else if (busqueda.Items.Count == 0)
+    {
+        <div class="inst-state-box">
+            <p class="mb-2">Todavía no hiciste ningún reporte.</p>
+            <a href="/reportes/nuevo" class="btn btn-primary btn-sm">Crear mi primer reporte</a>
+        </div>
+    }
+    else
+    {
+        <div class="inst-toolbar">
+            <span>Tenés <strong>@busqueda.Total</strong> reportes</span>
+            <span>Página <strong>@busqueda.Pagina</strong> de <strong>@busqueda.TotalPaginas</strong></span>
+        </div>
+
+        @foreach (var reporte in busqueda.Items)
+        {
+            <ReporteCard Reporte="reporte" OnVerDetalle="VerDetalle" />
+        }
+
+        <div class="inst-pagination">
+            <button class="btn btn-secondary btn-sm" disabled="@(filtro.Pagina <= 1)" @onclick="Anterior">Anterior</button>
+            <span class="inst-pagination-info">Página @busqueda.Pagina de @busqueda.TotalPaginas</span>
+            <button class="btn btn-secondary btn-sm" disabled="@(filtro.Pagina >= busqueda.TotalPaginas)" @onclick="Siguiente">Siguiente</button>
+        </div>
+    }
+</RequiereRol>
 
 @code {
+    private FiltroReportes filtro = new();
+    private PaginaResultado busqueda = new();
+    private bool cargando = true;
+    private string? error;
 
+    private async Task CargarReportes()
+    {
+        cargando = true;
+        error = null;
+
+        if (sesion.UsuarioId == 0)
+        {
+            error = "No se pudo identificar tu usuario. Cerrá sesión y volvé a entrar.";
+            cargando = false;
+            return;
+        }
+
+        try
+        {
+            // El filtro autorId ya existe en la API
+            filtro.AutorId = sesion.UsuarioId;
+            busqueda = await reporteApiService.GetAllAsync(filtro);
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task Siguiente()
+    {
+        filtro.Pagina++;
+        await CargarReportes();
+    }
+
+    private async Task Anterior()
+    {
+        filtro.Pagina--;
+        await CargarReportes();
+    }
+
+    private void VerDetalle(int id)
+    {
+        Navigation.NavigateTo($"/reportes/{id}");
+    }
 }

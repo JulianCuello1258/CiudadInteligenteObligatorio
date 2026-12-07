@@ -1,5 +1,175 @@
-﻿<h3>ListaRecursos</h3>
+﻿@page "/admin/recursos"
+@rendermode InteractiveServer
+@inject RecursoApiService recursoApiService
+
+<PageTitle>Recursos - Colonia Ciudad Inteligente</PageTitle>
+
+<RequiereRol Roles="Administrador" OnListo="Cargar">
+    <div class="inst-page-header">
+        <div>
+            <span class="inst-page-kicker">Administración</span>
+            <h3 class="inst-page-title">Recursos</h3>
+            <p class="inst-page-subtitle">Inventario de vehículos, herramientas, maquinaria y equipamiento, con su estado y el reporte en el que se usan.</p>
+        </div>
+        <a href="/admin/recursos/nuevo" class="btn btn-primary">Nuevo Recurso</a>
+    </div>
+
+    <div class="inst-card mb-3">
+        <div class="inst-card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="inst-label">Estado</label>
+                    <select class="form-select" @bind="estado">
+                        <option value="">Todos los estados</option>
+                        @foreach (var e in Constantes.EstadosRecurso)
+                        {
+                            <option value="@e">@e</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-primary" @onclick="Cargar">Filtrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <Confirmacion Visible="recursoABaja != null"
+                  Mensaje="@($"¿Dar de baja {recursoABaja?.Nombre}? Queda Inactivo (no se elimina) y ya no se puede asignar.")"
+                  TextoConfirmar="Sí, dar de baja"
+                  OnConfirmar="DarDeBaja"
+                  OnCancelar="() => recursoABaja = null" />
+
+    @if (errorBaja != null)
+    {
+        <div class="alert alert-danger">@errorBaja</div>
+    }
+
+    @if (cargando)
+    {
+        <div class="inst-state-box">
+            <p class="mb-0">Cargando recursos...</p>
+        </div>
+    }
+    else if (error != null)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+    else if (recursos.Count == 0)
+    {
+        <div class="inst-state-box">
+            <p class="mb-0">No hay recursos con ese filtro.</p>
+        </div>
+    }
+    else
+    {
+        <div class="inst-card">
+            <div class="inst-table-wrap">
+                <table class="inst-table">
+                    <thead>
+                        <tr>
+                            <th>Recurso</th>
+                            <th>Tipo</th>
+                            <th>Estado</th>
+                            <th>Usado en</th>
+                            <th>Descripción</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var recurso in recursos)
+                        {
+                            <tr>
+                                <td><strong>@recurso.Nombre</strong></td>
+                                <td>@recurso.Tipo</td>
+                                <td><span class="@Estilos.Estado(recurso.Estado)">@recurso.Estado</span></td>
+                                <td>
+                                    @if (recurso.ReporteId.HasValue)
+                                    {
+                                        <a href="/reportes/@recurso.ReporteId" class="inst-record-id">Reporte #@recurso.ReporteId</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td class="small text-muted">@recurso.Descripcion</td>
+                                <td>
+                                    <div class="inst-actions">
+                                        <a href="/admin/recursos/@recurso.Id/editar" class="btn btn-secondary btn-sm">Editar</a>
+                                        @if (recurso.Estado != "Inactivo")
+                                        {
+                                            <button class="btn btn-secondary btn-sm" disabled="@(recurso.Estado == "En uso")"
+                                                    title="@(recurso.Estado == "En uso" ? "No se puede dar de baja hasta que termine el reporte" : "")"
+                                                    @onclick="() => recursoABaja = recurso">Dar de baja</button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</RequiereRol>
 
 @code {
+    private List<RecursoDto> recursos = new();
+    private string? estado;
+    private RecursoDto? recursoABaja;
+    private bool cargando = true;
+    private string? error;
+    private string? errorBaja;
 
+    // Dar de baja = pasar a "Inactivo". El recurso no se borra.
+    private async Task DarDeBaja()
+    {
+        if (recursoABaja == null)
+        {
+            return;
+        }
+
+        errorBaja = null;
+        try
+        {
+            recursoABaja.Estado = "Inactivo";
+            await recursoApiService.UpdateAsync(recursoABaja.Id, recursoABaja);
+            recursoABaja = null;
+            await Cargar();
+        }
+        catch (ApiException ex)
+        {
+            errorBaja = ex.Message;
+            recursoABaja = null;
+            await Cargar();
+        }
+        catch (HttpRequestException)
+        {
+            errorBaja = "No se pudo conectar con la API.";
+            recursoABaja = null;
+        }
+    }
+
+    private async Task Cargar()
+    {
+        cargando = true;
+        error = null;
+        try
+        {
+            recursos = await recursoApiService.GetAllAsync(estado);
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
 }

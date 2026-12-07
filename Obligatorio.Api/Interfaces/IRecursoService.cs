@@ -1,6 +1,12 @@
-﻿namespace Obligatorio.Api.Interfaces
+﻿using Obligatorio.Api.DTOs;
+
+namespace Obligatorio.Api.Interfaces
 {
     public interface IRecursoService
     {
+        Task<List<RecursoReadDto>> GetAllAsync(string? estado);
+        Task<RecursoReadDto> GetByIdAsync(int id);
+        Task<RecursoReadDto> CreateAsync(RecursoCreateDto dto);
+        Task UpdateAsync(int id, RecursoUpdateDto dto);
     }
 }

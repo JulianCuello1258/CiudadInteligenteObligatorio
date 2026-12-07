@@ -1,5 +1,207 @@
-﻿<h3>DetalleEmpleado</h3>
+﻿@page "/admin/usuarios/{Id:int}"
+@rendermode InteractiveServer
+@inject UsuarioApiService usuarioApiService
+@inject ReparacionApiService reparacionApiService
+@inject NavigationManager Navigation
+
+<PageTitle>Empleado @Id - Colonia Ciudad Inteligente</PageTitle>
+
+<RequiereRol Roles="Administrador" OnListo="Cargar">
+    <div class="inst-page-header">
+        <div>
+            <span class="inst-page-kicker">Ficha de Empleado</span>
+            <h3 class="inst-page-title">@(usuario?.Nombre ?? $"Usuario N° {Id}")</h3>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/admin/usuarios/@Id/editar" class="btn btn-primary btn-sm">Editar</a>
+            <a href="/admin/usuarios" class="btn btn-secondary btn-sm">Volver al listado</a>
+        </div>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="inst-state-box">
+            <p class="mb-0">Cargando...</p>
+        </div>
+    }
+    else if (error != null)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+    else if (usuario != null)
+    {
+        <div class="inst-card inst-card-accent mb-3">
+            <div class="inst-card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="inst-avatar">@Estilos.Iniciales(usuario.Nombre)</span>
+                    Datos del empleado
+                </span>
+                <span class="@Estilos.Activo(usuario.Activo)">@(usuario.Activo ? "Activo" : "Inactivo")</span>
+            </div>
+            <div class="inst-card-body">
+                <div class="inst-detail-grid">
+                    <div class="inst-detail-field">
+                        <span class="inst-detail-label">Email</span>
+                        <span class="inst-detail-value">@usuario.Email</span>
+                    </div>
+                    <div class="inst-detail-field">
+                        <span class="inst-detail-label">Rol</span>
+                        <span class="inst-detail-value">@usuario.Rol</span>
+                    </div>
+                    <div class="inst-detail-field">
+                        <span class="inst-detail-label">Área</span>
+                        <span class="inst-detail-value">@(string.IsNullOrEmpty(usuario.Area) ? "-" : usuario.Area)</span>
+                    </div>
+                    <div class="inst-detail-field">
+                        <span class="inst-detail-label">Cargo</span>
+                        <span class="inst-detail-value">@(string.IsNullOrEmpty(usuario.Cargo) ? "-" : usuario.Cargo)</span>
+                    </div>
+                    <div class="inst-detail-field">
+                        <span class="inst-detail-label">Registrado</span>
+                        <span class="inst-detail-value">@usuario.FechaRegistro.ToString("dd/MM/yyyy")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (errorTareas != null)
+        {
+            <div class="alert alert-warning">@errorTareas</div>
+        }
+        else
+        {
+            <div class="inst-toolbar">
+                <span>
+                    Situación:
+                    @if (EnCurso.Count == 0)
+                    {
+                        <span class="inst-status-pill estado-disponible">Disponible</span>
+                    }
+                    else
+                    {
+                        <span class="inst-status-pill estado-en-uso">Con @EnCurso.Count @(EnCurso.Count == 1 ? "tarea en curso" : "tareas en curso")</span>
+                    }
+                </span>
+                <span>Finalizadas: <strong>@Finalizadas.Count</strong></span>
+            </div>
+
+            <div class="inst-section-title">Tareas asignadas actualmente</div>
+            @if (EnCurso.Count == 0)
+            {
+                <div class="inst-state-box">
+                    <p class="mb-0">No tiene tareas en curso.</p>
+                </div>
+            }
+            @foreach (var reporte in EnCurso)
+            {
+                <ReporteCard Reporte="reporte" OnVerDetalle="VerReporte" EmpleadoId="Id" />
+            }
+
+            <div class="inst-section-title">Historial de reportes finalizados</div>
+            @if (Finalizadas.Count == 0)
+            {
+                <div class="inst-state-box">
+                    <p class="mb-0">Todavía no finalizó ningún reporte.</p>
+                </div>
+            }
+            else
+            {
+                <div class="inst-card">
+                    <div class="inst-table-wrap">
+                        <table class="inst-table">
+                            <thead>
+                                <tr>
+                                    <th>N°</th>
+                                    <th>Categoría / tipo</th>
+                                    <th>Asignado</th>
+                                    <th>Solucionado</th>
+                                    <th>Resultado</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in Finalizadas)
+                                {
+                                    <tr>
+                                        <td><a href="/reportes/@r.Id" class="inst-record-id">#@r.Id</a></td>
+                                        <td><strong>@r.Categoria</strong><br /><span class="small text-muted">@r.TipoProblema</span></td>
+                                        <td>@r.FechaRegistro.ToString("dd/MM/yyyy")</td>
+                                        <td>@(r.FechaSolucion?.ToString("dd/MM/yyyy") ?? "-")</td>
+                                        <td>@(r.ResultadoEsperado == null ? "-" : r.ResultadoEsperado.Value ? "El esperado" : "No fue el esperado")</td>
+                                        <td><span class="@Estilos.Estado(r.Estado)">@r.Estado</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        }
+    }
+</RequiereRol>
 
 @code {
+    [Parameter]
+    public int Id { get; set; }
 
+    private UsuarioReadDto? usuario;
+    private List<ReporteReadDto> tareas = new();
+    private bool cargando = true;
+    private string? error;
+    private string? errorTareas;
+
+    // En curso = Reportado (ya asignado) o En proceso. Finalizadas = solucionadas (con fecha y resultado).
+    private List<ReporteReadDto> EnCurso => tareas.Where(t => Constantes.EstadosEnCurso.Contains(t.Estado)).ToList();
+    private List<ReporteReadDto> Finalizadas => tareas
+        .Where(t => t.Estado == Constantes.Solucionado)
+        .OrderByDescending(t => t.FechaSolucion)
+        .ToList();
+
+    private async Task Cargar()
+    {
+        cargando = true;
+        error = null;
+        try
+        {
+            usuario = await usuarioApiService.GetByIdAsync(Id);
+            await CargarTareas();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    // Separado para que, si falla, igual se vean los datos del empleado.
+    // Se piden de una vez todas sus tareas (en curso e historial).
+    private async Task CargarTareas()
+    {
+        errorTareas = null;
+        try
+        {
+            var resultado = await reparacionApiService.GetTareasAsync(Id, 1, 200);
+            tareas = resultado.Items;
+        }
+        catch (ApiException ex)
+        {
+            errorTareas = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            errorTareas = "No se pudieron cargar las tareas.";
+        }
+    }
+
+    private void VerReporte(int reporteId)
+    {
+        Navigation.NavigateTo($"/reportes/{reporteId}");
+    }
 }

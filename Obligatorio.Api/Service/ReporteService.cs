@@ -1,7 +1,6 @@
 ﻿using Obligatorio.Api.DTOs;
 using Obligatorio.Api.Interfaces;
 using Obligatorio.Api.Models;
-using Obligatorio.Api.Repository;
 
 namespace Obligatorio.Api.Service
 {
@@ -20,10 +19,22 @@ namespace Obligatorio.Api.Service
         {
             "Alta", "Media", "Baja"
         };
+
+        // Estados del reporte: Reportado -> En proceso -> Solucionado, o Rechazado.
+        // Verificar y asignar no cambian el estado: quedan en el historial.
         private static readonly List<string> Estados = new()
         {
-            "Reportado", "En Revision", "Asignado", "En Proceso", "Resuelto", "Rechazado"
+            "Reportado", "En proceso", "Solucionado", "Rechazado"
         };
+
+        private static readonly List<string> Ordenes = new()
+        {
+            "fecha", "estado", "categoria"
+        };
+
+        // Fotos: máximo 5 por reporte y 5 MB cada una (requerimientos no funcionales)
+        public const int MaxFotosPorReporte = 5;
+        public const long MaxTamanioFoto = 5 * 1024 * 1024;
 
 
         private static ReporteReadDto ToReadDto(Reporte reporte)
@@ -33,9 +44,9 @@ namespace Obligatorio.Api.Service
                 Id = reporte.Id,
                 CategoriaId = reporte.CategoriaId,
                 Categoria = reporte.Categoria?.Nombre ?? string.Empty,
+                TipoProblemaId = reporte.TipoProblemaId,
                 TipoProblema = reporte.TipoProblema?.Nombre ?? string.Empty,
                 Descripcion = reporte.Descripcion,
-                Barrio = reporte.Barrio?.Nombre ?? string.Empty,
                 Latitud = reporte.Latitud,
                 Longitud = reporte.Longitud,
                 Razon = reporte.Razon,
@@ -45,9 +56,22 @@ namespace Obligatorio.Api.Service
                 Direccion = reporte.Direccion,
                 MotivoRechazo = reporte.MotivoRechazo,
                 Autor = reporte.Autor?.Nombre ?? string.Empty,
+                AutorId = reporte.AutorId,
                 FechaRegistro = reporte.FechaRegistro,
                 FechaSolucion = reporte.FechaSolucion,
-                Fotos = reporte.Fotos.Select(f => f.Url).ToList(),
+                ResultadoEsperado = reporte.Resultado,
+                ReportePrincipalId = reporte.ReportePrincipalId,
+                ObraId = reporte.ObraId,
+                Fotos = reporte.Fotos.OrderBy(f => f.FechaRegistro).Select(f => new FotoReadDto
+                {
+                    Id = f.Id,
+                    Url = f.Url,
+                    Verificada = f.Verificada,
+                    Autor = f.Usuario?.Nombre ?? string.Empty,
+                    FechaRegistro = f.FechaRegistro,
+                    Latitud = f.Latitud,
+                    Longitud = f.Longitud
+                }).ToList(),
                 Historial = reporte.Historial.OrderBy(h => h.FechaRegistro).Select(h => new HistorialReporteReadDto
                 {
                     Tipo = h.Tipo,
@@ -56,12 +80,22 @@ namespace Obligatorio.Api.Service
                     Descripcion = h.Descripcion,
                     Usuario = h.Usuario?.Nombre ?? string.Empty,
                     FechaRegistro = h.FechaRegistro
-                }).ToList()
+                }).ToList(),
+                Respuestas = reporte.Historial
+                    .Where(r => r.Tipo == "Respuesta")
+                    .OrderBy(r => r.FechaRegistro)
+                    .Select(r => new RespuestaReadDto
+                    {
+                        Id = r.Id,
+                        Mensaje = r.Descripcion,
+                        Usuario = r.Usuario?.Nombre ?? string.Empty,
+                        FechaRegistro = r.FechaRegistro
+                    }).ToList()
             };
         }
 
 
-        private static Reporte ToEntity(ReporteCreateDto dto)
+        private static Reporte ToEntity(ReporteCreateDto dto, int autorId)
         {
             return new Reporte
             {
@@ -69,16 +103,24 @@ namespace Obligatorio.Api.Service
                 TipoProblemaId = dto.TipoProblemaId,
                 Descripcion = dto.Descripcion.Trim(),
                 Direccion = dto.Direccion.Trim(),
-                BarrioId = dto.BarrioId,
                 Latitud = dto.Latitud,
                 Longitud = dto.Longitud,
                 Razon = dto.Razon.Trim(),
-                AutorId = dto.AutorId,
+                AutorId = autorId,
                 Estado = "Reportado"
             };
         }
 
-        public async Task<PaginaResultado> BuscarAsync(int? categoriaId, int? barrioId, int? autorId, int pagina, int tamanio, string? estado, string? prioridad, DateTime? fechaDesde, DateTime? fechaHasta)
+        // Los reportes públicos no muestran datos personales: el nombre del autor solo lo ve el administrador
+        private static void OcultarDatosPersonales(ReporteReadDto reporte, bool esAdministrador)
+        {
+            if (!esAdministrador)
+            {
+                reporte.Autor = string.Empty;
+            }
+        }
+
+        public async Task<PaginaResultado> BuscarAsync(int? categoriaId, int? autorId, int pagina, int tamanio, string? estado, string? prioridad, DateTime? fechaDesde, DateTime? fechaHasta, string? ordenarPor, bool descendente, int usuarioActualId, bool esAdministrador)
         {
             if (pagina < 1)
             {
@@ -104,41 +146,69 @@ namespace Obligatorio.Api.Service
             {
                 throw new ArgumentException("Filtro no válido, la fecha inicial no debe ser mayor a la fecha final.");
             }
-            
-            return await _repository.BuscarAsync(
+
+            var orden = string.IsNullOrWhiteSpace(ordenarPor) ? "fecha" : ordenarPor.Trim().ToLowerInvariant();
+
+            if (!Ordenes.Contains(orden))
+            {
+                throw new ArgumentException("Solo se puede ordenar por fecha, estado o categoría.");
+            }
+
+            var resultado = await _repository.BuscarAsync(
                 categoriaId,
-                barrioId,
                 autorId,
                 pagina,
                 tamanio,
                 estado?.Trim(),
                 prioridad?.Trim(),
                 fechaDesde,
-                fechaHasta
+                fechaHasta,
+                orden,
+                descendente,
+                usuarioActualId,
+                esAdministrador
             );
+
+            foreach (var reporte in resultado.Items)
+            {
+                OcultarDatosPersonales(reporte, esAdministrador);
+            }
+
+            return resultado;
         }
 
-     
 
-        public async Task<ReporteReadDto> GetByIdAsync(int id)
+
+        public async Task<ReporteReadDto> GetByIdAsync(int id, int usuarioActualId, bool esAdministrador)
         {
             ValidarId(id);
 
             var reporte = await _repository.GetByIdAsync(id);
 
-            if (reporte == null)
+            // Un reporte rechazado solo es visible para su autor y para los administradores
+            if (reporte == null
+                || (reporte.Estado == "Rechazado" && !esAdministrador && reporte.AutorId != usuarioActualId))
             {
                 throw new KeyNotFoundException($"No se encontró el reporte con ID {id}");
             }
 
-            return ToReadDto(reporte);
+            var dto = ToReadDto(reporte);
+            dto.Duplicados = await _repository.GetDuplicadosAsync(id);
+            OcultarDatosPersonales(dto, esAdministrador);
+
+            return dto;
         }
 
-        public async Task<ReporteReadDto> CreateAsync(ReporteCreateDto dto)
+        public async Task<ReporteReadDto> CreateAsync(ReporteCreateDto dto, int autorId)
         {
             if (dto == null)
             {
                 throw new ArgumentException("Los datos del reporte son obligatorios.");
+            }
+
+            if (autorId < 1)
+            {
+                throw new UnauthorizedAccessException("No se pudo identificar al usuario.");
             }
 
             var tipo = await _catRepository.GetTipoProblemaByIdAsync(dto.TipoProblemaId);
@@ -153,18 +223,13 @@ namespace Obligatorio.Api.Service
                 throw new ArgumentException("El tipo de problema no pertenece a la categoría elegida.");
             }
 
-            var barrio = await _catRepository.GetBarrioByIdAsync(dto.BarrioId);
 
-            if (barrio == null)
-            {
-                throw new ArgumentException("El barrio no existe.");
-            }
 
-            var reporte = ToEntity(dto);
+            var reporte = ToEntity(dto, autorId);
 
             reporte.Historial.Add(new HistorialReporte
             {
-                UsuarioId = dto.AutorId,
+                UsuarioId = autorId,
                 Tipo = "Creación",
                 EstadoAnterior = string.Empty,
                 EstadoNuevo = "Reportado",
@@ -178,6 +243,369 @@ namespace Obligatorio.Api.Service
             return ToReadDto(creado!);
         }
 
+        // Antes de subir las fotos: el reporte existe, es del usuario y no supera las 5 fotos
+        public async Task ValidarAltaFotosAsync(int reporteId, int usuarioActualId, bool esAdministrador, int cantidad)
+        {
+            ValidarId(reporteId);
+
+            var reporte = await _repository.GetByIdAsync(reporteId);
+
+            if (reporte == null)
+            {
+                throw new KeyNotFoundException($"No se encontró el reporte con ID {reporteId}");
+            }
+
+            if (reporte.AutorId != usuarioActualId && !esAdministrador)
+            {
+                throw new UnauthorizedAccessException("Solo el autor del reporte puede agregarle fotos.");
+            }
+
+            // Un reporte solucionado o rechazado no se puede editar
+            if (reporte.Estado != "Reportado")
+            {
+                throw new InvalidOperationException("Solo se pueden agregar fotos a un reporte en estado Reportado.");
+            }
+
+            if (cantidad < 1)
+            {
+                throw new ArgumentException("Debe seleccionar al menos una foto.");
+            }
+
+            var existentes = await _repository.ContarFotosAsync(reporteId);
+
+            if (existentes + cantidad > MaxFotosPorReporte)
+            {
+                throw new ArgumentException($"Un reporte puede tener hasta {MaxFotosPorReporte} fotos (ya tiene {existentes}).");
+            }
+        }
+
+        // Las fotos quedan "sin verificar", con autor, fecha y la ubicación del reporte
+        public async Task AgregarFotosAsync(int reporteId, int usuarioActualId, List<(string Url, string Key)> fotos)
+        {
+            var reporte = await _repository.GetByIdAsync(reporteId);
+
+            if (reporte == null)
+            {
+                throw new KeyNotFoundException($"No se encontró el reporte con ID {reporteId}");
+            }
+
+            var nuevas = fotos.Select(f => new Foto
+            {
+                ReporteId = reporteId,
+                UsuarioId = usuarioActualId,
+                Url = f.Url,
+                Key = f.Key,
+                Latitud = reporte.Latitud,
+                Longitud = reporte.Longitud,
+                Verificada = false
+            }).ToList();
+
+            await _repository.AddFotosAsync(nuevas);
+        }
+
+        public async Task VerificarFotoAsync(int reporteId, int fotoId)
+        {
+            ValidarId(reporteId);
+
+            if (fotoId < 1)
+            {
+                throw new ArgumentException("El ID de la foto no es válido.");
+            }
+
+            var reporte = await _repository.GetByIdAsync(reporteId);
+
+            if (reporte == null)
+            {
+                throw new KeyNotFoundException($"No se encontró el reporte con ID {reporteId}");
+            }
+
+            var foto = reporte.Fotos.FirstOrDefault(f => f.Id == fotoId);
+
+            if (foto == null)
+            {
+                throw new KeyNotFoundException($"No se encontró la foto con ID {fotoId} en el reporte {reporteId}");
+            }
+
+            if (reporte.Estado != "Reportado")
+            {
+                throw new InvalidOperationException("Solo se pueden verificar fotos de un reporte en estado Reportado.");
+            }
+
+            foto.Verificada = true;
+
+            await _repository.UpdateAsync(reporte);
+        }
+
+        public async Task VerificarAsync(int reporteId, int usuarioActualId, VerificacionDto dto)
+        {
+            ValidarId(reporteId);
+
+            if (dto == null)
+            {
+                throw new ArgumentException("Los datos de la verificación son obligatorios.");
+            }
+
+            if (string.IsNullOrWhiteSpace(dto.Prioridad) || !Prioridades.Contains(dto.Prioridad.Trim()))
+            {
+                throw new ArgumentException("La prioridad debe ser Alta, Media o Baja.");
+            }
+
+            var reporte = await _repository.GetByIdAsync(reporteId);
+
+            if (reporte == null)
+            {
+                throw new KeyNotFoundException($"No se encontró el reporte con ID {reporteId}");
+            }
+
+            if (reporte.Estado != "Reportado")
+            {
+                throw new InvalidOperationException("Solo se puede verificar un reporte en estado Reportado.");
+            }
+
+            if (reporte.ReportePrincipalId.HasValue)
+            {
+                throw new InvalidOperationException("Un reporte duplicado no se verifica: se atiende el reporte principal.");
+            }
+
+            if (reporte.Fotos.Any(f => !f.Verificada))
+            {
+                throw new ArgumentException("Antes de verificar el reporte hay que verificar todas sus fotos.");
+            }
+
+            var tipo = await _catRepository.GetTipoProblemaByIdAsync(dto.TipoProblemaId);
+
+            if (tipo == null)
+            {
+                throw new ArgumentException("El tipo de problema no existe.");
+            }
+
+            if (tipo.CategoriaId != dto.CategoriaId)
+            {
+                throw new ArgumentException("El tipo de problema no pertenece a la categoría elegida.");
+            }
+
+            var prioridadAnterior = reporte.Prioridad;
+
+            reporte.CategoriaId = dto.CategoriaId;
+            reporte.TipoProblemaId = dto.TipoProblemaId;
+            reporte.Prioridad = dto.Prioridad.Trim();
+
+            reporte.Historial.Add(new HistorialReporte
+            {
+                UsuarioId = usuarioActualId,
+                Tipo = "Verificación",
+                EstadoAnterior = reporte.Estado,
+                EstadoNuevo = reporte.Estado,
+                Descripcion = string.IsNullOrEmpty(prioridadAnterior)
+                    ? $"Reporte verificado. Tipo: {tipo.Nombre}. Prioridad: {reporte.Prioridad}"
+                    : $"Verificación corregida. Tipo: {tipo.Nombre}. Prioridad: {prioridadAnterior} -> {reporte.Prioridad}"
+            });
+
+            await _repository.UpdateAsync(reporte);
+        }
+
+        public async Task ResponderAsync(int reporteId, int usuarioActualId, RespuestaCreateDto dto)
+        {
+            ValidarId(reporteId);
+
+            if (dto == null || string.IsNullOrWhiteSpace(dto.Mensaje))
+            {
+                throw new ArgumentException("La respuesta no puede estar vacía.");
+            }
+
+            var mensaje = dto.Mensaje.Trim();
+
+            if (mensaje.Length < 3 || mensaje.Length > 1000)
+            {
+                throw new ArgumentException("La respuesta debe tener entre 3 y 1000 caracteres.");
+            }
+
+            var reporte = await _repository.GetByIdAsync(reporteId);
+
+            if (reporte == null)
+            {
+                throw new KeyNotFoundException($"No se encontró el reporte con ID {reporteId}");
+            }
+
+            reporte.Historial.Add(new HistorialReporte
+            {
+                UsuarioId = usuarioActualId,
+                Tipo = "Respuesta",
+                EstadoAnterior = reporte.Estado,
+                EstadoNuevo = reporte.Estado,
+                Descripcion = mensaje
+            });
+
+            await _repository.UpdateAsync(reporte);
+        }
+
+        public async Task CambiarEstadoAsync(int reporteId, int usuarioActualId, bool esAdministrador, CambioEstadoDto dto)
+        {
+            ValidarId(reporteId);
+
+            if (dto == null)
+            {
+                throw new ArgumentException("Los datos del cambio de estado son obligatorios.");
+            }
+
+            var estado = dto.Estado?.Trim() ?? string.Empty;
+
+            if (!Estados.Contains(estado))
+            {
+                throw new ArgumentException("Estado no válido.");
+            }
+
+            var reporte = await _repository.GetByIdAsync(reporteId);
+
+            if (reporte == null)
+            {
+                throw new KeyNotFoundException($"No se encontró el reporte con ID {reporteId}");
+            }
+
+            if (reporte.Estado == estado)
+            {
+                throw new InvalidOperationException($"El reporte ya está en estado {estado}.");
+            }
+
+            if (estado == "Rechazado")
+            {
+                if (!esAdministrador)
+                {
+                    throw new UnauthorizedAccessException("Solo un administrador puede rechazar un reporte.");
+                }
+
+                if (reporte.Estado != "Reportado")
+                {
+                    throw new InvalidOperationException("Solo se puede rechazar un reporte en estado Reportado.");
+                }
+
+                if (reporte.ReportePrincipalId.HasValue)
+                {
+                    throw new InvalidOperationException("Un reporte duplicado no se rechaza: ya está vinculado a su reporte principal.");
+                }
+
+                if (string.IsNullOrWhiteSpace(dto.Motivo))
+                {
+                    throw new ArgumentException("Para rechazar un reporte hay que indicar el motivo.");
+                }
+
+                if (dto.Motivo.Trim().Length > 1000)
+                {
+                    throw new ArgumentException("El motivo debe tener máximo 1000 caracteres.");
+                }
+
+                reporte.MotivoRechazo = dto.Motivo.Trim();
+            }
+            else if (estado == "En proceso")
+            {
+                if (reporte.Estado != "Reportado")
+                {
+                    throw new InvalidOperationException("Solo un reporte en estado Reportado puede pasar a En proceso.");
+                }
+
+                if (!await _repository.TieneEmpleadosAsync(reporteId))
+                {
+                    throw new InvalidOperationException("El reporte no puede pasar a En proceso sin al menos un empleado asignado.");
+                }
+
+                if (!esAdministrador && !await _repository.EmpleadoAsignadoAsync(reporteId, usuarioActualId))
+                {
+                    throw new UnauthorizedAccessException("Solo puede iniciar el trabajo un empleado asignado al reporte.");
+                }
+            }
+            else
+            {
+                throw new InvalidOperationException($"No se puede pasar a {estado} desde esta acción.");
+            }
+
+            var estadoAnterior = reporte.Estado;
+            reporte.Estado = estado;
+
+            reporte.Historial.Add(new HistorialReporte
+            {
+                UsuarioId = usuarioActualId,
+                Tipo = "Cambio de estado",
+                EstadoAnterior = estadoAnterior,
+                EstadoNuevo = estado,
+                Descripcion = estado == "Rechazado"
+                    ? $"Motivo: {reporte.MotivoRechazo}"
+                    : "Trabajo iniciado"
+            });
+
+            await _repository.UpdateAsync(reporte);
+        }
+
+        public async Task DuplicadoAsync(int reporteId, int usuarioActualId, DuplicadoDto dto)
+        {
+            ValidarId(reporteId);
+
+            if (dto == null)
+            {
+                throw new ArgumentException("Los datos del duplicado son obligatorios.");
+            }
+
+            ValidarId(dto.ReportePrincipalId);
+
+            if (dto.ReportePrincipalId == reporteId)
+            {
+                throw new ArgumentException("Un reporte no puede ser duplicado de sí mismo.");
+            }
+
+            var reporte = await _repository.GetByIdAsync(reporteId);
+
+            if (reporte == null)
+            {
+                throw new KeyNotFoundException($"No se encontró el reporte con ID {reporteId}");
+            }
+
+            if (reporte.Estado != "Reportado")
+            {
+                throw new InvalidOperationException("Solo se puede marcar como duplicado un reporte en estado Reportado.");
+            }
+
+            if (reporte.ReportePrincipalId.HasValue)
+            {
+                throw new InvalidOperationException($"El reporte ya está vinculado al reporte #{reporte.ReportePrincipalId}.");
+            }
+
+            var duplicadosDelReporte = await _repository.GetDuplicadosAsync(reporteId);
+
+            if (duplicadosDelReporte.Count > 0)
+            {
+                throw new InvalidOperationException("Este reporte es principal de otros reportes y no puede marcarse como duplicado.");
+            }
+
+            var principal = await _repository.GetByIdAsync(dto.ReportePrincipalId);
+
+            if (principal == null)
+            {
+                throw new KeyNotFoundException($"No se encontró el reporte principal con ID {dto.ReportePrincipalId}");
+            }
+
+            if (principal.Estado == "Rechazado")
+            {
+                throw new InvalidOperationException("No se puede vincular a un reporte rechazado.");
+            }
+
+            if (principal.ReportePrincipalId.HasValue)
+            {
+                throw new InvalidOperationException($"El reporte #{principal.Id} es duplicado del #{principal.ReportePrincipalId}: vinculalo a ese.");
+            }
+
+            reporte.ReportePrincipalId = principal.Id;
+
+            reporte.Historial.Add(new HistorialReporte
+            {
+                UsuarioId = usuarioActualId,
+                Tipo = "Duplicado",
+                EstadoAnterior = reporte.Estado,
+                EstadoNuevo = reporte.Estado,
+                Descripcion = $"Vinculado al reporte principal #{principal.Id}"
+            });
+
+            await _repository.UpdateAsync(reporte);
+        }
+
         private static void ValidarId(int id)
         {
             if (id < 1)
@@ -185,5 +613,7 @@ namespace Obligatorio.Api.Service
                 throw new ArgumentException("El ID del reporte no es válido.");
             }
         }
+
+
     }
 }

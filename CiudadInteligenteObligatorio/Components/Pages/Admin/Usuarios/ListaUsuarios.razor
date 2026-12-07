@@ -1,5 +1,190 @@
-﻿<h3>ListaUsuarios</h3>
+﻿@page "/admin/usuarios"
+@rendermode InteractiveServer
+@inject UsuarioApiService usuarioApiService
+
+<PageTitle>Usuarios - Colonia Ciudad Inteligente</PageTitle>
+
+<RequiereRol Roles="Administrador" OnListo="Cargar">
+    <div class="inst-page-header">
+        <div>
+            <span class="inst-page-kicker">Administración</span>
+            <h3 class="inst-page-title">Usuarios</h3>
+            <p class="inst-page-subtitle">Ciudadanos, empleados y administradores del sistema. Los usuarios no se borran: se desactivan.</p>
+        </div>
+        <a href="/admin/usuarios/nuevo" class="btn btn-primary">Nuevo Usuario</a>
+    </div>
+
+    <div class="inst-card mb-3">
+        <div class="inst-card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="inst-label">Rol</label>
+                    <select class="form-select" @bind="rol">
+                        <option value="">Todos los roles</option>
+                        @foreach (var r in Constantes.Roles)
+                        {
+                            <option value="@r">@r</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-primary" @onclick="Cargar">Filtrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (error != null)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+
+    <Confirmacion Visible="usuarioACambiar != null"
+                  Mensaje="@MensajeConfirmacion()"
+                  TextoConfirmar="Sí, confirmar"
+                  OnConfirmar="CambiarActivo"
+                  OnCancelar="() => usuarioACambiar = null" />
+
+    @if (cargando)
+    {
+        <div class="inst-state-box">
+            <p class="mb-0">Cargando usuarios...</p>
+        </div>
+    }
+    else if (usuarios.Count == 0 && error == null)
+    {
+        <div class="inst-state-box">
+            <p class="mb-0">No hay usuarios con ese filtro.</p>
+        </div>
+    }
+    else if (usuarios.Count > 0)
+    {
+        <div class="inst-card">
+            <div class="inst-table-wrap">
+                <table class="inst-table">
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Email</th>
+                            <th>Rol</th>
+                            <th>Área / cargo</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var u in usuarios)
+                        {
+                            <tr class="@(u.Activo ? "" : "inst-row-muted")">
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="inst-avatar inst-avatar-sm">@Estilos.Iniciales(u.Nombre)</span>
+                                        <strong>@u.Nombre</strong>
+                                    </div>
+                                </td>
+                                <td class="small">@u.Email</td>
+                                <td><span class="inst-tag">@u.Rol</span></td>
+                                <td>
+                                    @(string.IsNullOrEmpty(u.Area) ? "-" : u.Area)
+                                    @if (!string.IsNullOrEmpty(u.Cargo))
+                                    {
+                                        <br /><span class="small text-muted">@u.Cargo</span>
+                                    }
+                                </td>
+                                <td><span class="@Estilos.Activo(u.Activo)">@(u.Activo ? "Activo" : "Inactivo")</span></td>
+                                <td>
+                                    <div class="inst-actions">
+                                        @if (u.Rol == "Empleado")
+                                        {
+                                            <a href="/admin/usuarios/@u.Id" class="btn btn-outline-primary btn-sm">Tareas</a>
+                                        }
+                                        <a href="/admin/usuarios/@u.Id/editar" class="btn btn-secondary btn-sm">Editar</a>
+                                        <button class="btn btn-secondary btn-sm" @onclick="() => usuarioACambiar = u">
+                                            @(u.Activo ? "Desactivar" : "Activar")
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</RequiereRol>
 
 @code {
+    private List<UsuarioReadDto> usuarios = new();
+    private string? rol;
+    private UsuarioReadDto? usuarioACambiar;
+    private bool cargando = true;
+    private string? error;
 
+    private async Task Cargar()
+    {
+        cargando = true;
+        error = null;
+        try
+        {
+            usuarios = await usuarioApiService.GetAllAsync(rol);
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private string MensajeConfirmacion()
+    {
+        if (usuarioACambiar == null)
+        {
+            return "";
+        }
+        return usuarioACambiar.Activo
+            ? $"¿Desactivar a {usuarioACambiar.Nombre}? No podrá iniciar sesión (no se borra, sus registros se conservan). Si lidera un reporte en curso, primero hay que cambiar el líder."
+            : $"¿Volver a activar a {usuarioACambiar.Nombre}?";
+    }
+
+    // Los usuarios no se borran: se desactivan (se conserva la historia)
+    private async Task CambiarActivo()
+    {
+        if (usuarioACambiar == null)
+        {
+            return;
+        }
+
+        error = null;
+        try
+        {
+            var dto = new UsuarioUpdateDto
+            {
+                Nombre = usuarioACambiar.Nombre,
+                Rol = usuarioACambiar.Rol,
+                Area = usuarioACambiar.Area,
+                Cargo = usuarioACambiar.Cargo,
+                Activo = !usuarioACambiar.Activo
+            };
+            await usuarioApiService.UpdateAsync(usuarioACambiar.Id, dto);
+            usuarioACambiar = null;
+            await Cargar();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+            usuarioACambiar = null;
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo conectar con la API.";
+            usuarioACambiar = null;
+        }
+    }
 }

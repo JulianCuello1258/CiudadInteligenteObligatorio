@@ -1,5 +1,265 @@
-﻿<h3>Estadisticas</h3>
+﻿@page "/admin/estadisticas"
+@rendermode InteractiveServer
+@inject EstadisticaApiService estadisticaApiService
+
+<PageTitle>Estadísticas - Colonia Ciudad Inteligente</PageTitle>
+
+<RequiereRol Roles="Administrador" OnListo="Cargar">
+    <div class="inst-page-header">
+        <div>
+            <span class="inst-page-kicker">Administración</span>
+            <h3 class="inst-page-title">Estadísticas</h3>
+            <p class="inst-page-subtitle">Reportes por categoría y estado, tiempos de resolución, empleados, recursos y obras. Filtrá por período.</p>
+        </div>
+    </div>
+
+    <div class="inst-card mb-3">
+        <div class="inst-card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="inst-label">Desde</label>
+                    <input type="date" class="form-control" @bind="desde" />
+                </div>
+                <div class="col-md-3">
+                    <label class="inst-label">Hasta</label>
+                    <input type="date" class="form-control" @bind="hasta" />
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-primary" @onclick="Cargar">Actualizar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="inst-state-box">
+            <p class="mb-0">Cargando...</p>
+        </div>
+    }
+    else if (error != null)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+    else
+    {
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-lg-3">
+                <div class="inst-stat">
+                    <span class="inst-stat-label">Total de reportes</span>
+                    <span class="inst-stat-value">@datos.TotalReportes</span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="inst-stat inst-stat-warn">
+                    <span class="inst-stat-label">Pendientes</span>
+                    <span class="inst-stat-value">@datos.Pendientes</span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="inst-stat inst-stat-info">
+                    <span class="inst-stat-label">En curso</span>
+                    <span class="inst-stat-value">@datos.EnCurso</span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="inst-stat inst-stat-success">
+                    <span class="inst-stat-label">Solucionados</span>
+                    <span class="inst-stat-value">@datos.Solucionados</span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="inst-stat inst-stat-danger">
+                    <span class="inst-stat-label">Rechazados</span>
+                    <span class="inst-stat-value">@datos.Rechazados</span>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="inst-stat inst-stat-info">
+                    <span class="inst-stat-label">Promedio de resolución</span>
+                    <span class="inst-stat-value">@datos.PromedioDiasResolucion.ToString("0.0") <small class="fs-6 fw-normal">días</small></span>
+                </div>
+            </div>
+            <div class="col-4 col-lg-2">
+                <div class="inst-stat">
+                    <span class="inst-stat-label">Empleados disponibles</span>
+                    <span class="inst-stat-value">@datos.EmpleadosDisponibles</span>
+                </div>
+            </div>
+            <div class="col-4 col-lg-2">
+                <div class="inst-stat">
+                    <span class="inst-stat-label">Recursos en uso</span>
+                    <span class="inst-stat-value">@datos.RecursosEnUso</span>
+                </div>
+            </div>
+            <div class="col-4 col-lg-2">
+                <div class="inst-stat">
+                    <span class="inst-stat-label">Obras activas</span>
+                    <span class="inst-stat-value">@datos.ObrasActivas</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="inst-card h-100">
+                    <div class="inst-card-header"><span>Reportes por categoría</span></div>
+                    <div class="inst-card-body">
+                        @if (datos.PorCategoria.Count == 0)
+                        {
+                            <p class="text-muted mb-0">Sin datos.</p>
+                        }
+                        else
+                        {
+                            <table class="inst-table">
+                                <tbody>
+                                    @foreach (var dato in datos.PorCategoria.OrderByDescending(d => d.Cantidad))
+                                    {
+                                        <tr>
+                                            <td>@dato.Nombre</td>
+                                            <td class="text-end fw-semibold">@dato.Cantidad</td>
+                                            <td style="width:40%">
+                                                <div class="inst-bar-track">
+                                                    <div class="inst-bar-fill" style="width:@(Porcentaje(datos.PorCategoria, dato.Cantidad))%"></div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="inst-card h-100">
+                    <div class="inst-card-header"><span>Tiempo promedio de resolución por categoría</span></div>
+                    <div class="inst-card-body">
+                        @if (datos.PromedioPorCategoria.Count == 0)
+                        {
+                            <p class="text-muted mb-0">Sin datos.</p>
+                        }
+                        else
+                        {
+                            <table class="inst-table">
+                                <tbody>
+                                    @foreach (var dato in datos.PromedioPorCategoria.OrderByDescending(d => d.Dias))
+                                    {
+                                        <tr>
+                                            <td>@dato.Nombre</td>
+                                            <td class="text-end fw-semibold">@dato.Dias.ToString("0.0") días</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="inst-card h-100">
+                    <div class="inst-card-header"><span>Reportes por estado</span></div>
+                    <div class="inst-card-body">
+                        @if (datos.PorEstado.Count == 0)
+                        {
+                            <p class="text-muted mb-0">Sin datos.</p>
+                        }
+                        else
+                        {
+                            <table class="inst-table">
+                                <tbody>
+                                    @foreach (var dato in datos.PorEstado.OrderByDescending(d => d.Cantidad))
+                                    {
+                                        <tr>
+                                            <td>@dato.Nombre</td>
+                                            <td class="text-end fw-semibold">@dato.Cantidad</td>
+                                            <td style="width:40%">
+                                                <div class="inst-bar-track">
+                                                    <div class="inst-bar-fill" style="width:@(Porcentaje(datos.PorEstado, dato.Cantidad))%"></div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="inst-card h-100">
+                    <div class="inst-card-header"><span>Reportes por prioridad</span></div>
+                    <div class="inst-card-body">
+                        @if (datos.PorPrioridad.Count == 0)
+                        {
+                            <p class="text-muted mb-0">Sin datos.</p>
+                        }
+                        else
+                        {
+                            <table class="inst-table">
+                                <tbody>
+                                    @foreach (var dato in datos.PorPrioridad.OrderByDescending(d => d.Cantidad))
+                                    {
+                                        <tr>
+                                            <td>@dato.Nombre</td>
+                                            <td class="text-end fw-semibold">@dato.Cantidad</td>
+                                            <td style="width:40%">
+                                                <div class="inst-bar-track">
+                                                    <div class="inst-bar-fill" style="width:@(Porcentaje(datos.PorPrioridad, dato.Cantidad))%"></div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</RequiereRol>
 
 @code {
+    private EstadisticasDto datos = new();
+    private DateOnly? desde;
+    private DateOnly? hasta;
+    private bool cargando = true;
+    private string? error;
 
+    private async Task Cargar()
+    {
+        error = null;
+        if (desde.HasValue && hasta.HasValue && desde > hasta)
+        {
+            error = "La fecha 'Desde' no puede ser mayor que 'Hasta'.";
+            cargando = false;
+            return;
+        }
+
+        cargando = true;
+        try
+        {
+            datos = await estadisticaApiService.ObtenerAsync(desde, hasta);
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            error = "No se pudo conectar con la API.";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    // Qué porcentaje del total representa una cantidad (para el ancho de la barra)
+    private static int Porcentaje(List<DatoEstadisticoDto> lista, int cantidad)
+    {
+        var total = lista.Sum(d => d.Cantidad);
+        return total == 0 ? 0 : (int)Math.Round(cantidad * 100.0 / total);
+    }
 }
