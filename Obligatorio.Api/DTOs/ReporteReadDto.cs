@@ -1,4 +1,4 @@
-﻿namespace Obligatorio.Api.DTOs
+namespace Obligatorio.Api.DTOs
 {
     public class ReporteReadDto
     {
@@ -26,10 +26,14 @@
         public bool? ResultadoEsperado { get; set; }
         public int? ReportePrincipalId { get; set; }
         public int? ObraId { get; set; }
+        public string? Obra { get; set; }
 
         public List<RespuestaReadDto> Respuestas { get; set; } = new();
         public List<int> Duplicados { get; set; } = new();
         public List<FotoReadDto> Fotos { get; set; } = new();
         public List<HistorialReporteReadDto> Historial { get; set; } = new();
+        public List<EmpleadoAsignadoDto> Empleados { get; set; } = new();
+        public List<RecursoAsignadoDto> Recursos { get; set; } = new();
+        public List<AvanceReadDto> Avances { get; set; } = new();
     }
 }

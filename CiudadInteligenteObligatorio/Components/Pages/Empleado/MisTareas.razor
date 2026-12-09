@@ -1,4 +1,4 @@
-﻿@page "/empleado/tareas"
+@page "/empleado/tareas"
 @rendermode InteractiveServer
 @inject ReparacionApiService reparacionApiService
 @inject SesionUsuario sesion
@@ -13,6 +13,16 @@
             <h3 class="inst-page-title">Mis Tareas</h3>
             <p class="inst-page-subtitle">Solo los reportes en los que estás asignado. Se indica en cuáles sos el líder.</p>
         </div>
+    </div>
+
+    <div class="inst-chips">
+        <button class="btn btn-sm @(estadoFiltro == null ? "btn-primary" : "btn-outline-primary")" @onclick="() => FiltrarEstado(null)">Todas</button>
+        @foreach (var estado in Constantes.EstadosPublicos)
+        {
+            <button class="btn btn-sm @(estadoFiltro == estado ? "btn-primary" : "btn-outline-primary")" @onclick="() => FiltrarEstado(estado)">
+                @estado
+            </button>
+        }
     </div>
 
     @if (cargando)
@@ -54,6 +64,7 @@
 @code {
     private PaginaResultado tareas = new();
     private int pagina = 1;
+    private string? estadoFiltro;
     private bool cargando = true;
     private string? error;
 
@@ -71,7 +82,7 @@
 
         try
         {
-            tareas = await reparacionApiService.GetTareasAsync(sesion.UsuarioId, pagina);
+            tareas = await reparacionApiService.GetTareasAsync(sesion.UsuarioId, pagina, 10, estadoFiltro);
         }
         catch (ApiException ex)
         {
@@ -85,6 +96,13 @@
         {
             cargando = false;
         }
+    }
+
+    private async Task FiltrarEstado(string? estado)
+    {
+        estadoFiltro = estado;
+        pagina = 1;
+        await Cargar();
     }
 
     private async Task Siguiente()

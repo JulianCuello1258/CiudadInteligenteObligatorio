@@ -1,10 +1,11 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Obligatorio.Api.DTOs;
 using Obligatorio.Api.Interfaces;
 using Obligatorio.Api.Models;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace Obligatorio.Api.Service
@@ -14,15 +15,20 @@ namespace Obligatorio.Api.Service
         private readonly IUsuarioRepository _repository;
         private readonly IConfiguration _config;
         private readonly IPasswordHasher<Usuario> _passwordHasher;
+        private readonly IEmailService _emailService;
+
+        private const string CaracteresCodigo = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
         public AuthService(
             IUsuarioRepository repository,
             IConfiguration config,
-            IPasswordHasher<Usuario> passwordHasher)
+            IPasswordHasher<Usuario> passwordHasher,
+            IEmailService emailService)
         {
             _repository = repository;
             _config = config;
             _passwordHasher = passwordHasher;
+            _emailService = emailService;
         }
 
         public async Task<LoginResponseDto?> LoginAsync(LoginRequestDto request)
@@ -49,6 +55,53 @@ namespace Obligatorio.Api.Service
                 throw new UnauthorizedAccessException("Correo o contraseña incorrectos.");
             }
 
+            if (usuario.Rol == "Administrador")
+            {
+                var codigo = GenerarCodigo();
+                await _repository.GuardarCodigoVerificacionAsync(new CodigoVerificacion
+                {
+                    UsuarioId = usuario.Id,
+                    Codigo = codigo,
+                    Usado = false,
+                    FechaExpiracion = DateTime.UtcNow.AddMinutes(10)
+                });
+
+                await _emailService.EnviarCodigoVerificacionAsync(usuario.Email, usuario.Nombre, codigo);
+
+                return new LoginResponseDto(
+                    AccessToken: string.Empty,
+                    ExpiresAtUtc: default,
+                    Nombre: usuario.Nombre,
+                    Rol: usuario.Rol,
+                    RequiereCodigo: true);
+            }
+
+            return GenerarToken(usuario);
+        }
+
+        public async Task<LoginResponseDto> VerificarCodigoAsync(VerificarCodigoDto request)
+        {
+            if (request == null || string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Codigo))
+            {
+                throw new ArgumentException("El correo y el código son obligatorios.");
+            }
+
+            var email = request.Email.Trim().ToLowerInvariant();
+            var codigo = request.Codigo.Trim().ToUpperInvariant();
+
+            var usuario = await _repository.GetByEmailAsync(email);
+            if (usuario == null || !usuario.Activo || usuario.Rol != "Administrador")
+            {
+                throw new UnauthorizedAccessException("El código es incorrecto o ya venció.");
+            }
+
+            var registro = await _repository.GetCodigoActivoAsync(usuario.Id, codigo);
+            if (registro == null)
+            {
+                throw new UnauthorizedAccessException("El código es incorrecto o ya venció.");
+            }
+
+            await _repository.MarcarCodigoUsadoAsync(registro);
             return GenerarToken(usuario);
         }
 
@@ -122,7 +175,12 @@ namespace Obligatorio.Api.Service
 
             var accessToken = new JwtSecurityTokenHandler().WriteToken(token);
 
-            return new LoginResponseDto(accessToken, expires, usuario.Nombre, usuario.Rol);
+            return new LoginResponseDto(accessToken, expires, usuario.Nombre, usuario.Rol, RequiereCodigo: false);
+        }
+
+        private static string GenerarCodigo()
+        {
+            return RandomNumberGenerator.GetString(CaracteresCodigo, 6);
         }
 
         private static void ValidarDatos(LoginRequestDto request)

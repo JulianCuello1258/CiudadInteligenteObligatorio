@@ -1,4 +1,4 @@
-﻿@page "/admin/reportes/{Id:int}/asignar"
+@page "/admin/reportes/{Id:int}/asignar"
 @rendermode InteractiveServer
 @inject ReporteApiService reporteApiService
 @inject UsuarioApiService usuarioApiService
@@ -206,6 +206,12 @@
         try
         {
             reporte = await reporteApiService.GetByIdAsync(Id);
+
+            if (reporte.Empleados.Count > 0)
+            {
+                seleccionEmpleados = reporte.Empleados.Select(e => e.EmpleadoId).ToList();
+                liderId = reporte.Empleados.FirstOrDefault(e => e.EsLider)?.EmpleadoId ?? seleccionEmpleados[0];
+            }
 
             var todos = await usuarioApiService.GetAllAsync("Empleado");
             empleados = todos.Where(u => u.Activo).OrderBy(u => u.Nombre).ToList();
