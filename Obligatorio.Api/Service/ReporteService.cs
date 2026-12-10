@@ -1,4 +1,4 @@
-﻿using Obligatorio.Api.DTOs;
+using Obligatorio.Api.DTOs;
 using Obligatorio.Api.Interfaces;
 using Obligatorio.Api.Models;
 
@@ -62,6 +62,51 @@ namespace Obligatorio.Api.Service
                 ResultadoEsperado = reporte.Resultado,
                 ReportePrincipalId = reporte.ReportePrincipalId,
                 ObraId = reporte.ObraId,
+                Obra = reporte.Obra?.Nombre,
+                Empleados = reporte.Empleados
+                    .Where(e => e.Activa)
+                    .Select(e => new EmpleadoAsignadoDto
+                    {
+                        EmpleadoId = e.EmpleadoId,
+                        Nombre = e.Empleado?.Nombre ?? string.Empty,
+                        EsLider = e.EsLider
+                    }).ToList(),
+                Recursos = reporte.Recursos
+                    .Where(rec => rec.Activa)
+                    .Select(rec => new RecursoAsignadoDto
+                    {
+                        RecursoId = rec.RecursoId,
+                        Nombre = rec.Recurso?.Nombre ?? string.Empty,
+                        Tipo = rec.Recurso?.Tipo ?? string.Empty
+                    }).ToList(),
+                Avances = reporte.Avance
+                    .OrderBy(a => a.FechaRegistro)
+                    .Select(a => new AvanceReadDto
+                    {
+                        Id = a.Id,
+                        Tipo = a.Tipo,
+                        Descripcion = a.Descripcion,
+                        Dificultades = a.Dificultades,
+                        AbordajeDificultades = a.AbordajeDificultades,
+                        RecursosUsados = a.RecursosUsados,
+                        UsuarioId = a.UsuarioId,
+                        Usuario = a.Usuario?.Nombre ?? string.Empty,
+                        FechaRegistro = a.FechaRegistro,
+                        Version = AvanceService.CalcularVersion(a, reporte.Avance),
+                        ReemplazaAId = a.AvanceAnteriorId,
+                        ReemplazadoPorId = reporte.Avance
+                            .FirstOrDefault(x => x.AvanceAnteriorId == a.Id)?.Id,
+                        Fotos = a.Fotos.OrderBy(f => f.FechaRegistro).Select(f => new FotoReadDto
+                        {
+                            Id = f.Id,
+                            Url = f.Url,
+                            Verificada = f.Verificada,
+                            Autor = f.Usuario?.Nombre ?? string.Empty,
+                            FechaRegistro = f.FechaRegistro,
+                            Latitud = f.Latitud,
+                            Longitud = f.Longitud
+                        }).ToList()
+                    }).ToList(),
                 Fotos = reporte.Fotos.OrderBy(f => f.FechaRegistro).Select(f => new FotoReadDto
                 {
                     Id = f.Id,
@@ -120,16 +165,29 @@ namespace Obligatorio.Api.Service
             }
         }
 
-        public async Task<PaginaResultado> BuscarAsync(int? categoriaId, int? autorId, int pagina, int tamanio, string? estado, string? prioridad, DateTime? fechaDesde, DateTime? fechaHasta, string? ordenarPor, bool descendente, int usuarioActualId, bool esAdministrador)
+        public async Task<PaginaResultado> BuscarAsync(int? categoriaId, int? autorId, int? empleadoId, int pagina, int tamanio, string? estado, string? prioridad, DateTime? fechaDesde, DateTime? fechaHasta, string? ordenarPor, bool descendente, int usuarioActualId, bool esAdministrador)
         {
             if (pagina < 1)
             {
                 throw new ArgumentException("La página debe ser mayor o igual a 1.");
             }
 
-            if (tamanio < 1 || tamanio > 50)
+            if (tamanio < 1 || tamanio > 200)
             {
-                throw new ArgumentException("El tamaño debe ser entre 1 y 50");
+                throw new ArgumentException("El tamaño debe ser entre 1 y 200");
+            }
+
+            if (empleadoId.HasValue)
+            {
+                if (empleadoId.Value < 1)
+                {
+                    throw new ArgumentException("El ID del empleado no es válido.");
+                }
+
+                if (!esAdministrador && empleadoId.Value != usuarioActualId)
+                {
+                    throw new UnauthorizedAccessException("Solo podés consultar tus propias tareas.");
+                }
             }
 
             if(!string.IsNullOrWhiteSpace(estado) && !Estados.Contains(estado.Trim()))
@@ -157,6 +215,7 @@ namespace Obligatorio.Api.Service
             var resultado = await _repository.BuscarAsync(
                 categoriaId,
                 autorId,
+                empleadoId,
                 pagina,
                 tamanio,
                 estado?.Trim(),
@@ -602,6 +661,169 @@ namespace Obligatorio.Api.Service
                 EstadoNuevo = reporte.Estado,
                 Descripcion = $"Vinculado al reporte principal #{principal.Id}"
             });
+
+            await _repository.UpdateAsync(reporte);
+        }
+
+        public async Task ValidarSolucionAsync(int reporteId, int usuarioActualId, bool esAdministrador, bool? resultadoEsperado, string? comentario)
+        {
+            ValidarId(reporteId);
+
+            if (!resultadoEsperado.HasValue)
+            {
+                throw new ArgumentException("Indicá si el resultado fue el esperado.");
+            }
+
+            var textoComentario = comentario?.Trim() ?? string.Empty;
+            if (textoComentario.Length > 1000)
+            {
+                throw new ArgumentException("El comentario debe tener máximo 1000 caracteres.");
+            }
+
+            if (!resultadoEsperado.Value && string.IsNullOrWhiteSpace(textoComentario))
+            {
+                throw new ArgumentException("Si el resultado no fue el esperado, contá qué faltó en el comentario.");
+            }
+
+            var reporte = await _repository.GetByIdAsync(reporteId);
+            if (reporte == null)
+            {
+                throw new KeyNotFoundException($"No se encontró el reporte con ID {reporteId}");
+            }
+
+            if (reporte.Estado != "En proceso")
+            {
+                throw new InvalidOperationException("Solo se puede marcar como solucionado un reporte En proceso.");
+            }
+
+            if (!esAdministrador && !await _repository.EsLiderAsync(reporteId, usuarioActualId))
+            {
+                throw new UnauthorizedAccessException("Solo el líder asignado o un administrador puede marcar el reporte como solucionado.");
+            }
+        }
+
+        public async Task MarcarSolucionadoAsync(int reporteId, int usuarioActualId, bool resultadoEsperado, string? comentario, List<(string Url, string Key)> fotos)
+        {
+            var reporte = await _repository.GetByIdAsync(reporteId);
+            if (reporte == null)
+            {
+                throw new KeyNotFoundException($"No se encontró el reporte con ID {reporteId}");
+            }
+
+            var ahora = DateTime.Now;
+            reporte.Estado = "Solucionado";
+            reporte.FechaSolucion = ahora;
+            reporte.Resultado = resultadoEsperado;
+
+            foreach (var foto in fotos)
+            {
+                reporte.Fotos.Add(new Foto
+                {
+                    ReporteId = reporteId,
+                    UsuarioId = usuarioActualId,
+                    Url = foto.Url,
+                    Key = foto.Key,
+                    Latitud = reporte.Latitud,
+                    Longitud = reporte.Longitud,
+                    Verificada = false
+                });
+            }
+
+            // Liberar recursos asignados al finalizar el trabajo
+            foreach (var asignacion in reporte.Recursos.Where(r => r.Activa))
+            {
+                asignacion.Activa = false;
+                asignacion.FechaFin = ahora;
+                if (asignacion.Recurso != null && asignacion.Recurso.Estado == "En uso")
+                {
+                    asignacion.Recurso.Estado = "Disponible";
+                }
+            }
+
+            var textoComentario = comentario?.Trim() ?? string.Empty;
+            var descripcionHistorial = resultadoEsperado
+                ? "Resultado esperado."
+                : "No fue el resultado esperado.";
+            if (!string.IsNullOrEmpty(textoComentario))
+            {
+                descripcionHistorial += $" {textoComentario}";
+            }
+
+            reporte.Historial.Add(new HistorialReporte
+            {
+                UsuarioId = usuarioActualId,
+                Tipo = "Solución",
+                EstadoAnterior = "En proceso",
+                EstadoNuevo = "Solucionado",
+                Descripcion = descripcionHistorial
+            });
+
+            await _repository.UpdateAsync(reporte);
+        }
+
+        public async Task ConfirmarSolucionAsync(int reporteId, int usuarioActualId, bool esAdministrador, ConfirmacionSolucionDto dto)
+        {
+            ValidarId(reporteId);
+
+            if (dto == null)
+            {
+                throw new ArgumentException("Los datos de confirmación son obligatorios.");
+            }
+
+            var reporte = await _repository.GetByIdAsync(reporteId);
+            if (reporte == null)
+            {
+                throw new KeyNotFoundException($"No se encontró el reporte con ID {reporteId}");
+            }
+
+            if (!esAdministrador && reporte.AutorId != usuarioActualId)
+            {
+                throw new UnauthorizedAccessException("Solo el autor del reporte o un administrador puede confirmar o reabrir la solución.");
+            }
+
+            if (reporte.Estado != "Solucionado")
+            {
+                throw new InvalidOperationException("Solo se puede confirmar o reabrir un reporte en estado Solucionado.");
+            }
+
+            if (dto.Solucionado)
+            {
+                reporte.Historial.Add(new HistorialReporte
+                {
+                    UsuarioId = usuarioActualId,
+                    Tipo = "Confirmación",
+                    EstadoAnterior = "Solucionado",
+                    EstadoNuevo = "Solucionado",
+                    Descripcion = "Solución confirmada."
+                });
+            }
+            else
+            {
+                var motivo = dto.Motivo?.Trim() ?? string.Empty;
+                if (string.IsNullOrWhiteSpace(motivo))
+                {
+                    throw new ArgumentException("Indicá el motivo para reabrir el reporte.");
+                }
+
+                if (motivo.Length > 500)
+                {
+                    throw new ArgumentException("El motivo debe tener máximo 500 caracteres.");
+                }
+
+                reporte.Estado = "En proceso";
+                reporte.Reabierto = true;
+                reporte.FechaSolucion = null;
+                reporte.Resultado = null;
+
+                reporte.Historial.Add(new HistorialReporte
+                {
+                    UsuarioId = usuarioActualId,
+                    Tipo = "Reapertura",
+                    EstadoAnterior = "Solucionado",
+                    EstadoNuevo = "En proceso",
+                    Descripcion = $"Motivo: {motivo}"
+                });
+            }
 
             await _repository.UpdateAsync(reporte);
         }

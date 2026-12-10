@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Obligatorio.Api.Data;
 using Obligatorio.Api.DTOs;
 using Obligatorio.Api.Interfaces;
@@ -18,6 +18,7 @@ namespace Obligatorio.Api.Repository
         public async Task<PaginaResultado> BuscarAsync(
             int? categoriaId,
             int? autorId,
+            int? empleadoId,
             int pagina,
             int tamanio,
             string? estado,
@@ -47,6 +48,11 @@ namespace Obligatorio.Api.Repository
             if (autorId.HasValue)
             {
                 query = query.Where(r => r.AutorId == autorId.Value);
+            }
+
+            if (empleadoId.HasValue)
+            {
+                query = query.Where(r => r.Empleados.Any(e => e.EmpleadoId == empleadoId.Value && e.Activa));
             }
 
             if (!string.IsNullOrWhiteSpace(estado))
@@ -117,6 +123,23 @@ namespace Obligatorio.Api.Repository
                     ResultadoEsperado = r.Resultado,
                     ReportePrincipalId = r.ReportePrincipalId,
                     ObraId = r.ObraId,
+                    Obra = r.Obra != null ? r.Obra.Nombre : null,
+                    Empleados = r.Empleados
+                        .Where(e => e.Activa)
+                        .Select(e => new EmpleadoAsignadoDto
+                        {
+                            EmpleadoId = e.EmpleadoId,
+                            Nombre = e.Empleado!.Nombre,
+                            EsLider = e.EsLider
+                        }).ToList(),
+                    Recursos = r.Recursos
+                        .Where(rec => rec.Activa)
+                        .Select(rec => new RecursoAsignadoDto
+                        {
+                            RecursoId = rec.RecursoId,
+                            Nombre = rec.Recurso!.Nombre,
+                            Tipo = rec.Recurso!.Tipo
+                        }).ToList(),
                     Fotos = r.Fotos.Select(f => new FotoReadDto
                     {
                         Id = f.Id,
@@ -143,13 +166,24 @@ namespace Obligatorio.Api.Repository
         public async Task<Reporte?> GetByIdAsync(int id)
         {
             return await _context.Reportes
+                .AsSplitQuery()
                 .Include(r => r.Categoria)
                 .Include(r => r.TipoProblema)
                 .Include(r => r.Autor)
+                .Include(r => r.Obra)
                 .Include(r => r.Fotos)
                     .ThenInclude(f => f.Usuario)
                 .Include(r => r.Historial)
                     .ThenInclude(h => h.Usuario)
+                .Include(r => r.Empleados)
+                    .ThenInclude(e => e.Empleado)
+                .Include(r => r.Recursos)
+                    .ThenInclude(rec => rec.Recurso)
+                .Include(r => r.Avance)
+                    .ThenInclude(a => a.Usuario)
+                .Include(r => r.Avance)
+                    .ThenInclude(a => a.Fotos)
+                        .ThenInclude(f => f.Usuario)
                 .FirstOrDefaultAsync(r => r.Id == id);
         }
 
@@ -191,6 +225,11 @@ namespace Obligatorio.Api.Repository
         public async Task<bool> EmpleadoAsignadoAsync(int reporteId, int empleadoId)
         {
             return await _context.AsignacionesEmpleado.AnyAsync(r => r.ReporteId == reporteId && r.EmpleadoId == empleadoId && r.Activa);
+        }
+
+        public async Task<bool> EsLiderAsync(int reporteId, int empleadoId)
+        {
+            return await _context.AsignacionesEmpleado.AnyAsync(r => r.ReporteId == reporteId && r.EmpleadoId == empleadoId && r.Activa && r.EsLider);
         }
     }
 }

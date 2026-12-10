@@ -1,4 +1,4 @@
-﻿using Obligatorio.Api.DTOs;
+using Obligatorio.Api.DTOs;
 using Obligatorio.Api.Interfaces;
 using Obligatorio.Api.Service;
 using Microsoft.AspNetCore.Authorization;
@@ -13,11 +13,16 @@ namespace Obligatorio.Api.Controllers
     public class ReportesController : ControllerBase
     {
         private readonly IReporteService _service;
+        private readonly IAsignacionService _asignacionService;
         private readonly UploadthingService _uploadService;
 
-        public ReportesController(IReporteService service, UploadthingService uploadService)
+        public ReportesController(
+            IReporteService service,
+            IAsignacionService asignacionService,
+            UploadthingService uploadService)
         {
             _service = service;
+            _asignacionService = asignacionService;
             _uploadService = uploadService;
         }
         private int UsuarioActualId
@@ -37,6 +42,7 @@ namespace Obligatorio.Api.Controllers
         public async Task<IActionResult> Buscar(
             [FromQuery] int? categoriaId = null,
             [FromQuery] int? autorId = null,
+            [FromQuery] int? empleadoId = null,
             [FromQuery] DateTime? fechaDesde = null,
             [FromQuery] DateTime? fechaHasta = null,
             [FromQuery] string? estado = null,
@@ -51,6 +57,7 @@ namespace Obligatorio.Api.Controllers
                 var resultado = await _service.BuscarAsync(
                     categoriaId,
                     autorId,
+                    empleadoId,
                     pagina,
                     tamanio,
                     estado,
@@ -68,6 +75,10 @@ namespace Obligatorio.Api.Controllers
             catch (ArgumentException ex)
             {
                 return BadRequest(ex.Message);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Unauthorized(ex.Message);
             }
             catch (Exception)
             {
@@ -355,6 +366,112 @@ namespace Obligatorio.Api.Controllers
             catch (KeyNotFoundException ex)
             {
                 return NotFound(ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(ex.Message);
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, "Error interno del servidor");
+            }
+        }
+
+        [HttpPost("{id}/asignacion")]
+        [Authorize(Roles = "Administrador")]
+        public async Task<IActionResult> Asignar(
+            int id,
+            [FromBody] AsignacionCreateDto dto)
+        {
+            try
+            {
+                await _asignacionService.AsignarAsync(id, UsuarioActualId, dto);
+                return NoContent();
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(ex.Message);
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, "Error interno del servidor");
+            }
+        }
+
+        [HttpPost("{id}/solucion")]
+        [Authorize(Roles = "Empleado,Administrador")]
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> MarcarSolucionado(
+            int id,
+            [FromForm] bool? resultadoEsperado,
+            [FromForm] string? comentario,
+            [FromForm] List<IFormFile> fotos)
+        {
+            try
+            {
+                await _service.ValidarSolucionAsync(id, UsuarioActualId, Administrador, resultadoEsperado, comentario);
+                UploadthingService.ValidarFotos(
+                    fotos,
+                    obligatorias: true,
+                    mensajeFaltante: "Adjuntá al menos una foto del resultado."
+                );
+
+                var subidas = await _uploadService.SubirVariasAsync(fotos);
+                await _service.MarcarSolucionadoAsync(id, UsuarioActualId, resultadoEsperado!.Value, comentario, subidas);
+
+                return NoContent();
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Unauthorized(ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(ex.Message);
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, "Error interno del servidor");
+            }
+        }
+
+        [HttpPost("{id}/confirmacion")]
+        public async Task<IActionResult> ConfirmarSolucion(
+            int id,
+            [FromBody] ConfirmacionSolucionDto dto)
+        {
+            try
+            {
+                await _service.ConfirmarSolucionAsync(id, UsuarioActualId, Administrador, dto);
+                return NoContent();
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return Unauthorized(ex.Message);
             }
             catch (InvalidOperationException ex)
             {

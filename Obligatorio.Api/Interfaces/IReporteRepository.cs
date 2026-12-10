@@ -1,4 +1,4 @@
-﻿using Obligatorio.Api.DTOs;
+using Obligatorio.Api.DTOs;
 using Obligatorio.Api.Models;
 
 namespace Obligatorio.Api.Interfaces
@@ -8,6 +8,7 @@ namespace Obligatorio.Api.Interfaces
         Task<PaginaResultado> BuscarAsync(
             int? categoriaId,
             int? autorId,
+            int? empleadoId,
             int pagina,
             int tamanio,
             string? estado,
@@ -35,5 +36,7 @@ namespace Obligatorio.Api.Interfaces
         Task<bool> TieneEmpleadosAsync(int reporteId);
 
         Task<bool> EmpleadoAsignadoAsync(int reporteId, int empleadoId);
+
+        Task<bool> EsLiderAsync(int reporteId, int empleadoId);
     }
 }

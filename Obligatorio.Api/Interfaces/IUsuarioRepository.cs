@@ -1,4 +1,4 @@
-﻿using Obligatorio.Api.Models;
+using Obligatorio.Api.Models;
 
 namespace Obligatorio.Api.Interfaces
 {
@@ -12,5 +12,8 @@ namespace Obligatorio.Api.Interfaces
         Task<bool> EmailExisteAsync(string email);
         Task UpdateAsync(Usuario usuario);
         Task<bool> LiderReporteAsync(int usuarioId);
+        Task GuardarCodigoVerificacionAsync(CodigoVerificacion codigo);
+        Task<CodigoVerificacion?> GetCodigoActivoAsync(int usuarioId, string codigo);
+        Task MarcarCodigoUsadoAsync(CodigoVerificacion codigo);
     }
 }

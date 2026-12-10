@@ -1,4 +1,4 @@
-﻿using CiudadInteligenteObligatorio.DTOs;
+using CiudadInteligenteObligatorio.DTOs;
 using Microsoft.AspNetCore.Components.Forms;
 
 namespace CiudadInteligenteObligatorio.Service
@@ -20,10 +20,14 @@ namespace CiudadInteligenteObligatorio.Service
 
         // GET api/reportes/buscar?empleadoId=5  (FALTA el filtro empleadoId en la API)
         // Devuelve los reportes asignados a ese empleado (en curso y finalizados)
-        public async Task<PaginaResultado> GetTareasAsync(int empleadoId, int pagina, int tamanio = 10)
+        public async Task<PaginaResultado> GetTareasAsync(int empleadoId, int pagina, int tamanio = 10, string? estado = null)
         {
-            return await GetJsonAsync<PaginaResultado>(
-                $"api/reportes/buscar?empleadoId={empleadoId}&pagina={pagina}&tamanio={tamanio}");
+            var url = $"api/reportes/buscar?empleadoId={empleadoId}&pagina={pagina}&tamanio={tamanio}";
+            if (!string.IsNullOrWhiteSpace(estado))
+            {
+                url += $"&estado={Uri.EscapeDataString(estado)}";
+            }
+            return await GetJsonAsync<PaginaResultado>(url);
         }
 
         // POST api/reportes/{id}/avances  (multipart)  (FALTA en la API)
