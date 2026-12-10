@@ -9,7 +9,7 @@
         <div>
             <span class="inst-page-kicker">Administración</span>
             <h3 class="inst-page-title">Recursos</h3>
-            <p class="inst-page-subtitle">Inventario de vehículos, herramientas, maquinaria y equipamiento, con su estado y el reporte en el que se usan.</p>
+            <p class="inst-page-subtitle">Vehículos, herramientas y equipos: en qué estado están y en qué reporte se usan.</p>
         </div>
         <a href="/admin/recursos/nuevo" class="btn btn-primary">Nuevo Recurso</a>
     </div>
@@ -21,7 +21,7 @@
                     <label class="inst-label">Estado</label>
                     <select class="form-select" @bind="estado">
                         <option value="">Todos los estados</option>
-                        @foreach (var e in Constantes.EstadosRecurso)
+                        @foreach (var e in CosasEstaticasUtiles.EstadosRecurso)
                         {
                             <option value="@e">@e</option>
                         }

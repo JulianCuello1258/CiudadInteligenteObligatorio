@@ -10,7 +10,7 @@
     <div class="inst-auth-card">
         <div class="inst-auth-kicker">Acceso al Sistema</div>
         <h3 class="mb-1">Iniciar Sesión</h3>
-        <p class="text-muted small mb-4">Ingrese sus credenciales registradas para operar en el portal.</p>
+        <p class="text-muted small mb-4">Entra con tu correo y tu contraseña.</p>
 
         @if (error != null)
         {
@@ -83,17 +83,17 @@
         catch (ApiException ex)
         {
             // 403 = usuario inactivo (la API manda el motivo)
-            error = ex.Codigo == 403 && ex.Message.StartsWith("No tenés permiso")
-                ? "Tu usuario está inactivo. Comunicate con la administración."
+            error = ex.Codigo == 403 && ex.Message.StartsWith("No tienes permiso")
+                ? "Tu usuario está inactivo. Comunícate con la administración."
                 : ex.Message;
         }
         catch (HttpRequestException)
         {
-            error = "No se pudo conectar con la API (https://localhost:7001). Revisá que la API esté corriendo.";
+            error = "No se pudo conectar con la API (https://localhost:7001). Revisa que la API esté corriendo.";
         }
         catch (Exception)
         {
-            error = "No se pudo iniciar sesión. Intentá de nuevo.";
+            error = "No se pudo iniciar sesión. Intenta de nuevo.";
         }
         finally
         {

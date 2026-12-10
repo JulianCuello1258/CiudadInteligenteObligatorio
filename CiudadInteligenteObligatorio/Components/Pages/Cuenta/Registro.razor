@@ -9,7 +9,7 @@
     <div class="inst-auth-card">
         <div class="inst-auth-kicker">Registro Ciudadano</div>
         <h3 class="mb-1">Crear una cuenta</h3>
-        <p class="text-muted small mb-4">Complete sus datos para poder ingresar y hacer el seguimiento de sus reportes.</p>
+        <p class="text-muted small mb-4">Completa tus datos para crear reportes y seguirlos.</p>
 
         @if (error != null)
         {
@@ -39,7 +39,7 @@
 
             <div class="mb-4">
                 <label for="regConfirmar" class="form-label">Confirmar contraseña</label>
-                <InputText id="regConfirmar" type="password" @bind-Value="modelo.ConfirmarPassword" class="form-control" placeholder="Repetí la contraseña" />
+                <InputText id="regConfirmar" type="password" @bind-Value="modelo.ConfirmarPassword" class="form-control" placeholder="Repite la contraseña" />
                 <ValidationMessage For="@(() => modelo.ConfirmarPassword)" />
             </div>
 
@@ -79,11 +79,11 @@
         }
         catch (HttpRequestException)
         {
-            error = "No se pudo conectar con la API (https://localhost:7001). Revisá que la API esté corriendo.";
+            error = "No se pudo conectar con la API (https://localhost:7001). Revisa que la API esté corriendo.";
         }
         catch (Exception)
         {
-            error = "No se pudo crear la cuenta. Intentá de nuevo.";
+            error = "No se pudo crear la cuenta. Intenta de nuevo.";
         }
         finally
         {

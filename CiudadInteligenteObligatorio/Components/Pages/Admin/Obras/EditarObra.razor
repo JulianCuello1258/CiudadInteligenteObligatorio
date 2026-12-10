@@ -48,7 +48,7 @@
                         <div class="col-md-4">
                             <label class="inst-label">Estado</label>
                             <InputSelect @bind-Value="obra.Estado" class="form-select">
-                                @foreach (var estado in Constantes.EstadosObra)
+                                @foreach (var estado in CosasEstaticasUtiles.EstadosObra)
                                 {
                                     <option value="@estado">@estado</option>
                                 }

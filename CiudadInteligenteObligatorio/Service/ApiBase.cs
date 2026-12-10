@@ -73,8 +73,8 @@ namespace CiudadInteligenteObligatorio.Service
             {
                 mensaje = codigo switch
                 {
-                    401 => "Tu sesión expiró o no iniciaste sesión. Volvé a entrar.",
-                    403 => "No tenés permiso para hacer esto.",
+                    401 => "Tu sesión expiró o no iniciaste sesión. Vuelve a entrar.",
+                    403 => "No tienes permiso para hacer esto.",
                     404 => "No se encontró el dato (o la API todavía no tiene este endpoint).",
                     405 => "La API todavía no tiene este endpoint.",
                     500 => "Error interno del servidor.",

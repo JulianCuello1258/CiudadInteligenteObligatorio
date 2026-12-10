@@ -7,7 +7,6 @@ namespace Obligatorio.Api.Service
     public class RecursoService : IRecursoService
     {
         private readonly IRecursoRepository _repository;
-
         public RecursoService(IRecursoRepository repository)
         {
             _repository = repository;
@@ -128,7 +127,7 @@ namespace Obligatorio.Api.Service
             {
                 if (nuevoEstado != "En mantenimiento")
                 {
-                    throw new InvalidOperationException("No es posible cambiar el estado de un recurso hasta que se termine el reporte. Si se rompió, pasalo a 'En mantenimiento'.");
+                    throw new InvalidOperationException("No es posible cambiar el estado de un recurso hasta que se termine el reporte. Si se rompió, pásalo a 'En mantenimiento'.");
                 }
 
                 var asignacion = await _repository.GetAsignacionActivaAsync(id);

@@ -9,9 +9,9 @@
 <RequiereRol OnListo="Inicializar">
     <div class="inst-page-header">
         <div>
-            <span class="inst-page-kicker">Registro Público de Incidencias</span>
+            <span class="inst-page-kicker">Reportes públicos</span>
             <h3 class="inst-page-title">Reportes de la ciudad</h3>
-            <p class="inst-page-subtitle">Reportes de ciudadanos. No se muestran datos personales.</p>
+            <p class="inst-page-subtitle">Lo que reportaron los vecinos. No mostramos datos personales.</p>
         </div>
         @if (sesion.TieneRol("Ciudadano", "Empleado"))
         {
@@ -40,7 +40,7 @@
                     <label class="inst-label">Estado</label>
                     <select class="form-select" @bind="filtro.Estado">
                         <option value="">Todos</option>
-                        @foreach (var estado in Constantes.EstadosPublicos)
+                        @foreach (var estado in CosasEstaticasUtiles.EstadosPublicos)
                         {
                             <option value="@estado">@estado</option>
                         }
@@ -51,7 +51,7 @@
                     <label class="inst-label">Prioridad</label>
                     <select class="form-select" @bind="filtro.Prioridad">
                         <option value="">Todas</option>
-                        @foreach (var prioridad in Constantes.Prioridades)
+                        @foreach (var prioridad in CosasEstaticasUtiles.Prioridades)
                         {
                             <option value="@prioridad">@prioridad</option>
                         }
@@ -209,7 +209,7 @@
         errorFiltro = null;
         if (filtro.FechaDesde.HasValue && filtro.FechaHasta.HasValue && filtro.FechaDesde > filtro.FechaHasta)
         {
-            errorFiltro = "La fecha 'Desde' no puede ser mayor que 'Hasta'.";
+            errorFiltro = "La fecha 'Desde' tiene que ser antes que 'Hasta'.";
             return;
         }
 

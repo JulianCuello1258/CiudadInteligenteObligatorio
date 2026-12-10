@@ -9,7 +9,7 @@
         <div>
             <span class="inst-page-kicker">Administración</span>
             <h3 class="inst-page-title">Gestión de Reportes</h3>
-            <p class="inst-page-subtitle">Verificá, priorizá, rechazá, uní duplicados y asigná los reportes de los ciudadanos.</p>
+            <p class="inst-page-subtitle">Revisa los reportes, decide qué tan urgentes son y asigna quién los arregla.</p>
         </div>
         <a href="/admin/estadisticas" class="btn btn-outline-primary btn-sm">Ver estadísticas</a>
     </div>
@@ -17,7 +17,7 @@
     @* Atajos por estado. Los reportes nuevos sin verificar son los "Reportado" sin prioridad. *@
     <div class="inst-chips">
         <button class="btn btn-sm @(filtro.Estado == null ? "btn-primary" : "btn-outline-primary")" @onclick="() => FiltrarEstado(null)">Todos</button>
-        @foreach (var estado in Constantes.EstadosReporte)
+        @foreach (var estado in CosasEstaticasUtiles.EstadosReporte)
         {
             <button class="btn btn-sm @(filtro.Estado == estado ? "btn-primary" : "btn-outline-primary")" @onclick="() => FiltrarEstado(estado)">
                 @estado
@@ -46,7 +46,7 @@
                     <label class="inst-label">Estado</label>
                     <select class="form-select" @bind="filtro.Estado">
                         <option value="">Todos</option>
-                        @foreach (var estado in Constantes.EstadosReporte)
+                        @foreach (var estado in CosasEstaticasUtiles.EstadosReporte)
                         {
                             <option value="@estado">@estado</option>
                         }
@@ -57,7 +57,7 @@
                     <label class="inst-label">Prioridad</label>
                     <select class="form-select" @bind="filtro.Prioridad">
                         <option value="">Todas</option>
-                        @foreach (var prioridad in Constantes.Prioridades)
+                        @foreach (var prioridad in CosasEstaticasUtiles.Prioridades)
                         {
                             <option value="@prioridad">@prioridad</option>
                         }
@@ -250,13 +250,13 @@
     // Un reporte nuevo está sin verificar mientras no tenga prioridad
     private static bool SinVerificar(ReporteReadDto r)
     {
-        return r.Estado == Constantes.Reportado && string.IsNullOrEmpty(r.Prioridad) && !r.ReportePrincipalId.HasValue;
+        return r.Estado == CosasEstaticasUtiles.Reportado && string.IsNullOrEmpty(r.Prioridad) && !r.ReportePrincipalId.HasValue;
     }
 
     // Se asigna un reporte verificado (con prioridad) que todavía no terminó
     private static bool PuedeAsignar(ReporteReadDto r)
     {
-        return !string.IsNullOrEmpty(r.Prioridad) && Constantes.EstadosEnCurso.Contains(r.Estado) && !r.ReportePrincipalId.HasValue;
+        return !string.IsNullOrEmpty(r.Prioridad) && CosasEstaticasUtiles.EstadosEnCurso.Contains(r.Estado) && !r.ReportePrincipalId.HasValue;
     }
 
     // ----- Filtros de búsqueda -----
@@ -274,7 +274,7 @@
         errorFiltro = null;
         if (filtro.FechaDesde.HasValue && filtro.FechaHasta.HasValue && filtro.FechaDesde > filtro.FechaHasta)
         {
-            errorFiltro = "La fecha 'Desde' no puede ser mayor que 'Hasta'.";
+            errorFiltro = "La fecha 'Desde' tiene que ser antes que 'Hasta'.";
             return;
         }
 

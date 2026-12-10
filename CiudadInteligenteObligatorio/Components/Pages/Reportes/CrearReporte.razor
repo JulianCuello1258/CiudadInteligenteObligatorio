@@ -11,9 +11,9 @@
 <RequiereRol Roles="Ciudadano,Empleado" OnListo="CargarCategorias">
     <div class="inst-page-header">
         <div>
-            <span class="inst-page-kicker">Ingreso de Solicitud</span>
+            <span class="inst-page-kicker">Nuevo reporte</span>
             <h3 class="inst-page-title">Crear Reporte</h3>
-            <p class="inst-page-subtitle">Complete los datos requeridos para registrar formalmente la incidencia.</p>
+            <p class="inst-page-subtitle">Cuéntanos qué problema hay y dónde está.</p>
         </div>
         <a href="/reportes/misreportes" class="btn btn-secondary btn-sm">Volver a mis reportes</a>
     </div>
@@ -25,20 +25,20 @@
 
     <div class="inst-card mb-3">
         <div class="inst-card-header">
-            <span>Asistencia automática mediante fotografía (opcional)</span>
+            <span>Completar con una foto (opcional)</span>
             <span class="inst-tag inst-tag-gold">IA</span>
         </div>
         <div class="inst-card-body">
             <label class="inst-label">Foto del problema</label>
             <InputFile OnChange="AnalizarFoto" accept="image/jpeg,image/png,image/webp" class="form-control" />
-            <div class="inst-help">Subí una foto (máx. 2 MB) y la IA sugiere la categoría, el tipo de problema y la descripción. Después podés corregirlos.</div>
+            <div class="inst-help">Sube una foto (hasta 2 MB) y la IA completa el formulario por ti. Después puedes cambiar lo que quieras.</div>
             @if (analizando)
             {
                 <div class="alert alert-info mt-3 mb-0">Analizando imagen...</div>
             }
             @if (sugerenciaAplicada)
             {
-                <div class="alert alert-success mt-3 mb-0">La IA completó el formulario. Revisá los datos antes de enviar.</div>
+                <div class="alert alert-success mt-3 mb-0">La IA completó el formulario. Revisa los datos antes de enviar.</div>
             }
             @if (errorIA != null)
             {
@@ -49,7 +49,7 @@
 
     <div class="inst-card inst-card-accent">
         <div class="inst-card-header">
-            <span>Formulario de Registro</span>
+            <span>Datos del reporte</span>
         </div>
         <div class="inst-card-body">
             <EditForm EditContext="editContext" OnValidSubmit="GuardarReporte">
@@ -60,7 +60,7 @@
                     <div class="col-md-6">
                         <label class="inst-label">Categoría</label>
                         <InputSelect @bind-Value="reporte.CategoriaId" @bind-Value:after="CargarTipos" class="form-select">
-                            <option value="0">Seleccione una categoría</option>
+                            <option value="0">Elige una categoría</option>
                             @foreach (var categoria in categorias)
                             {
                                 <option value="@categoria.Id">@categoria.Nombre</option>
@@ -72,7 +72,7 @@
                     <div class="col-md-6">
                         <label class="inst-label">Tipo de problema</label>
                         <InputSelect @bind-Value="reporte.TipoProblemaId" class="form-select" disabled="@(categoriaSeleccionada == null)">
-                            <option value="0">Seleccione un tipo de problema</option>
+                            <option value="0">Elige un tipo de problema</option>
                             @if (categoriaSeleccionada != null)
                             {
                                 @foreach (var tipoProblema in categoriaSeleccionada.Tipos)
@@ -86,7 +86,7 @@
 
                     <div class="col-12">
                         <label class="inst-label">Descripción</label>
-                        <InputTextArea @bind-Value="reporte.Descripcion" class="form-control" rows="4" placeholder="Contá qué pasa, desde cuándo y cualquier detalle útil" />
+                        <InputTextArea @bind-Value="reporte.Descripcion" class="form-control" rows="4" placeholder="Cuenta qué pasa, desde cuándo y cualquier detalle útil" />
                         <ValidationMessage For="@(() => reporte.Descripcion)" />
                     </div>
 
@@ -100,8 +100,8 @@
                 <div class="inst-section-title">2 · ¿Dónde está?</div>
                 @* Mapa de Leaflet (wwwroot/mapa.js): toma la ubicación del dispositivo y se puede cambiar con un clic *@
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                    <span class="inst-help mt-0">@(avisoMapa ?? "Usamos la ubicación de tu dispositivo. Si no es el lugar exacto, hacé clic en el mapa para cambiarla.")</span>
-                    <button type="button" class="btn btn-outline-primary btn-sm" @onclick="Ubicarme">📍 Usar mi ubicación</button>
+                    <span class="inst-help mt-0">@(avisoMapa ?? "Usamos la ubicación de tu dispositivo. Si no es el lugar exacto, haz clic en el mapa para cambiarla.")</span>
+                    <button type="button" class="btn btn-outline-primary btn-sm" @onclick="Ubicarme">📍 Usar ubicación actual</button>
                 </div>
                 <div id="mapa-reporte" class="inst-map"></div>
                 <ValidationMessage For="@(() => reporte.Latitud)" />
@@ -114,6 +114,19 @@
 
                 <div class="inst-section-title">3 · Fotos (opcional)</div>
                 <AltaFotos OnCambio="FotosElegidas" />
+                @if (fotoIA != null)
+                {
+                    <div class="inst-help">
+                        @if (fotos.Count >= MaxFotos)
+                        {
+                            <span>Ya elegiste @MaxFotos fotos, así que la foto que analizó la IA no se agrega al reporte.</span>
+                        }
+                        else
+                        {
+                            <span>📎 La foto que analizó la IA (@fotoIA.Name) también se guarda en el reporte.</span>
+                        }
+                    </div>
+                }
 
                 <div class="inst-form-actions">
                     <a href="/reportes/misreportes" class="btn btn-secondary">Cancelar</a>
@@ -132,6 +145,10 @@
     private List<Categoria> categorias = new();
     private Categoria? categoriaSeleccionada;
     private List<IBrowserFile> fotos = new();
+    // La foto que se mandó a la IA: también se guarda en el reporte
+    private IBrowserFile? fotoIA;
+    private const int MaxFotos = 5;
+    private const long MaxTamanioFoto = 5 * 1024 * 1024; // 5 MB, igual que en la API
     private string? errorIA;
     private string? mensaje;
     private bool guardando;
@@ -203,7 +220,7 @@
             reporte.Direccion = direccion.Length > 200 ? direccion[..200] : direccion;
         }
 
-        // Para que se borre el mensaje "Elegí la ubicación en el mapa"
+        // Para que se borre el mensaje "Elige la ubicación en el mapa"
         editContext.NotifyFieldChanged(editContext.Field(nameof(ReporteCreateDto.Latitud)));
         editContext.NotifyFieldChanged(editContext.Field(nameof(ReporteCreateDto.Direccion)));
         await InvokeAsync(StateHasChanged);
@@ -213,7 +230,7 @@
     [JSInvokable]
     public Task SinUbicacion()
     {
-        avisoMapa = "No pudimos tomar la ubicación de tu dispositivo. Hacé clic en el mapa para marcar el lugar.";
+        avisoMapa = "No pudimos tomar la ubicación de tu dispositivo. Haz clic en el mapa para marcar el lugar.";
         return InvokeAsync(StateHasChanged);
     }
 
@@ -250,6 +267,11 @@
         analizando = true;
         sugerenciaAplicada = false;
         errorIA = null;
+
+        // Se guarda para subirla con el reporte (si es una imagen de hasta 5 MB)
+        fotoIA = e.File.ContentType.StartsWith("image/") && e.File.Size <= MaxTamanioFoto
+            ? e.File
+            : null;
         try
         {
             var sugerencia = await reporteApiService.AnalizarImagenAsync(e.File);
@@ -274,7 +296,7 @@
         catch (Exception)
         {
             // Si falla la IA, el formulario sigue funcionando a mano
-            errorIA = "No se pudo analizar la imagen (máx. 2 MB, JPG/PNG/WEBP). Completá el formulario a mano.";
+            errorIA = "No pudimos leer la foto (tiene que pesar hasta 2 MB y ser JPG, PNG o WEBP). Completa el formulario a mano.";
         }
         finally
         {
@@ -294,7 +316,16 @@
             var nuevo = await reporteApiService.CreateAsync(reporte);
             idCreado = nuevo.Id;
 
-            foreach (var foto in fotos)
+            // Fotos a subir: las elegidas en el paso 3 y, si entra, la que analizó la IA
+            var fotosASubir = fotos.ToList();
+            if (fotoIA != null
+                && fotosASubir.Count < MaxFotos
+                && !fotosASubir.Any(f => f.Name == fotoIA.Name && f.Size == fotoIA.Size))
+            {
+                fotosASubir.Insert(0, fotoIA);
+            }
+
+            foreach (var foto in fotosASubir)
             {
                 await reporteApiService.UploadFotosAsync(nuevo.Id, foto);
             }
@@ -311,7 +342,7 @@
         {
             mensaje = idCreado != null
                 ? $"El reporte se creó (N° {idCreado}), pero no se pudieron subir las fotos."
-                : "Error al crear el reporte.";
+                : "No se pudo crear el reporte. Prueba de nuevo.";
         }
         finally
         {

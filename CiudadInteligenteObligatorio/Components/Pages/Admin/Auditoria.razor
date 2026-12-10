@@ -20,7 +20,7 @@
                     <label class="inst-label">Entidad</label>
                     <select class="form-select" @bind="cosa">
                         <option value="">Todas</option>
-                        @foreach (var entidad in Constantes.EntidadesAuditadas)
+                        @foreach (var entidad in CosasEstaticasUtiles.EntidadesAuditadas)
                         {
                             <option value="@entidad">@entidad</option>
                         }

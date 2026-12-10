@@ -49,7 +49,7 @@
                             <label class="inst-label">Tipo</label>
                             <InputSelect @bind-Value="recurso.Tipo" class="form-select">
                                 <option value="">Seleccione...</option>
-                                @foreach (var tipo in Constantes.TiposRecurso)
+                                @foreach (var tipo in CosasEstaticasUtiles.TiposRecurso)
                                 {
                                     <option value="@tipo">@tipo</option>
                                 }
@@ -59,7 +59,7 @@
                         <div class="col-md-3">
                             <label class="inst-label">Estado</label>
                             <InputSelect @bind-Value="recurso.Estado" class="form-select">
-                                @foreach (var estado in Constantes.EstadosRecurso)
+                                @foreach (var estado in CosasEstaticasUtiles.EstadosRecurso)
                                 {
                                     <option value="@estado">@estado</option>
                                 }
@@ -77,7 +77,7 @@
                     {
                         <div class="inst-help mt-3">Se está usando en el <a href="/reportes/@recurso.ReporteId">reporte #@recurso.ReporteId</a>. Al cerrarse el reporte vuelve a "Disponible".</div>
                     }
-                    <div class="inst-help">Si se rompe o se extravía, pasalo a "En mantenimiento" o "Inactivo". Los recursos en uso o en mantenimiento no se pueden asignar a otro reporte.</div>
+                    <div class="inst-help">Si se rompe o se extravía, pásalo a "En mantenimiento" o "Inactivo". Los recursos en uso o en mantenimiento no se pueden asignar a otro reporte.</div>
 
                     <div class="inst-form-actions">
                         <a href="/admin/recursos" class="btn btn-secondary">Cancelar</a>
@@ -135,7 +135,7 @@
         // Un recurso en uso no se puede dar de baja hasta que termine el reporte
         if (estadoOriginal == "En uso" && recurso.Estado == "Inactivo")
         {
-            error = "No se puede dar de baja un recurso que está en uso. Esperá a que termine el reporte.";
+            error = "No se puede dar de baja un recurso que está en uso. Espera a que termine el reporte.";
             return;
         }
 

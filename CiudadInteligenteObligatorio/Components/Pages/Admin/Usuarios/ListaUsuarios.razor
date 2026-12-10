@@ -9,7 +9,7 @@
         <div>
             <span class="inst-page-kicker">Administración</span>
             <h3 class="inst-page-title">Usuarios</h3>
-            <p class="inst-page-subtitle">Ciudadanos, empleados y administradores del sistema. Los usuarios no se borran: se desactivan.</p>
+            <p class="inst-page-subtitle">Todas las personas que usan el sistema. Nadie se borra: se desactiva.</p>
         </div>
         <a href="/admin/usuarios/nuevo" class="btn btn-primary">Nuevo Usuario</a>
     </div>
@@ -21,7 +21,7 @@
                     <label class="inst-label">Rol</label>
                     <select class="form-select" @bind="rol">
                         <option value="">Todos los roles</option>
-                        @foreach (var r in Constantes.Roles)
+                        @foreach (var r in CosasEstaticasUtiles.Roles)
                         {
                             <option value="@r">@r</option>
                         }

@@ -171,7 +171,7 @@
     private bool PuedeAsignar => reporte != null
         && !string.IsNullOrEmpty(reporte.Prioridad)
         && !reporte.ReportePrincipalId.HasValue
-        && Constantes.EstadosEnCurso.Contains(reporte.Estado);
+        && CosasEstaticasUtiles.EstadosEnCurso.Contains(reporte.Estado);
 
     private string MensajeConfirmacion()
     {
@@ -186,12 +186,12 @@
         error = null;
         if (seleccionEmpleados.Count == 0)
         {
-            error = "Elegí al menos un empleado.";
+            error = "Elige al menos un empleado.";
             return;
         }
         if (liderId == null || !seleccionEmpleados.Contains(liderId.Value))
         {
-            error = "Designá un líder entre los empleados elegidos.";
+            error = "Designa un líder entre los empleados elegidos.";
             return;
         }
         confirmando = true;

@@ -19,8 +19,8 @@ else if (!sesion.EstaLogueado)
     <div class="inst-card inst-card-accent">
         <div class="inst-card-body">
             <span class="inst-page-kicker">Acceso restringido</span>
-            <h3 class="mb-2">Tenés que iniciar sesión</h3>
-            <p class="text-muted mb-3">Esta sección es solo para usuarios registrados del portal.</p>
+            <h3 class="mb-2">Tienes que iniciar sesión</h3>
+            <p class="text-muted mb-3">Para ver esta parte necesitas una cuenta.</p>
             <a href="/login" class="btn btn-primary btn-sm">Iniciar Sesión</a>
             <a href="/registro" class="btn btn-secondary btn-sm ms-2">Registrarse</a>
         </div>
@@ -31,8 +31,8 @@ else if (!TienePermiso())
     <div class="inst-card inst-card-accent">
         <div class="inst-card-body">
             <span class="inst-page-kicker">Acceso restringido</span>
-            <h3 class="mb-2">No tenés permiso para ver esta página</h3>
-            <p class="text-muted mb-3">Tu usuario tiene el rol <strong>@sesion.Rol</strong> y esta sección es para: @(Roles.Replace(",", ", ")).</p>
+            <h3 class="mb-2">No tienes permiso para ver esta página</h3>
+            <p class="text-muted mb-3">Esta parte es solo para: @(Roles.Replace(",", ", ")).</p>
             <a href="/" class="btn btn-primary btn-sm">Volver al inicio</a>
         </div>
     </div>

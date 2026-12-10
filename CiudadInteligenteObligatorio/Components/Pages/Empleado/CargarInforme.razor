@@ -17,9 +17,9 @@
 <RequiereRol Roles="Empleado" OnListo="Cargar">
     <div class="inst-page-header">
         <div>
-            <span class="inst-page-kicker">Registro de Trabajo</span>
+            <span class="inst-page-kicker">Informe del día</span>
             <h3 class="inst-page-title">@(Reemplaza.HasValue ? "Corregir informe" : "Informe de jornada") — Reporte #@Id</h3>
-            <p class="inst-page-subtitle">Contá qué se hizo hoy. Las fotos conservan autor, fecha y ubicación y sirven como evidencia.</p>
+            <p class="inst-page-subtitle">Cuenta qué se hizo hoy y agrega fotos del trabajo.</p>
         </div>
         <a href="/empleado/tareas/@Id" class="btn btn-secondary btn-sm">Volver a la tarea</a>
     </div>
@@ -75,7 +75,7 @@
                             <ValidationMessage For="@(() => informe.Dificultades)" />
                         </div>
                         <div class="col-md-6">
-                            <label class="inst-label">¿Cómo se abordaron o se van a abordar? @(string.IsNullOrWhiteSpace(informe.Dificultades) ? "" : "(obligatorio)")</label>
+                            <label class="inst-label">¿Cómo las resolvieron o cómo las van a resolver? @(string.IsNullOrWhiteSpace(informe.Dificultades) ? "" : "(obligatorio)")</label>
                             <InputTextArea @bind-Value="informe.AbordajeDificultades" class="form-control" rows="3" placeholder="Ej: Se pidió un poste nuevo, se cambia el jueves" />
                             <ValidationMessage For="@(() => informe.AbordajeDificultades)" />
                         </div>
@@ -90,7 +90,7 @@
                     <AltaFotos OnCambio="FotosElegidas" />
 
                     <Confirmacion Visible="confirmando"
-                                  Mensaje="Revisá que los datos estén bien: una vez enviado, el informe no se borra (solo se puede corregir con una versión nueva)."
+                                  Mensaje="Revisa que todo esté bien: una vez enviado no se puede borrar, solo corregir con una versión nueva."
                                   TextoConfirmar="Sí, enviar informe"
                                   OnConfirmar="Enviar"
                                   OnCancelar="() => confirmando = false" />
@@ -143,7 +143,7 @@
                 errorCarga = "No estás asignado a este reporte.";
                 return;
             }
-            if (!Constantes.EstadosEnCurso.Contains(reporte.Estado))
+            if (!CosasEstaticasUtiles.EstadosEnCurso.Contains(reporte.Estado))
             {
                 errorCarga = $"El reporte está {reporte.Estado.ToLower()}: ya no se cargan informes.";
                 return;
@@ -192,12 +192,12 @@
         error = null;
         if (!string.IsNullOrWhiteSpace(informe.Dificultades) && string.IsNullOrWhiteSpace(informe.AbordajeDificultades))
         {
-            error = "Explicá cómo se abordaron (o se van a abordar) las dificultades.";
+            error = "Cuenta cómo resolvieron (o van a resolver) las dificultades.";
             return;
         }
         if (fotos.Count == 0)
         {
-            error = "Adjuntá al menos una foto del trabajo.";
+            error = "Adjunta al menos una foto del trabajo.";
             return;
         }
         confirmando = true;
@@ -250,11 +250,11 @@
             if (ok)
             {
                 escuchando = true;
-                avisoDictado = "Escuchando... hablá cerca del micrófono.";
+                avisoDictado = "Escuchando... habla cerca del micrófono.";
             }
             else
             {
-                avisoDictado = "Este navegador no permite dictar (probá con Chrome o Edge).";
+                avisoDictado = "Este navegador no permite dictar (prueba con Chrome o Edge).";
             }
         }
         catch (JSException)
@@ -281,8 +281,8 @@
         avisoDictado = error switch
         {
             "" => null,
-            "not-allowed" => "Permití el uso del micrófono en el navegador para poder dictar.",
-            "no-speech" => "No se escuchó nada. Probá de nuevo.",
+            "not-allowed" => "Permite el uso del micrófono en el navegador para poder dictar.",
+            "no-speech" => "No se escuchó nada. Prueba de nuevo.",
             _ => "Se cortó el dictado."
         };
         return InvokeAsync(StateHasChanged);

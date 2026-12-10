@@ -589,7 +589,7 @@ namespace Obligatorio.Api.Service
 
             if (principal.ReportePrincipalId.HasValue)
             {
-                throw new InvalidOperationException($"El reporte #{principal.Id} es duplicado del #{principal.ReportePrincipalId}: vinculalo a ese.");
+                throw new InvalidOperationException($"El reporte #{principal.Id} es duplicado del #{principal.ReportePrincipalId}: vincúlalo a ese.");
             }
 
             reporte.ReportePrincipalId = principal.Id;

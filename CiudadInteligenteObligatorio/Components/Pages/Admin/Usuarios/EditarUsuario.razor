@@ -13,7 +13,7 @@
         <div>
             <span class="inst-page-kicker">Usuarios</span>
             <h3 class="inst-page-title">@(EsNuevo ? "Nuevo Usuario" : $"Editar Usuario N° {Id}")</h3>
-            <p class="inst-page-subtitle">@(EsNuevo ? "Alta de empleados y administradores: nombre, área, cargo y correo. Los ciudadanos se registran solos." : "El correo y la contraseña no se modifican desde acá. Los cambios de rol, área o cargo quedan en la auditoría.")</p>
+            <p class="inst-page-subtitle">@(EsNuevo ? "Crea empleados y administradores. Los ciudadanos se registran solos." : "El correo y la contraseña no se cambian aquí. Los cambios de rol, área o cargo quedan registrados.")</p>
         </div>
         <a href="/admin/usuarios" class="btn btn-secondary btn-sm">Volver al listado</a>
     </div>
@@ -60,7 +60,7 @@
                             </div>
                         </div>
 
-                        <div class="inst-section-title">Rol en el sistema</div>
+                        <div class="inst-section-title">Rol</div>
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="inst-label">Rol</label>
@@ -109,7 +109,7 @@
                             <div class="col-md-3">
                                 <label class="inst-label">Rol</label>
                                 <InputSelect @bind-Value="edicion.Rol" class="form-select">
-                                    @foreach (var rol in Constantes.Roles)
+                                    @foreach (var rol in CosasEstaticasUtiles.Roles)
                                     {
                                         <option value="@rol">@rol</option>
                                     }
@@ -132,7 +132,7 @@
                                     <InputCheckbox @bind-Value="edicion.Activo" class="form-check-input" id="activo" />
                                     <label class="form-check-label" for="activo">Usuario activo (puede iniciar sesión)</label>
                                 </div>
-                                <div class="inst-help">Al desactivarlo no puede iniciar sesión, pero sus registros se conservan. No se puede desactivar a un empleado que lidera un reporte en curso: primero cambiá el líder.</div>
+                                <div class="inst-help">Al desactivarlo no puede iniciar sesión, pero sus registros se conservan. No se puede desactivar a un empleado que lidera un reporte en curso: primero cambia el líder.</div>
                             </div>
                         </div>
 
@@ -206,7 +206,7 @@
         }
         catch (ApiException ex)
         {
-            error = ex.Message; // ej: 409 "El email ya está registrado."
+            error = ex.Message; // ej: 409 "Ese correo ya está registrado."
         }
         catch (HttpRequestException)
         {

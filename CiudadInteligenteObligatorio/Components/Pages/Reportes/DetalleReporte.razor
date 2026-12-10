@@ -7,7 +7,7 @@
 <RequiereRol OnListo="Cargar">
     <div class="inst-page-header">
         <div>
-            <span class="inst-page-kicker">Ficha de Expediente</span>
+            <span class="inst-page-kicker">Detalle del reporte</span>
             <h3 class="inst-page-title">Reporte #@Id</h3>
         </div>
         <div class="d-flex gap-2 flex-wrap">
@@ -52,28 +52,28 @@
                 <a href="/reportes/@reporte.ReportePrincipalId" class="btn btn-outline-primary btn-sm">Ver el avance del principal</a>
             </div>
         }
-        @if (reporte.Reabierto && !Constantes.EsFinal(reporte.Estado))
+        @if (reporte.Reabierto && !CosasEstaticasUtiles.EsFinal(reporte.Estado))
         {
             <div class="alert alert-warning">Este reporte fue reabierto porque el problema seguía. El motivo está en el historial.</div>
         }
-        @if (reporte.Estado == Constantes.Rechazado && !string.IsNullOrEmpty(reporte.MotivoRechazo))
+        @if (reporte.Estado == CosasEstaticasUtiles.Rechazado && !string.IsNullOrEmpty(reporte.MotivoRechazo))
         {
             <div class="alert alert-danger"><strong>Reporte rechazado.</strong> Motivo: @reporte.MotivoRechazo</div>
         }
-        @if (reporte.Estado == Constantes.Solucionado && Confirmado)
+        @if (reporte.Estado == CosasEstaticasUtiles.Solucionado && Confirmado)
         {
             <div class="alert alert-success">Se confirmó que el problema quedó solucionado.</div>
         }
 
         @* El autor o un administrador confirman la solución o reabren el reporte.
            Reabrir pide un motivo y el reporte vuelve a "En proceso", marcado como reabierto. *@
-        @if (reporte.Estado == Constantes.Solucionado && !Confirmado && (EsAutor || EsAdministrador))
+        @if (reporte.Estado == CosasEstaticasUtiles.Solucionado && !Confirmado && (EsAutor || EsAdministrador))
         {
             <div class="inst-banner">
                 <div>
                     <strong>¿Se solucionó el problema?</strong>
                     <div class="small text-muted">
-                        @(EsAdministrador && !EsAutor ? "El equipo marcó este reporte como solucionado. Podés confirmarlo o reabrirlo." : "El equipo marcó tu reporte como solucionado. Confirmanos si quedó bien.")
+                        @(EsAdministrador && !EsAutor ? "El equipo marcó este reporte como solucionado. Puedes confirmarlo o reabrirlo." : "El equipo marcó tu reporte como solucionado. Confírmanos si quedó bien.")
                     </div>
                 </div>
 
@@ -118,7 +118,7 @@
             <div class="col-lg-8">
                 <div class="inst-card inst-card-accent mb-3">
                     <div class="inst-card-header">
-                        <span>Datos Generales</span>
+                        <span>Datos del reporte</span>
                         <span class="@Estilos.Estado(reporte.Estado)">@reporte.Estado @(reporte.Reabierto ? "(reabierto)" : "")</span>
                     </div>
                     <div class="inst-card-body">
@@ -196,7 +196,7 @@
                     </div>
                 </div>
 
-                @* Respuestas del administrador: el ciudadano las ve acá *@
+                @* Respuestas del administrador: el ciudadano las ve aquí *@
                 <div class="inst-card mb-3">
                     <div class="inst-card-header">
                         <span>Respuestas de la administración</span>
@@ -258,7 +258,7 @@
                                 }
                                 @if (!string.IsNullOrEmpty(avance.AbordajeDificultades))
                                 {
-                                    <div class="small text-muted mt-1"><strong>Cómo se abordaron:</strong> @avance.AbordajeDificultades</div>
+                                    <div class="small text-muted mt-1"><strong>Cómo se resolvieron:</strong> @avance.AbordajeDificultades</div>
                                 }
                                 @if (!string.IsNullOrEmpty(avance.RecursosUsados))
                                 {
@@ -446,7 +446,7 @@
                                     <label class="inst-label">Prioridad</label>
                                     <InputSelect @bind-Value="verificacion.Prioridad" class="form-select">
                                         <option value="">Seleccione...</option>
-                                        @foreach (var prioridad in Constantes.Prioridades)
+                                        @foreach (var prioridad in CosasEstaticasUtiles.Prioridades)
                                         {
                                             <option value="@prioridad">@prioridad</option>
                                         }
@@ -471,7 +471,7 @@
                 </div>
             }
 
-            @if (Verificado && reporte.Estado == Constantes.Reportado && reporte.Empleados.Count == 0 && !EsDuplicado)
+            @if (Verificado && reporte.Estado == CosasEstaticasUtiles.Reportado && reporte.Empleados.Count == 0 && !EsDuplicado)
             {
                 <div class="inst-banner inst-banner-info">
                     <div>
@@ -483,7 +483,7 @@
             }
 
             @* ----- Marcar solucionado (el administrador también puede, además del líder) ----- *@
-            @if (reporte.Estado == Constantes.EnProceso)
+            @if (reporte.Estado == CosasEstaticasUtiles.EnProceso)
             {
                 <div class="inst-card inst-card-accent mb-3">
                     <div class="inst-card-header">
@@ -514,7 +514,7 @@
                             </div>
                             <ValidationMessage For="@(() => solucion.ResultadoEsperado)" />
 
-                            <label class="inst-label mt-3">Comentario @(solucion.ResultadoEsperado == false ? "(contá qué faltó)" : "(opcional)")</label>
+                            <label class="inst-label mt-3">Comentario @(solucion.ResultadoEsperado == false ? "(cuenta qué faltó)" : "(opcional)")</label>
                             <InputTextArea @bind-Value="solucion.Comentario" class="form-control" rows="2" />
                             <ValidationMessage For="@(() => solucion.Comentario)" />
 
@@ -569,7 +569,7 @@
                 </div>
                 <div class="col-lg-6">
                     @* Rechazar y unir duplicados solo mientras el reporte está Reportado *@
-                    @if (reporte.Estado == Constantes.Reportado && !EsDuplicado)
+                    @if (reporte.Estado == CosasEstaticasUtiles.Reportado && !EsDuplicado)
                     {
                         @* ----- Rechazar: el motivo es obligatorio. Solo lo ven el autor y los administradores. ----- *@
                         <div class="inst-card mb-3">
@@ -577,7 +577,7 @@
                                 <span>Rechazar reporte</span>
                             </div>
                             <div class="inst-card-body">
-                                <p class="small text-muted mb-2">Para reportes que no corresponden a la municipalidad, no son un problema real o son falsos.</p>
+                                <p class="small text-muted mb-2">Úsalo si el reporte no le corresponde a la municipalidad, no es un problema real o es falso.</p>
 
                                 @if (errorRechazo != null)
                                 {
@@ -607,7 +607,7 @@
                                 <span>Marcar como duplicado</span>
                             </div>
                             <div class="inst-card-body">
-                                <p class="small text-muted mb-2">Si otro reporte ya describe este mismo problema, elegilo como principal.</p>
+                                <p class="small text-muted mb-2">Si otro reporte ya describe este mismo problema, elígelo como principal.</p>
 
                                 @if (errorDuplicado != null)
                                 {
@@ -648,10 +648,10 @@
                             </div>
                         </div>
                     }
-                    else if (Constantes.EsFinal(reporte.Estado))
+                    else if (CosasEstaticasUtiles.EsFinal(reporte.Estado))
                     {
                         <div class="inst-state-box">
-                            <p class="mb-0">Un reporte @(reporte.Estado.ToLower()) no se puede editar.@(reporte.Estado == Constantes.Solucionado ? " Solo se puede confirmar o reabrir." : "")</p>
+                            <p class="mb-0">Un reporte @(reporte.Estado.ToLower()) no se puede editar.@(reporte.Estado == CosasEstaticasUtiles.Solucionado ? " Solo se puede confirmar o reabrir." : "")</p>
                         </div>
                     }
                 </div>
@@ -685,13 +685,13 @@
 
     private bool EsDuplicado => reporte != null && reporte.ReportePrincipalId.HasValue;
 
-    private bool SinVerificar => reporte != null && reporte.Estado == Constantes.Reportado && !Verificado && !EsDuplicado;
+    private bool SinVerificar => reporte != null && reporte.Estado == CosasEstaticasUtiles.Reportado && !Verificado && !EsDuplicado;
 
     // Confirmar la solución no cambia el estado: queda en el historial
     private bool Confirmado => reporte != null && reporte.Historial.Any(h => h.Tipo == "Confirmación");
 
     // Solo se asignan empleados a reportes verificados que todavía no terminaron
-    private bool PuedeAsignar => Verificado && !EsDuplicado && Constantes.EstadosEnCurso.Contains(reporte!.Estado);
+    private bool PuedeAsignar => Verificado && !EsDuplicado && CosasEstaticasUtiles.EstadosEnCurso.Contains(reporte!.Estado);
 
     private async Task Cargar()
     {
@@ -715,7 +715,7 @@
             error = ex.Codigo switch
             {
                 404 => "No se encontró el reporte.",
-                403 => "No tenés permiso para ver este reporte.",
+                403 => "No tienes permiso para ver este reporte.",
                 _ => ex.Message
             };
         }
@@ -809,7 +809,7 @@
         errorVerificacion = null;
         if (FotosSinVerificar > 0)
         {
-            errorVerificacion = "Primero verificá todas las fotos del reporte.";
+            errorVerificacion = "Primero verifica todas las fotos del reporte.";
             return;
         }
         confirmandoVerificacion = true;
@@ -900,7 +900,7 @@
         {
             await reporteApiService.CambiarEstadoAsync(Id, new CambioEstadoDto
             {
-                Estado = Constantes.Rechazado,
+                Estado = CosasEstaticasUtiles.Rechazado,
                 Motivo = motivoRechazo.Trim()
             });
             motivoRechazo = "";
@@ -936,7 +936,7 @@
 
         if (principalBuscadoId == null || principalBuscadoId <= 0)
         {
-            errorDuplicado = "Ingresá el número del reporte principal.";
+            errorDuplicado = "Ingresa el número del reporte principal.";
             return;
         }
         if (principalBuscadoId == Id)
@@ -949,7 +949,7 @@
         try
         {
             var encontrado = await reporteApiService.GetByIdAsync(principalBuscadoId.Value);
-            if (encontrado.ReportePrincipalId.HasValue || encontrado.Estado == Constantes.Rechazado)
+            if (encontrado.ReportePrincipalId.HasValue || encontrado.Estado == CosasEstaticasUtiles.Rechazado)
             {
                 errorDuplicado = $"El reporte #{encontrado.Id} es un duplicado o está rechazado, y no puede ser principal.";
                 return;
@@ -1020,12 +1020,12 @@
         errorSolucion = null;
         if (fotosSolucion.Count == 0)
         {
-            errorSolucion = "Adjuntá al menos una foto del resultado.";
+            errorSolucion = "Adjunta al menos una foto del resultado.";
             return;
         }
         if (solucion.ResultadoEsperado == false && string.IsNullOrWhiteSpace(solucion.Comentario))
         {
-            errorSolucion = "Si el resultado no fue el esperado, contá qué faltó en el comentario.";
+            errorSolucion = "Si el resultado no fue el esperado, cuenta qué faltó en el comentario.";
             return;
         }
         confirmandoSolucion = true;
@@ -1069,7 +1069,7 @@
         errorConfirmacion = null;
         if (!solucionado && string.IsNullOrWhiteSpace(motivoReapertura))
         {
-            errorConfirmacion = "Para reabrir el reporte tenés que indicar el motivo.";
+            errorConfirmacion = "Para reabrir el reporte tienes que indicar el motivo.";
             return;
         }
         if (motivoReapertura.Length > 500)

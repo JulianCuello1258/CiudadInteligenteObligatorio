@@ -41,11 +41,11 @@ namespace Obligatorio.Api.Service
                 string.Join(", ", c.Tipos.Select(t => $"{t.Id}={t.Nombre}"))));
 
             var prompt =
-                "Analizá la foto de un problema de la ciudad.\n" +
+                "Analiza la foto de un problema de la ciudad.\n" +
                 "Categorías y tipos disponibles:\n" + lista + "\n\n" +
-                "Respondé SOLO con un JSON, sin texto extra ni ```, con este formato exacto:\n" +
+                "Responde SOLO con un JSON, sin texto extra ni ```, con este formato exacto:\n" +
                 "{\"categoriaId\": 0, \"tipoProblemaId\": 0, \"descripcion\": \"...\", \"prioridad\": \"Alta|Media|Baja\"}\n" +
-                "Usá solo ids de la lista. La descripción debe estar en español, ser clara y tener entre 10 y 300 caracteres.";
+                "Usa solo ids de la lista. La descripción debe estar en español, ser clara y tener entre 10 y 300 caracteres.";
 
             // Llamar a la IA
             var respuesta = await _openRouter.AnalizarImagenAsync(prompt, dataUrl);

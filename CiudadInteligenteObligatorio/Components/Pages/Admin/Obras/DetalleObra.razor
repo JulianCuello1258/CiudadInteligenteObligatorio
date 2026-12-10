@@ -9,7 +9,7 @@
 <RequiereRol Roles="Administrador" OnListo="Cargar">
     <div class="inst-page-header">
         <div>
-            <span class="inst-page-kicker">Ficha de Obra · las obras finalizadas no se eliminan</span>
+            <span class="inst-page-kicker">Detalle de la obra</span>
             <h3 class="inst-page-title">@(obra?.Nombre ?? $"Obra N° {Id}")</h3>
         </div>
         <div class="d-flex gap-2">
@@ -70,7 +70,7 @@
                     <input type="number" class="form-control" style="max-width:220px" placeholder="N° de reporte" @bind="reporteAVincular" />
                     <button class="btn btn-primary" @onclick="Vincular" disabled="@vinculando">Vincular</button>
                 </div>
-                <div class="inst-help">Usalo cuando varios reportes se resuelven con la misma obra (por ejemplo, muchos baches en una calle que se va a repavimentar).</div>
+                <div class="inst-help">Úsalo cuando varios reportes se resuelven con la misma obra (por ejemplo, muchos baches en una calle que se va a repavimentar).</div>
             </div>
         </div>
 
@@ -168,7 +168,7 @@
         errorVincular = null;
         if (reporteAVincular == null || reporteAVincular <= 0)
         {
-            errorVincular = "Ingresá un número de reporte válido.";
+            errorVincular = "Ingresa un número de reporte válido.";
             return;
         }
 

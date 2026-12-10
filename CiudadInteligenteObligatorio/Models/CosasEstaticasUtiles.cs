@@ -3,7 +3,7 @@
     // Listas fijas que usan los selects de las páginas.
     // IMPORTANTE: los textos tienen que ser EXACTAMENTE iguales a los que valida la API
     // (mayúsculas, tildes y espacios incluidos), si no la API devuelve 400.
-    public static class Constantes
+    public static class CosasEstaticasUtiles
     {
         // Estados del reporte: Reportado -> En proceso -> Solucionado, o Rechazado.
         // Verificar y asignar no cambian el estado (quedan en el historial):

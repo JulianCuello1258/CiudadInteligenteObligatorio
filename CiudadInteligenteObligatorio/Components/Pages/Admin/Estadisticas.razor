@@ -9,7 +9,7 @@
         <div>
             <span class="inst-page-kicker">Administración</span>
             <h3 class="inst-page-title">Estadísticas</h3>
-            <p class="inst-page-subtitle">Reportes por categoría y estado, tiempos de resolución, empleados, recursos y obras. Filtrá por período.</p>
+            <p class="inst-page-subtitle">Cuántos reportes hay, cuánto se tarda en resolverlos y cómo están los equipos. Puedes filtrar por fechas.</p>
         </div>
     </div>
 
@@ -232,7 +232,7 @@
         error = null;
         if (desde.HasValue && hasta.HasValue && desde > hasta)
         {
-            error = "La fecha 'Desde' no puede ser mayor que 'Hasta'.";
+            error = "La fecha 'Desde' tiene que ser antes que 'Hasta'.";
             cargando = false;
             return;
         }

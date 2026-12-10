@@ -18,7 +18,7 @@
 <RequiereRol Roles="Empleado" OnListo="Cargar">
     <div class="inst-page-header">
         <div>
-            <span class="inst-page-kicker">Orden de Trabajo</span>
+            <span class="inst-page-kicker">Tarea</span>
             <h3 class="inst-page-title">Tarea — Reporte #@Id</h3>
             @if (reporte != null)
             {
@@ -26,17 +26,17 @@
                     @reporte.Categoria · @reporte.TipoProblema
                     @if (EsLider)
                     {
-                        <span class="inst-tag inst-tag-gold ms-2">Sos el líder</span>
+                        <span class="inst-tag inst-tag-gold ms-2">Eres el líder</span>
                     }
                 </p>
             }
         </div>
         <div class="d-flex gap-2 flex-wrap">
-            @if (EstaAsignado && reporte?.Estado == Constantes.Reportado)
+            @if (EstaAsignado && reporte?.Estado == CosasEstaticasUtiles.Reportado)
             {
                 <button class="btn btn-primary btn-sm" @onclick="() => confirmandoInicio = true" disabled="@trabajando">Iniciar trabajo</button>
             }
-            @if (EstaAsignado && reporte?.Estado == Constantes.EnProceso)
+            @if (EstaAsignado && reporte?.Estado == CosasEstaticasUtiles.EnProceso)
             {
                 <a href="/empleado/tareas/@Id/informe" class="btn btn-primary btn-sm">Cargar informe de jornada</a>
             }
@@ -58,7 +58,7 @@
     {
         @if (!EstaAsignado)
         {
-            <div class="alert alert-warning">No estás asignado a este reporte: podés verlo pero no modificarlo.</div>
+            <div class="alert alert-warning">No estás asignado a este reporte: puedes verlo pero no modificarlo.</div>
         }
 
         <Confirmacion Visible="confirmandoInicio"
@@ -72,9 +72,9 @@
             <div class="alert @(mensajeOk ? "alert-success" : "alert-danger")">@mensaje</div>
         }
 
-        @if (reporte.Reabierto && Constantes.EstadosEnCurso.Contains(reporte.Estado))
+        @if (reporte.Reabierto && CosasEstaticasUtiles.EstadosEnCurso.Contains(reporte.Estado))
         {
-            <div class="alert alert-warning">El reporte fue <strong>reabierto</strong>: el problema seguía. Revisá el motivo en el historial.</div>
+            <div class="alert alert-warning">El reporte fue <strong>reabierto</strong>: el problema seguía. Revisa el motivo en el historial.</div>
         }
 
         <div class="row g-3">
@@ -119,7 +119,7 @@
                 </div>
 
                 @* El líder cierra el trabajo *@
-                @if (EsLider && reporte.Estado == Constantes.EnProceso)
+                @if (EsLider && reporte.Estado == CosasEstaticasUtiles.EnProceso)
                 {
                     @* Es obligatoria al menos una foto del resultado y decir si fue el esperado.
                        Un reporte solucionado ya no se puede editar: solo se puede reabrir. *@
@@ -152,7 +152,7 @@
                                 </div>
                                 <ValidationMessage For="@(() => solucion.ResultadoEsperado)" />
 
-                                <label class="inst-label mt-3">Comentario @(solucion.ResultadoEsperado == false ? "(contá qué faltó)" : "(opcional)")</label>
+                                <label class="inst-label mt-3">Comentario @(solucion.ResultadoEsperado == false ? "(cuenta qué faltó)" : "(opcional)")</label>
                                 <InputTextArea @bind-Value="solucion.Comentario" class="form-control" rows="2" />
                                 <ValidationMessage For="@(() => solucion.Comentario)" />
 
@@ -175,7 +175,7 @@
                     </div>
                 }
 
-                @if (EstaAsignado && Constantes.EstadosEnCurso.Contains(reporte.Estado))
+                @if (EstaAsignado && CosasEstaticasUtiles.EstadosEnCurso.Contains(reporte.Estado))
                 {
                     <div class="inst-card mb-3">
                         <div class="inst-card-header"><span>Registrar avance</span></div>
@@ -248,7 +248,7 @@
                                 }
                                 @if (!string.IsNullOrEmpty(item.AbordajeDificultades))
                                 {
-                                    <div class="small text-muted mt-1"><strong>Cómo se abordaron:</strong> @item.AbordajeDificultades</div>
+                                    <div class="small text-muted mt-1"><strong>Cómo se resolvieron:</strong> @item.AbordajeDificultades</div>
                                 }
                                 @if (!string.IsNullOrEmpty(item.RecursosUsados))
                                 {
@@ -424,7 +424,7 @@
         {
             await reporteApiService.CambiarEstadoAsync(Id, new CambioEstadoDto
             {
-                Estado = Constantes.EnProceso,
+                Estado = CosasEstaticasUtiles.EnProceso,
                 Motivo = "Se inició el trabajo"
             });
             mensaje = "Trabajo iniciado.";
@@ -488,7 +488,7 @@
     private bool PuedeCorregir(AvanceReadDto item)
     {
         return EstaAsignado
-               && Constantes.EstadosEnCurso.Contains(reporte!.Estado)
+               && CosasEstaticasUtiles.EstadosEnCurso.Contains(reporte!.Estado)
                && item.Tipo == "Informe"
                && !item.ReemplazadoPorId.HasValue
                && item.UsuarioId == sesion.UsuarioId;
@@ -511,12 +511,12 @@
         errorSolucion = null;
         if (fotosSolucion.Count == 0)
         {
-            errorSolucion = "Adjuntá al menos una foto del resultado.";
+            errorSolucion = "Adjunta al menos una foto del resultado.";
             return;
         }
         if (solucion.ResultadoEsperado == false && string.IsNullOrWhiteSpace(solucion.Comentario))
         {
-            errorSolucion = "Si el resultado no fue el esperado, contá qué faltó en el comentario.";
+            errorSolucion = "Si el resultado no fue el esperado, cuenta qué faltó en el comentario.";
             return;
         }
         confirmandoSolucion = true;
@@ -569,11 +569,11 @@
             if (ok)
             {
                 escuchando = true;
-                avisoDictado = "Escuchando... hablá cerca del micrófono.";
+                avisoDictado = "Escuchando... habla cerca del micrófono.";
             }
             else
             {
-                avisoDictado = "Este navegador no permite dictar (probá con Chrome o Edge).";
+                avisoDictado = "Este navegador no permite dictar (prueba con Chrome o Edge).";
             }
         }
         catch (JSException)
@@ -600,8 +600,8 @@
         avisoDictado = error switch
         {
             "" => null,
-            "not-allowed" => "Permití el uso del micrófono en el navegador para poder dictar.",
-            "no-speech" => "No se escuchó nada. Probá de nuevo.",
+            "not-allowed" => "Permite el uso del micrófono en el navegador para poder dictar.",
+            "no-speech" => "No se escuchó nada. Prueba de nuevo.",
             _ => "Se cortó el dictado."
         };
         return InvokeAsync(StateHasChanged);

@@ -16,7 +16,7 @@ namespace CiudadInteligenteObligatorio.DTOs
     }
 
     // Se manda en POST api/usuarios (el administrador crea empleados u otros administradores).
-    // Los ciudadanos no se crean acá: se registran solos.
+    // Los ciudadanos no se crean aquí: se registran solos.
     public class UsuarioCreateDto
     {
         [Required(ErrorMessage = "El nombre es obligatorio")]

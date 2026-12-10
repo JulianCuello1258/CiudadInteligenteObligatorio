@@ -19,11 +19,11 @@ namespace CiudadInteligenteObligatorio.DTOs
         [StringLength(200, MinimumLength = 3, ErrorMessage = "La dirección debe tener entre 3 y 200 caracteres")]
         public string Direccion { get; set; } = "";
 
-        [Required(ErrorMessage = "Elegí la ubicación en el mapa")]
+        [Required(ErrorMessage = "Elige la ubicación en el mapa")]
         [Range(-90, 90, ErrorMessage = "La latitud debe estar entre -90 y 90")]
         public double? Latitud { get; set; }
 
-        [Required(ErrorMessage = "Elegí la ubicación en el mapa")]
+        [Required(ErrorMessage = "Elige la ubicación en el mapa")]
         [Range(-180, 180, ErrorMessage = "La longitud debe estar entre -180 y 180")]
         public double? Longitud { get; set; }
 

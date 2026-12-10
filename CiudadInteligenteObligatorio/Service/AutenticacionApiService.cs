@@ -4,7 +4,7 @@ using CiudadInteligenteObligatorio.DTOs;
 
 namespace CiudadInteligenteObligatorio.Service
 {
-    // Login, registro y código del administrador. No hereda de ApiBase porque acá todavía no hay token.
+    // Login, registro y código del administrador. No hereda de ApiBase porque aquí todavía no hay token.
     public class AutenticacionApiService
     {
         private readonly HttpClient _http;
