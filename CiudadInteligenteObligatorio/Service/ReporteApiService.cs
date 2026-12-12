@@ -13,7 +13,7 @@ namespace CiudadInteligenteObligatorio.Service
         {
         }
 
-        // GET api/reportes/buscar?pagina=1&tamanio=10&categoriaId=...&ordenarPor=fecha&descendente=true  (YA EXISTE)
+        // GET api/reportes/buscar?pagina=1&tamanio=10&categoriaId=...&ordenarPor=fecha&descendente=true
         public async Task<PaginaResultado> GetAllAsync(FiltroReportes filtro)
         {
             var url = $"api/reportes/buscar?pagina={filtro.Pagina}&tamanio={filtro.Tamanio}";
@@ -38,19 +38,19 @@ namespace CiudadInteligenteObligatorio.Service
             return await GetJsonAsync<PaginaResultado>(url);
         }
 
-        // GET api/reportes/{id}  (YA EXISTE)
+        // GET api/reportes/{id}
         public async Task<ReporteReadDto> GetByIdAsync(int id)
         {
             return await GetJsonAsync<ReporteReadDto>($"api/reportes/{id}");
         }
 
-        // POST api/reportes  (YA EXISTE) - el reporte se crea en estado "Reportado"; el autor sale del token
+        // POST api/reportes - el reporte se crea en estado "Reportado"; el autor sale del token
         public async Task<ReporteReadDto> CreateAsync(ReporteCreateDto dto)
         {
             return await PostJsonAsync<ReporteReadDto>("api/reportes", dto);
         }
 
-        // POST api/reportes/{id}/fotos  (multipart, campo "fotos")  (YA EXISTE)
+        // POST api/reportes/{id}/fotos  (multipart, campo "fotos")
         // Las fotos quedan "sin verificar" hasta que las revisa un administrador
         public async Task UploadFotosAsync(int id, IBrowserFile imagen)
         {
@@ -83,7 +83,7 @@ namespace CiudadInteligenteObligatorio.Service
             await PutJsonAsync($"api/reportes/{id}/estado", dto);
         }
 
-        // POST api/reportes/{id}/solucion  (multipart: resultadoEsperado, comentario, fotos)  (FALTA)
+        // POST api/reportes/{id}/solucion  (multipart: resultadoEsperado, comentario, fotos)
         // Solo el líder o un administrador. Pasa a "Solucionado" y la API guarda el tiempo transcurrido.
         public async Task MarcarSolucionadoAsync(int id, SolucionDto dto, List<IBrowserFile> fotos)
         {
@@ -94,7 +94,7 @@ namespace CiudadInteligenteObligatorio.Service
             await PostMultipartAsync($"api/reportes/{id}/solucion", contenido);
         }
 
-        // POST api/reportes/{id}/confirmacion  (FALTA)
+        // POST api/reportes/{id}/confirmacion
         // El autor o un administrador confirma la solución o reabre el reporte
         public async Task ConfirmarSolucionAsync(int id, ConfirmacionSolucionDto dto)
         {
@@ -108,13 +108,13 @@ namespace CiudadInteligenteObligatorio.Service
             await PostSinRespuestaAsync($"api/reportes/{id}/duplicado", dto);
         }
 
-        // GET api/categorias  (YA EXISTE) - cada categoría trae sus tipos de problema
+        // GET api/categorias - cada categoría trae sus tipos de problema
         public async Task<List<Categoria>> GetCategoriasAsync()
         {
             return await GetJsonAsync<List<Categoria>>("api/categorias");
         }
 
-        // POST api/AI/analizar-imagen  (YA EXISTE) - la IA sugiere categoría, tipo y descripción
+        // POST api/AI/analizar-imagen - la IA sugiere categoría, tipo y descripción
         public async Task<SugerenciaReporteDto?> AnalizarImagenAsync(IBrowserFile archivo)
         {
             using var contenido = new MultipartFormDataContent();

@@ -1,4 +1,4 @@
-using Obligatorio.Api.DTOs;
+﻿using Obligatorio.Api.DTOs;
 using Obligatorio.Api.Interfaces;
 using Obligatorio.Api.Models;
 
@@ -8,11 +8,16 @@ namespace Obligatorio.Api.Service
     {
         private readonly IReporteRepository _repository;
         private readonly ICatalogoRepository _catRepository;
+        private readonly IAuditoriaRepository _auditoriaRepository;
 
-        public ReporteService(IReporteRepository repository, ICatalogoRepository catRepository)
+        public ReporteService(
+            IReporteRepository repository,
+            ICatalogoRepository catRepository,
+            IAuditoriaRepository auditoriaRepository)
         {
             _repository = repository;
             _catRepository = catRepository;
+            _auditoriaRepository = auditoriaRepository;
         }
 
         private static readonly List<string> Prioridades = new()
@@ -101,6 +106,7 @@ namespace Obligatorio.Api.Service
                             Id = f.Id,
                             Url = f.Url,
                             Verificada = f.Verificada,
+                            UsuarioId = f.UsuarioId,
                             Autor = f.Usuario?.Nombre ?? string.Empty,
                             FechaRegistro = f.FechaRegistro,
                             Latitud = f.Latitud,
@@ -112,6 +118,7 @@ namespace Obligatorio.Api.Service
                     Id = f.Id,
                     Url = f.Url,
                     Verificada = f.Verificada,
+                    UsuarioId = f.UsuarioId,
                     Autor = f.Usuario?.Nombre ?? string.Empty,
                     FechaRegistro = f.FechaRegistro,
                     Latitud = f.Latitud,
@@ -123,6 +130,7 @@ namespace Obligatorio.Api.Service
                     EstadoAnterior = h.EstadoAnterior,
                     EstadoNuevo = h.EstadoNuevo,
                     Descripcion = h.Descripcion,
+                    UsuarioId = h.UsuarioId,
                     Usuario = h.Usuario?.Nombre ?? string.Empty,
                     FechaRegistro = h.FechaRegistro
                 }).ToList(),
@@ -156,12 +164,43 @@ namespace Obligatorio.Api.Service
             };
         }
 
-        // Los reportes públicos no muestran datos personales: el nombre del autor solo lo ve el administrador
-        private static void OcultarDatosPersonales(ReporteReadDto reporte, bool esAdministrador)
+        // Los reportes públicos no muestran datos personales: el nombre del autor solo lo ve el administrador,
+        // y su ID solo lo ven el administrador y el propio autor (para saber que el reporte es suyo)
+        private static void OcultarDatosPersonales(ReporteReadDto reporte, int usuarioActualId, bool esAdministrador)
         {
-            if (!esAdministrador)
+            if (esAdministrador)
             {
-                reporte.Autor = string.Empty;
+                return;
+            }
+
+            var autorId = reporte.AutorId;
+            var esAutor = autorId == usuarioActualId;
+
+            reporte.Autor = string.Empty;
+
+            foreach (var foto in reporte.Fotos.Where(f => f.UsuarioId == autorId))
+            {
+                foto.Autor = string.Empty;
+
+                if (!esAutor)
+                {
+                    foto.UsuarioId = 0;
+                }
+            }
+
+            foreach (var registro in reporte.Historial.Where(h => h.UsuarioId == autorId))
+            {
+                registro.Usuario = string.Empty;
+
+                if (!esAutor)
+                {
+                    registro.UsuarioId = 0;
+                }
+            }
+
+            if (!esAutor)
+            {
+                reporte.AutorId = 0;
             }
         }
 
@@ -186,7 +225,21 @@ namespace Obligatorio.Api.Service
 
                 if (!esAdministrador && empleadoId.Value != usuarioActualId)
                 {
-                    throw new UnauthorizedAccessException("Solo podés consultar tus propias tareas.");
+                    throw new UnauthorizedAccessException("Solo puedes consultar tus propias tareas.");
+                }
+            }
+
+            // Filtrar por autor permitiría saber qué reportes hizo cada persona: solo para sus propios reportes o el administrador
+            if (autorId.HasValue)
+            {
+                if (autorId.Value < 1)
+                {
+                    throw new ArgumentException("El ID del autor no es válido.");
+                }
+
+                if (!esAdministrador && autorId.Value != usuarioActualId)
+                {
+                    throw new UnauthorizedAccessException("Solo puedes consultar tus propios reportes.");
                 }
             }
 
@@ -230,7 +283,7 @@ namespace Obligatorio.Api.Service
 
             foreach (var reporte in resultado.Items)
             {
-                OcultarDatosPersonales(reporte, esAdministrador);
+                OcultarDatosPersonales(reporte, usuarioActualId, esAdministrador);
             }
 
             return resultado;
@@ -253,7 +306,7 @@ namespace Obligatorio.Api.Service
 
             var dto = ToReadDto(reporte);
             dto.Duplicados = await _repository.GetDuplicadosAsync(id);
-            OcultarDatosPersonales(dto, esAdministrador);
+            OcultarDatosPersonales(dto, usuarioActualId, esAdministrador);
 
             return dto;
         }
@@ -461,6 +514,8 @@ namespace Obligatorio.Api.Service
             });
 
             await _repository.UpdateAsync(reporte);
+
+            await AuditarAsync(usuarioActualId, reporte.Id, "Verificación", prioridadAnterior, reporte.Prioridad);
         }
 
         public async Task ResponderAsync(int reporteId, int usuarioActualId, RespuestaCreateDto dto)
@@ -554,6 +609,8 @@ namespace Obligatorio.Api.Service
                 }
 
                 reporte.MotivoRechazo = dto.Motivo.Trim();
+
+                LiberarRecursos(reporte, DateTime.Now);
             }
             else if (estado == "En proceso")
             {
@@ -592,6 +649,8 @@ namespace Obligatorio.Api.Service
             });
 
             await _repository.UpdateAsync(reporte);
+
+            await AuditarAsync(usuarioActualId, reporte.Id, "Cambio de estado", estadoAnterior, estado);
         }
 
         public async Task DuplicadoAsync(int reporteId, int usuarioActualId, DuplicadoDto dto)
@@ -651,27 +710,41 @@ namespace Obligatorio.Api.Service
                 throw new InvalidOperationException($"El reporte #{principal.Id} es duplicado del #{principal.ReportePrincipalId}: vincúlalo a ese.");
             }
 
+            var estadoAnterior = reporte.Estado;
+
             reporte.ReportePrincipalId = principal.Id;
+
+            LiberarRecursos(reporte, DateTime.Now);
+
+            // Si el principal ya está solucionado, el duplicado queda solucionado con él
+            if (principal.Estado == "Solucionado")
+            {
+                reporte.Estado = "Solucionado";
+                reporte.FechaSolucion = principal.FechaSolucion;
+                reporte.Resultado = principal.Resultado;
+            }
 
             reporte.Historial.Add(new HistorialReporte
             {
                 UsuarioId = usuarioActualId,
                 Tipo = "Duplicado",
-                EstadoAnterior = reporte.Estado,
+                EstadoAnterior = estadoAnterior,
                 EstadoNuevo = reporte.Estado,
                 Descripcion = $"Vinculado al reporte principal #{principal.Id}"
             });
 
             await _repository.UpdateAsync(reporte);
+
+            await AuditarAsync(usuarioActualId, reporte.Id, "Duplicado", string.Empty, $"Reporte principal #{principal.Id}");
         }
 
-        public async Task ValidarSolucionAsync(int reporteId, int usuarioActualId, bool esAdministrador, bool? resultadoEsperado, string? comentario)
+        public async Task ValidarSolucionAsync(int reporteId, int usuarioActualId, bool esAdministrador, bool? resultadoEsperado, string? comentario, int cantidad)
         {
             ValidarId(reporteId);
 
             if (!resultadoEsperado.HasValue)
             {
-                throw new ArgumentException("Indicá si el resultado fue el esperado.");
+                throw new ArgumentException("Indica si el resultado fue el esperado.");
             }
 
             var textoComentario = comentario?.Trim() ?? string.Empty;
@@ -682,7 +755,7 @@ namespace Obligatorio.Api.Service
 
             if (!resultadoEsperado.Value && string.IsNullOrWhiteSpace(textoComentario))
             {
-                throw new ArgumentException("Si el resultado no fue el esperado, contá qué faltó en el comentario.");
+                throw new ArgumentException("Si el resultado no fue el esperado, cuenta qué faltó en el comentario.");
             }
 
             var reporte = await _repository.GetByIdAsync(reporteId);
@@ -699,6 +772,12 @@ namespace Obligatorio.Api.Service
             if (!esAdministrador && !await _repository.EsLiderAsync(reporteId, usuarioActualId))
             {
                 throw new UnauthorizedAccessException("Solo el líder asignado o un administrador puede marcar el reporte como solucionado.");
+            }
+
+            // Las fotos del resultado no tienen límite de cantidad y no cuentan para las 5 del ciudadano
+            if (cantidad < 1)
+            {
+                throw new ArgumentException("Debe seleccionar al menos una foto del resultado.");
             }
         }
 
@@ -729,16 +808,7 @@ namespace Obligatorio.Api.Service
                 });
             }
 
-            // Liberar recursos asignados al finalizar el trabajo
-            foreach (var asignacion in reporte.Recursos.Where(r => r.Activa))
-            {
-                asignacion.Activa = false;
-                asignacion.FechaFin = ahora;
-                if (asignacion.Recurso != null && asignacion.Recurso.Estado == "En uso")
-                {
-                    asignacion.Recurso.Estado = "Disponible";
-                }
-            }
+            LiberarRecursos(reporte, ahora);
 
             var textoComentario = comentario?.Trim() ?? string.Empty;
             var descripcionHistorial = resultadoEsperado
@@ -758,7 +828,39 @@ namespace Obligatorio.Api.Service
                 Descripcion = descripcionHistorial
             });
 
+            // Los duplicados se solucionan junto al reporte principal
+            var duplicados = await _repository.GetReportesDuplicadosAsync(reporteId);
+            var solucionados = new List<(int Id, string EstadoAnterior)>();
+
+            foreach (var duplicado in duplicados.Where(d => d.Estado != "Solucionado" && d.Estado != "Rechazado"))
+            {
+                var estadoDuplicado = duplicado.Estado;
+                solucionados.Add((duplicado.Id, estadoDuplicado));
+
+                duplicado.Estado = "Solucionado";
+                duplicado.FechaSolucion = ahora;
+                duplicado.Resultado = resultadoEsperado;
+
+                LiberarRecursos(duplicado, ahora);
+
+                duplicado.Historial.Add(new HistorialReporte
+                {
+                    UsuarioId = usuarioActualId,
+                    Tipo = "Solución",
+                    EstadoAnterior = estadoDuplicado,
+                    EstadoNuevo = "Solucionado",
+                    Descripcion = $"Solucionado junto al reporte principal #{reporteId}."
+                });
+            }
+
             await _repository.UpdateAsync(reporte);
+
+            await AuditarAsync(usuarioActualId, reporteId, "Cambio de estado", "En proceso", "Solucionado");
+
+            foreach (var duplicado in solucionados)
+            {
+                await AuditarAsync(usuarioActualId, duplicado.Id, "Cambio de estado", duplicado.EstadoAnterior, "Solucionado");
+            }
         }
 
         public async Task ConfirmarSolucionAsync(int reporteId, int usuarioActualId, bool esAdministrador, ConfirmacionSolucionDto dto)
@@ -799,10 +901,15 @@ namespace Obligatorio.Api.Service
             }
             else
             {
+                if (reporte.ReportePrincipalId.HasValue)
+                {
+                    throw new InvalidOperationException($"Este reporte es duplicado del #{reporte.ReportePrincipalId}: se reabre desde el reporte principal.");
+                }
+
                 var motivo = dto.Motivo?.Trim() ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(motivo))
                 {
-                    throw new ArgumentException("Indicá el motivo para reabrir el reporte.");
+                    throw new ArgumentException("Indica el motivo para reabrir el reporte.");
                 }
 
                 if (motivo.Length > 500)
@@ -826,6 +933,43 @@ namespace Obligatorio.Api.Service
             }
 
             await _repository.UpdateAsync(reporte);
+
+            if (dto.Solucionado)
+            {
+                await AuditarAsync(usuarioActualId, reporte.Id, "Confirmación", "Solucionado", "Solucionado");
+            }
+            else
+            {
+                await AuditarAsync(usuarioActualId, reporte.Id, "Reapertura", "Solucionado", "En proceso");
+            }
+        }
+
+        // Los recursos asignados vuelven a quedar disponibles
+        private static void LiberarRecursos(Reporte reporte, DateTime fecha)
+        {
+            foreach (var asignacion in reporte.Recursos.Where(r => r.Activa))
+            {
+                asignacion.Activa = false;
+                asignacion.FechaFin = fecha;
+
+                if (asignacion.Recurso != null && asignacion.Recurso.Estado == "En uso")
+                {
+                    asignacion.Recurso.Estado = "Disponible";
+                }
+            }
+        }
+
+        private async Task AuditarAsync(int usuarioActualId, int reporteId, string accion, string valorAnterior, string valorNuevo)
+        {
+            await _auditoriaRepository.AddAsync(new RegistroAuditoria
+            {
+                UsuarioId = usuarioActualId,
+                Cosa = "Reporte",
+                CosaId = reporteId,
+                Accion = accion,
+                ValorAnterior = valorAnterior,
+                ValorNuevo = valorNuevo
+            });
         }
 
         private static void ValidarId(int id)

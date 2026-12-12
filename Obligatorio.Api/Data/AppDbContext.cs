@@ -67,16 +67,6 @@ namespace Obligatorio.Api.Data
             modelBuilder.Entity<Usuario>().HasData(
                 new Usuario
                 {
-                    Id = 1,
-                    Nombre = "Ciudadano Prueba",
-                    Email = "ciudadano@prueba.com",
-                    PasswordHash = "",
-                    Rol = "Ciudadano",
-                    Activo = true,
-                    FechaRegistro = new DateTime(2026, 1, 1)
-                },
-                new Usuario
-                {
                     Id = 6,
                     Nombre = "Administrador",
                     Email = "admin@ciudad.com",

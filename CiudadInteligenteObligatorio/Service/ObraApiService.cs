@@ -2,7 +2,7 @@
 
 namespace CiudadInteligenteObligatorio.Service
 {
-    // Obras públicas (solo administrador). TODOS estos endpoints FALTAN en la API.
+    // Obras públicas (solo administrador).
     public class ObraApiService : ApiBase
     {
         public ObraApiService(HttpClient http, SesionUsuario sesion) : base(http, sesion)

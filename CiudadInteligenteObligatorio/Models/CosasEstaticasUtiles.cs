@@ -1,6 +1,5 @@
 ﻿namespace CiudadInteligenteObligatorio.Models
 {
-    // Listas fijas que usan los selects de las páginas.
     // IMPORTANTE: los textos tienen que ser EXACTAMENTE iguales a los que valida la API
     // (mayúsculas, tildes y espacios incluidos), si no la API devuelve 400.
     public static class CosasEstaticasUtiles
@@ -25,7 +24,7 @@
             Reportado, EnProceso, Solucionado
         };
 
-        // Reportes asignados en los que todavía se está trabajando (tareas del empleado)
+        // Reportes asignados en curso (tareas del empleado)
         public static readonly List<string> EstadosEnCurso = new()
         {
             Reportado, EnProceso

@@ -1,45 +1,45 @@
+﻿using Obligatorio.Api.Interfaces;
 using System.Net;
 using System.Net.Mail;
-using Obligatorio.Api.Interfaces;
 
 namespace Obligatorio.Api.Service
 {
     public class EmailService : IEmailService
     {
-        private readonly IConfiguration _config;
-        private readonly ILogger<EmailService> _logger;
+        private readonly string? _host;
+        private readonly string? _user;
+        private readonly string? _pass;
+        private readonly string? _from;
+        private readonly int _port;
 
-        public EmailService(IConfiguration config, ILogger<EmailService> logger)
+        public EmailService(IConfiguration config)
         {
-            _config = config;
-            _logger = logger;
+            _host = config["SMTP_HOST"];
+            _user = config["SMTP_USER"];
+            _pass = config["SMTP_PASS"];
+            _from = config["SMTP_FROM"] ?? _user;
+            _port = int.TryParse(config["SMTP_PORT"], out var puerto) ? puerto : 587;
         }
 
         public async Task EnviarCodigoVerificacionAsync(string emailDestino, string nombre, string codigo)
         {
-            var host = _config["SMTP_HOST"];
-            var user = _config["SMTP_USER"];
-            var pass = _config["SMTP_PASS"];
-            var from = _config["SMTP_FROM"] ?? user;
-
-            if (string.IsNullOrWhiteSpace(host) || string.IsNullOrWhiteSpace(user) || string.IsNullOrWhiteSpace(pass) || string.IsNullOrWhiteSpace(from))
+            // Sin SMTP configurado el código se muestra en la consola de la API
+            if (string.IsNullOrWhiteSpace(_host) ||
+                string.IsNullOrWhiteSpace(_user) ||
+                string.IsNullOrWhiteSpace(_pass) ||
+                string.IsNullOrWhiteSpace(_from))
             {
-                _logger.LogWarning(
-                    "SMTP no configurado. Código de verificación para {Email}: {Codigo} (válido por 10 minutos)",
-                    emailDestino,
-                    codigo);
+                Console.WriteLine($"Código de verificación para {emailDestino}: {codigo} (válido por 10 minutos)");
                 return;
             }
 
-            var port = int.TryParse(_config["SMTP_PORT"], out var p) ? p : 587;
-
-            using var cliente = new SmtpClient(host, port)
+            using var cliente = new SmtpClient(_host, _port)
             {
                 EnableSsl = true,
-                Credentials = new NetworkCredential(user, pass)
+                Credentials = new NetworkCredential(_user, _pass)
             };
 
-            using var mensaje = new MailMessage(from, emailDestino)
+            using var mensaje = new MailMessage(_from, emailDestino)
             {
                 Subject = "Código de acceso - Colonia Ciudad Inteligente",
                 Body = $"Hola {nombre},\n\nTu código de verificación para ingresar como Administrador es: {codigo}\n\nEste código vence en 10 minutos."

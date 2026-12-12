@@ -1,4 +1,4 @@
-using CiudadInteligenteObligatorio.DTOs;
+﻿using CiudadInteligenteObligatorio.DTOs;
 using Microsoft.AspNetCore.Components.Forms;
 
 namespace CiudadInteligenteObligatorio.Service
@@ -10,7 +10,7 @@ namespace CiudadInteligenteObligatorio.Service
         {
         }
 
-        // POST api/reportes/{id}/asignacion  (FALTA en la API)
+        // POST api/reportes/{id}/asignacion
         // Solo para reportes verificados. Exactamente un líder. Asignar no cambia el estado del reporte
         // y los recursos a "En uso" (solo se aceptan recursos "Disponible").
         public async Task AsignarAsync(int reporteId, AsignacionCreateDto dto)
@@ -18,7 +18,7 @@ namespace CiudadInteligenteObligatorio.Service
             await PostSinRespuestaAsync($"api/reportes/{reporteId}/asignacion", dto);
         }
 
-        // GET api/reportes/buscar?empleadoId=5  (FALTA el filtro empleadoId en la API)
+        // GET api/reportes/buscar?empleadoId=5
         // Devuelve los reportes asignados a ese empleado (en curso y finalizados)
         public async Task<PaginaResultado> GetTareasAsync(int empleadoId, int pagina, int tamanio = 10, string? estado = null)
         {
@@ -30,7 +30,7 @@ namespace CiudadInteligenteObligatorio.Service
             return await GetJsonAsync<PaginaResultado>(url);
         }
 
-        // POST api/reportes/{id}/avances  (multipart)  (FALTA en la API)
+        // POST api/reportes/{id}/avances  (multipart)
         // Campos: tipo, descripcion, dificultades, abordajeDificultades, recursosUsados, reemplazaAId y fotos
         public async Task AgregarAvanceAsync(int reporteId, AvanceCreateDto dto, List<IBrowserFile> fotos)
         {

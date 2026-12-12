@@ -1,4 +1,4 @@
-using Obligatorio.Api.DTOs;
+﻿using Obligatorio.Api.DTOs;
 using Obligatorio.Api.Interfaces;
 using Obligatorio.Api.Service;
 using Microsoft.AspNetCore.Authorization;
@@ -148,8 +148,7 @@ namespace Obligatorio.Api.Controllers
             }
         }
 
-        // Igual que UploadImage, con varias fotos (campo "fotos"):
-        // hasta 5 por reporte, de 5 MB cada una, en cualquier formato de imagen.
+        // Varias fotos (campo "fotos"): hasta 5 por reporte, de 5 MB cada una, en cualquier formato de imagen.
         // Quedan "sin verificar" hasta que las revisa un administrador.
         [HttpPost("{id}/fotos")]
         [Consumes("multipart/form-data")]
@@ -409,6 +408,7 @@ namespace Obligatorio.Api.Controllers
         [HttpPost("{id}/solucion")]
         [Authorize(Roles = "Empleado,Administrador")]
         [Consumes("multipart/form-data")]
+        [DisableRequestSizeLimit]
         public async Task<IActionResult> MarcarSolucionado(
             int id,
             [FromForm] bool? resultadoEsperado,
@@ -417,14 +417,46 @@ namespace Obligatorio.Api.Controllers
         {
             try
             {
-                await _service.ValidarSolucionAsync(id, UsuarioActualId, Administrador, resultadoEsperado, comentario);
-                UploadthingService.ValidarFotos(
-                    fotos,
-                    obligatorias: true,
-                    mensajeFaltante: "Adjuntá al menos una foto del resultado."
-                );
+                await _service.ValidarSolucionAsync(id, UsuarioActualId, Administrador, resultadoEsperado, comentario, fotos?.Count ?? 0);
 
-                var subidas = await _uploadService.SubirVariasAsync(fotos);
+                foreach (var file in fotos!)
+                {
+                    if (file.Length == 0)
+                    {
+                        return BadRequest($"{file.FileName}: la imagen está vacía.");
+                    }
+
+                    if (file.Length > ReporteService.MaxTamanioFoto)
+                    {
+                        return BadRequest(
+                            $"{file.FileName}: la imagen no puede superar los 5 MB.");
+                    }
+
+                    if (!string.IsNullOrEmpty(file.ContentType) && !file.ContentType.StartsWith("image/"))
+                    {
+                        return BadRequest(
+                            $"{file.FileName}: solo se permiten imágenes.");
+                    }
+                }
+
+                var subidas = new List<(string Url, string Key)>();
+
+                foreach (var file in fotos)
+                {
+                    using var stream = file.OpenReadStream();
+
+                    var tipo = string.IsNullOrEmpty(file.ContentType) ? "application/octet-stream" : file.ContentType;
+
+                    var resultado = await _uploadService.UploadAsync(
+                        stream,
+                        file.FileName,
+                        tipo,
+                        file.Length
+                    );
+
+                    subidas.Add(resultado);
+                }
+
                 await _service.MarcarSolucionadoAsync(id, UsuarioActualId, resultadoEsperado!.Value, comentario, subidas);
 
                 return NoContent();

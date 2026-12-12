@@ -150,8 +150,10 @@
     private string? error;
     private string? errorTareas;
 
-    // En curso = Reportado (ya asignado) o En proceso. Finalizadas = solucionadas (con fecha y resultado).
-    private List<ReporteReadDto> EnCurso => tareas.Where(t => CosasEstaticasUtiles.EstadosEnCurso.Contains(t.Estado)).ToList();
+    // En curso = Reportado o En proceso, y el empleado sigue asignado. Finalizadas = solucionadas (con fecha y resultado).
+    private List<ReporteReadDto> EnCurso => tareas
+        .Where(t => CosasEstaticasUtiles.EstadosEnCurso.Contains(t.Estado) && t.Empleados.Any(e => e.EmpleadoId == Id))
+        .ToList();
     private List<ReporteReadDto> Finalizadas => tareas
         .Where(t => t.Estado == CosasEstaticasUtiles.Solucionado)
         .OrderByDescending(t => t.FechaSolucion)

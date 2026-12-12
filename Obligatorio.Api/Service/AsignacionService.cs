@@ -1,4 +1,4 @@
-using Obligatorio.Api.DTOs;
+﻿using Obligatorio.Api.DTOs;
 using Obligatorio.Api.Interfaces;
 using Obligatorio.Api.Models;
 
@@ -7,22 +7,22 @@ namespace Obligatorio.Api.Service
     public class AsignacionService : IAsignacionService
     {
         private readonly IReporteRepository _reporteRepository;
-        private readonly IAsignacionRepository _asignacionRepository;
+        private readonly IAsignacionRepository _repository;
+        private readonly IAuditoriaRepository _auditoriaRepository;
 
         public AsignacionService(
             IReporteRepository reporteRepository,
-            IAsignacionRepository asignacionRepository)
+            IAsignacionRepository repository,
+            IAuditoriaRepository auditoriaRepository)
         {
             _reporteRepository = reporteRepository;
-            _asignacionRepository = asignacionRepository;
+            _repository = repository;
+            _auditoriaRepository = auditoriaRepository;
         }
 
         public async Task AsignarAsync(int reporteId, int usuarioActualId, AsignacionCreateDto dto)
         {
-            if (reporteId < 1)
-            {
-                throw new ArgumentException("El ID del reporte no es válido.");
-            }
+            ValidarId(reporteId);
 
             if (dto == null)
             {
@@ -30,19 +30,12 @@ namespace Obligatorio.Api.Service
             }
 
             var empleadoIds = (dto.EmpleadoIds ?? new List<int>()).Distinct().ToList();
-            if (empleadoIds.Count == 0)
-            {
-                throw new ArgumentException("Elegí al menos un empleado.");
-            }
-
-            if (!dto.LiderId.HasValue || !empleadoIds.Contains(dto.LiderId.Value))
-            {
-                throw new ArgumentException("Designá un líder entre los empleados elegidos.");
-            }
-
             var recursoIds = (dto.RecursoIds ?? new List<int>()).Distinct().ToList();
 
+            ValidarDatos(empleadoIds, dto.LiderId);
+
             var reporte = await _reporteRepository.GetByIdAsync(reporteId);
+
             if (reporte == null)
             {
                 throw new KeyNotFoundException($"No se encontró el reporte con ID {reporteId}");
@@ -63,7 +56,8 @@ namespace Obligatorio.Api.Service
                 throw new InvalidOperationException("Solo se pueden asignar empleados a reportes en estado Reportado o En proceso.");
             }
 
-            var usuarios = await _asignacionRepository.GetUsuariosPorIdsAsync(empleadoIds);
+            var usuarios = await _repository.GetUsuariosPorIdsAsync(empleadoIds);
+
             if (usuarios.Count != empleadoIds.Count)
             {
                 throw new KeyNotFoundException("Uno o más empleados seleccionados no existen.");
@@ -75,6 +69,7 @@ namespace Obligatorio.Api.Service
                 {
                     throw new ArgumentException($"El usuario '{usuario.Nombre}' no tiene rol Empleado.");
                 }
+
                 if (!usuario.Activo)
                 {
                     throw new InvalidOperationException($"El empleado '{usuario.Nombre}' está inactivo.");
@@ -82,7 +77,7 @@ namespace Obligatorio.Api.Service
             }
 
             var recursos = recursoIds.Count > 0
-                ? await _asignacionRepository.GetRecursosPorIdsAsync(recursoIds)
+                ? await _repository.GetRecursosPorIdsAsync(recursoIds)
                 : new List<Recurso>();
 
             if (recursos.Count != recursoIds.Count)
@@ -103,9 +98,10 @@ namespace Obligatorio.Api.Service
                 }
             }
 
+            var liderId = dto.LiderId!.Value;
             var ahora = DateTime.Now;
 
-            // Actualizar empleados asignados (mantener activos los que continúan, desactivar los quitados, agregar nuevos)
+            // Los empleados que siguen se mantienen, los quitados se desactivan y los nuevos se agregan
             foreach (var asignacion in reporte.Empleados.Where(e => e.Activa))
             {
                 if (!empleadoIds.Contains(asignacion.EmpleadoId))
@@ -115,7 +111,7 @@ namespace Obligatorio.Api.Service
                 }
                 else
                 {
-                    asignacion.EsLider = asignacion.EmpleadoId == dto.LiderId.Value;
+                    asignacion.EsLider = asignacion.EmpleadoId == liderId;
                 }
             }
 
@@ -132,20 +128,21 @@ namespace Obligatorio.Api.Service
                     {
                         ReporteId = reporteId,
                         EmpleadoId = empleadoId,
-                        EsLider = empleadoId == dto.LiderId.Value,
+                        EsLider = empleadoId == liderId,
                         FechaAsign = ahora,
                         Activa = true
                     });
                 }
             }
 
-            // Actualizar recursos asignados y liberar los que se quiten
+            // Los recursos quitados vuelven a quedar disponibles
             foreach (var asignacionRecurso in reporte.Recursos.Where(r => r.Activa))
             {
                 if (!recursoIds.Contains(asignacionRecurso.RecursoId))
                 {
                     asignacionRecurso.Activa = false;
                     asignacionRecurso.FechaFin = ahora;
+
                     if (asignacionRecurso.Recurso != null && asignacionRecurso.Recurso.Estado == "En uso")
                     {
                         asignacionRecurso.Recurso.Estado = "Disponible";
@@ -164,11 +161,12 @@ namespace Obligatorio.Api.Service
                         FechaAsign = ahora,
                         Activa = true
                     });
+
                     recurso.Estado = "En uso";
                 }
             }
 
-            var lider = usuarios.First(u => u.Id == dto.LiderId.Value);
+            var lider = usuarios.First(u => u.Id == liderId);
             var resumenRecursos = recursos.Count > 0 ? $" y {recursos.Count} recurso(s)" : string.Empty;
 
             reporte.Historial.Add(new HistorialReporte
@@ -180,7 +178,39 @@ namespace Obligatorio.Api.Service
                 Descripcion = $"Equipo asignado: {usuarios.Count} empleado(s) (líder: {lider.Nombre}){resumenRecursos}."
             });
 
-            await _asignacionRepository.SaveChangesAsync();
+            await _reporteRepository.UpdateAsync(reporte);
+
+            await _auditoriaRepository.AddAsync(new RegistroAuditoria
+            {
+                UsuarioId = usuarioActualId,
+                Cosa = "Reporte",
+                CosaId = reporte.Id,
+                Accion = "Asignación",
+                ValorAnterior = string.Empty,
+                ValorNuevo = $"{usuarios.Count} empleado(s) (líder: {lider.Nombre}){resumenRecursos}"
+            });
+        }
+
+        private static void ValidarId(int id)
+        {
+            if (id < 1)
+            {
+                throw new ArgumentException(
+                    "El ID del reporte no es válido.");
+            }
+        }
+
+        private static void ValidarDatos(List<int> empleadoIds, int? liderId)
+        {
+            if (empleadoIds.Count == 0)
+            {
+                throw new ArgumentException("Elige al menos un empleado.");
+            }
+
+            if (!liderId.HasValue || !empleadoIds.Contains(liderId.Value))
+            {
+                throw new ArgumentException("Designa un líder entre los empleados elegidos.");
+            }
         }
     }
 }

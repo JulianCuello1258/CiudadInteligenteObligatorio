@@ -98,7 +98,6 @@
     private bool EsNuevo => Id == 0;
 
     private RecursoDto recurso = new();
-    private string estadoOriginal = "";
     private bool cargando = true;
     private bool guardando;
     private string? error;
@@ -111,7 +110,6 @@
             if (!EsNuevo)
             {
                 recurso = await recursoApiService.GetByIdAsync(Id);
-                estadoOriginal = recurso.Estado;
             }
         }
         catch (ApiException ex)
@@ -131,13 +129,6 @@
     private async Task Guardar()
     {
         error = null;
-
-        // Un recurso en uso no se puede dar de baja hasta que termine el reporte
-        if (estadoOriginal == "En uso" && recurso.Estado == "Inactivo")
-        {
-            error = "No se puede dar de baja un recurso que está en uso. Espera a que termine el reporte.";
-            return;
-        }
 
         guardando = true;
         try

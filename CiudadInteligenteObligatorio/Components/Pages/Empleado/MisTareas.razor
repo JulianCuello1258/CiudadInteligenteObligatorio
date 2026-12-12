@@ -17,7 +17,7 @@
 
     <div class="inst-chips">
         <button class="btn btn-sm @(estadoFiltro == null ? "btn-primary" : "btn-outline-primary")" @onclick="() => FiltrarEstado(null)">Todas</button>
-        @foreach (var estado in Constantes.EstadosPublicos)
+        @foreach (var estado in CosasEstaticasUtiles.EstadosPublicos)
         {
             <button class="btn btn-sm @(estadoFiltro == estado ? "btn-primary" : "btn-outline-primary")" @onclick="() => FiltrarEstado(estado)">
                 @estado

@@ -2,6 +2,7 @@
 using Obligatorio.Api.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace Obligatorio.Api.Controllers
 {
@@ -15,6 +16,15 @@ namespace Obligatorio.Api.Controllers
         public UsuariosController(IUsuarioService service)
         {
             _service = service;
+        }
+
+        private int UsuarioActualId
+        {
+            get
+            {
+                var valor = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+                return int.TryParse(valor, out var id) ? id : 0;
+            }
         }
 
         [HttpGet]
@@ -64,7 +74,7 @@ namespace Obligatorio.Api.Controllers
         {
             try
             {
-                var usuario = await _service.CreateAsync(dto);
+                var usuario = await _service.CreateAsync(dto, UsuarioActualId);
 
                 return Created(
                     $"/api/usuarios/{usuario.Id}",
@@ -92,7 +102,7 @@ namespace Obligatorio.Api.Controllers
         {
             try
             {
-                await _service.UpdateAsync(id, dto);
+                await _service.UpdateAsync(id, dto, UsuarioActualId);
 
                 return NoContent();
             }

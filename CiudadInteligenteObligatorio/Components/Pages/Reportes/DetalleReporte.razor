@@ -519,7 +519,7 @@
                             <ValidationMessage For="@(() => solucion.Comentario)" />
 
                             <label class="inst-label mt-3">Fotos del resultado (al menos una)</label>
-                            <AltaFotos OnCambio="FotosSolucionElegidas" />
+                            <AltaFotos OnCambio="FotosSolucionElegidas" MaxFotos="null" />
 
                             <Confirmacion Visible="confirmandoSolucion"
                                           Mensaje="¿Marcar el reporte como Solucionado? Después ya no se puede editar, solo reabrir."

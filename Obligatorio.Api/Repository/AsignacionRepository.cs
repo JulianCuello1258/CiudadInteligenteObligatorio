@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Obligatorio.Api.Data;
 using Obligatorio.Api.Interfaces;
 using Obligatorio.Api.Models;
@@ -26,11 +26,6 @@ namespace Obligatorio.Api.Repository
             return await _context.Recursos
                 .Where(r => ids.Contains(r.Id))
                 .ToListAsync();
-        }
-
-        public async Task SaveChangesAsync()
-        {
-            await _context.SaveChangesAsync();
         }
     }
 }

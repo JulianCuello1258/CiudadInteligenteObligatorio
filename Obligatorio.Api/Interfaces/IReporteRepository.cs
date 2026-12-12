@@ -1,4 +1,4 @@
-using Obligatorio.Api.DTOs;
+﻿using Obligatorio.Api.DTOs;
 using Obligatorio.Api.Models;
 
 namespace Obligatorio.Api.Interfaces
@@ -32,6 +32,8 @@ namespace Obligatorio.Api.Interfaces
         Task UpdateAsync(Reporte reporte);
 
         Task<List<int>> GetDuplicadosAsync(int reporteId);
+
+        Task<List<Reporte>> GetReportesDuplicadosAsync(int reporteId);
 
         Task<bool> TieneEmpleadosAsync(int reporteId);
 

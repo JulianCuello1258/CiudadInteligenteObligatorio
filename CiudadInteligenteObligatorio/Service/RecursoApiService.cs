@@ -2,7 +2,7 @@
 
 namespace CiudadInteligenteObligatorio.Service
 {
-    // Recursos (vehículos, herramientas, etc.). TODOS estos endpoints FALTAN en la API.
+    // Recursos (vehículos, herramientas, etc.).
     public class RecursoApiService : ApiBase
     {
         public RecursoApiService(HttpClient http, SesionUsuario sesion) : base(http, sesion)

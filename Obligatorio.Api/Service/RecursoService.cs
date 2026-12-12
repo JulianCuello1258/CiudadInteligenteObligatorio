@@ -7,9 +7,14 @@ namespace Obligatorio.Api.Service
     public class RecursoService : IRecursoService
     {
         private readonly IRecursoRepository _repository;
-        public RecursoService(IRecursoRepository repository)
+        private readonly IAuditoriaRepository _auditoriaRepository;
+
+        public RecursoService(
+            IRecursoRepository repository,
+            IAuditoriaRepository auditoriaRepository)
         {
             _repository = repository;
+            _auditoriaRepository = auditoriaRepository;
         }
 
         private static readonly List<string> Tipos = new()
@@ -74,7 +79,7 @@ namespace Obligatorio.Api.Service
             return dto;
         }
 
-        public async Task<RecursoReadDto> CreateAsync(RecursoCreateDto dto)
+        public async Task<RecursoReadDto> CreateAsync(RecursoCreateDto dto, int usuarioActualId)
         {
             if (dto == null)
             {
@@ -92,10 +97,20 @@ namespace Obligatorio.Api.Service
 
             await _repository.AddAsync(recurso);
 
+            await _auditoriaRepository.AddAsync(new RegistroAuditoria
+            {
+                UsuarioId = usuarioActualId,
+                Cosa = "Recurso",
+                CosaId = recurso.Id,
+                Accion = "Creación",
+                ValorAnterior = string.Empty,
+                ValorNuevo = $"{recurso.Nombre} ({recurso.Estado})"
+            });
+
             return ToReadDto(recurso);
         }
 
-        public async Task UpdateAsync(int id, RecursoUpdateDto dto)
+        public async Task UpdateAsync(int id, RecursoUpdateDto dto, int usuarioActualId)
         {
             ValidarId(id);
 
@@ -113,6 +128,7 @@ namespace Obligatorio.Api.Service
                 throw new KeyNotFoundException($"Recurso con ID {id} no encontrado.");
             }
 
+            var estadoAnterior = recurso.Estado;
             var nuevoEstado = dto.Estado.Trim();
 
             // "En uso" lo pone la asignación a un reporte, no se elige a mano
@@ -121,13 +137,13 @@ namespace Obligatorio.Api.Service
                 throw new InvalidOperationException("No es posible cambiar el estado a 'En uso', al asignar al reporte se cambia automáticamente a 'En uso'.");
             }
 
-            // Un recurso en uso no se da de baja ni se libera hasta que termine el reporte.
-            // Si se rompió, pasa a "En mantenimiento" y deja de estar asignado al reporte.
+            // Un recurso en uso no se libera hasta que termine el reporte.
+            // Si se rompió pasa a "En mantenimiento" y si se perdió a "Inactivo"; en los dos casos deja de estar asignado al reporte.
             if (recurso.Estado == "En uso" && nuevoEstado != "En uso")
             {
-                if (nuevoEstado != "En mantenimiento")
+                if (nuevoEstado != "En mantenimiento" && nuevoEstado != "Inactivo")
                 {
-                    throw new InvalidOperationException("No es posible cambiar el estado de un recurso hasta que se termine el reporte. Si se rompió, pásalo a 'En mantenimiento'.");
+                    throw new InvalidOperationException("No es posible cambiar el estado de un recurso hasta que se termine el reporte. Si se rompió, pásalo a 'En mantenimiento'; si se perdió, a 'Inactivo'.");
                 }
 
                 var asignacion = await _repository.GetAsignacionActivaAsync(id);
@@ -145,6 +161,19 @@ namespace Obligatorio.Api.Service
             recurso.Descripcion = dto.Descripcion?.Trim() ?? string.Empty;
 
             await _repository.UpdateAsync(recurso);
+
+            if (estadoAnterior != nuevoEstado)
+            {
+                await _auditoriaRepository.AddAsync(new RegistroAuditoria
+                {
+                    UsuarioId = usuarioActualId,
+                    Cosa = "Recurso",
+                    CosaId = recurso.Id,
+                    Accion = "Cambio de estado",
+                    ValorAnterior = estadoAnterior,
+                    ValorNuevo = nuevoEstado
+                });
+            }
         }
 
         private static void ValidarId(int id)

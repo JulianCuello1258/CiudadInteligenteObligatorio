@@ -2,7 +2,7 @@
 
 namespace CiudadInteligenteObligatorio.Service
 {
-    // Gestión de usuarios (administrador). TODOS estos endpoints FALTAN en la API.
+    // Gestión de usuarios (administrador).
     public class UsuarioApiService : ApiBase
     {
         public UsuarioApiService(HttpClient http, SesionUsuario sesion) : base(http, sesion)

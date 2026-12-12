@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Obligatorio.Api.Data;
 using Obligatorio.Api.Interfaces;
 using Obligatorio.Api.Models;
@@ -64,33 +64,32 @@ namespace Obligatorio.Api.Repository
                     (r.Estado == "Reportado" || r.Estado == "En proceso")));
         }
 
-        public async Task GuardarCodigoVerificacionAsync(CodigoVerificacion codigo)
+        public async Task<List<CodigoVerificacion>> GetCodigosSinUsarAsync(int usuarioId)
         {
-            var anteriores = await _context.CodigosVerificacion
-                .Where(c => c.UsuarioId == codigo.UsuarioId && !c.Usado)
+            return await _context.CodigosVerificacion
+                .Where(c => c.UsuarioId == usuarioId && !c.Usado)
                 .ToListAsync();
+        }
 
-            foreach (var anterior in anteriores)
-            {
-                anterior.Usado = true;
-            }
-
+        public async Task AddCodigoAsync(CodigoVerificacion codigo)
+        {
             await _context.CodigosVerificacion.AddAsync(codigo);
+
             await _context.SaveChangesAsync();
         }
 
         public async Task<CodigoVerificacion?> GetCodigoActivoAsync(int usuarioId, string codigo)
         {
             var ahora = DateTime.UtcNow;
+
             return await _context.CodigosVerificacion
                 .Where(c => c.UsuarioId == usuarioId && !c.Usado && c.FechaExpiracion > ahora && c.Codigo == codigo)
                 .OrderByDescending(c => c.Id)
                 .FirstOrDefaultAsync();
         }
 
-        public async Task MarcarCodigoUsadoAsync(CodigoVerificacion codigo)
+        public async Task UpdateCodigoAsync(CodigoVerificacion codigo)
         {
-            codigo.Usado = true;
             await _context.SaveChangesAsync();
         }
     }

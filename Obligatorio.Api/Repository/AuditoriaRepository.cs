@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Obligatorio.Api.Data;
 using Obligatorio.Api.DTOs;
 using Obligatorio.Api.Interfaces;
@@ -17,7 +17,7 @@ namespace Obligatorio.Api.Repository
 
         public async Task<PaginaAuditoria> BuscarAsync(int pagina, int tamanio, string? cosa, int? cosaId)
         {
-            var query = _context.Auditoria.AsNoTracking();
+            IQueryable<RegistroAuditoria> query = _context.Auditoria.AsNoTracking();
 
             if (!string.IsNullOrWhiteSpace(cosa))
             {

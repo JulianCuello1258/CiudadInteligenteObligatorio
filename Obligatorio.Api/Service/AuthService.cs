@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Obligatorio.Api.DTOs;
 using Obligatorio.Api.Interfaces;
@@ -57,8 +57,16 @@ namespace Obligatorio.Api.Service
 
             if (usuario.Rol == "Administrador")
             {
+                var anteriores = await _repository.GetCodigosSinUsarAsync(usuario.Id);
+
+                foreach (var anterior in anteriores)
+                {
+                    anterior.Usado = true;
+                }
+
                 var codigo = GenerarCodigo();
-                await _repository.GuardarCodigoVerificacionAsync(new CodigoVerificacion
+
+                await _repository.AddCodigoAsync(new CodigoVerificacion
                 {
                     UsuarioId = usuario.Id,
                     Codigo = codigo,
@@ -69,11 +77,12 @@ namespace Obligatorio.Api.Service
                 await _emailService.EnviarCodigoVerificacionAsync(usuario.Email, usuario.Nombre, codigo);
 
                 return new LoginResponseDto(
-                    AccessToken: string.Empty,
-                    ExpiresAtUtc: default,
-                    Nombre: usuario.Nombre,
-                    Rol: usuario.Rol,
-                    RequiereCodigo: true);
+                    string.Empty,
+                    default,
+                    usuario.Nombre,
+                    usuario.Rol,
+                    true
+                );
             }
 
             return GenerarToken(usuario);
@@ -81,27 +90,29 @@ namespace Obligatorio.Api.Service
 
         public async Task<LoginResponseDto> VerificarCodigoAsync(VerificarCodigoDto request)
         {
-            if (request == null || string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Codigo))
-            {
-                throw new ArgumentException("El correo y el código son obligatorios.");
-            }
+            ValidarCodigo(request);
 
             var email = request.Email.Trim().ToLowerInvariant();
             var codigo = request.Codigo.Trim().ToUpperInvariant();
 
             var usuario = await _repository.GetByEmailAsync(email);
+
             if (usuario == null || !usuario.Activo || usuario.Rol != "Administrador")
             {
                 throw new UnauthorizedAccessException("El código es incorrecto o ya venció.");
             }
 
             var registro = await _repository.GetCodigoActivoAsync(usuario.Id, codigo);
+
             if (registro == null)
             {
                 throw new UnauthorizedAccessException("El código es incorrecto o ya venció.");
             }
 
-            await _repository.MarcarCodigoUsadoAsync(registro);
+            registro.Usado = true;
+
+            await _repository.UpdateCodigoAsync(registro);
+
             return GenerarToken(usuario);
         }
 
@@ -175,12 +186,36 @@ namespace Obligatorio.Api.Service
 
             var accessToken = new JwtSecurityTokenHandler().WriteToken(token);
 
-            return new LoginResponseDto(accessToken, expires, usuario.Nombre, usuario.Rol, RequiereCodigo: false);
+            return new LoginResponseDto(
+                accessToken,
+                expires,
+                usuario.Nombre,
+                usuario.Rol,
+                false
+            );
         }
 
         private static string GenerarCodigo()
         {
             return RandomNumberGenerator.GetString(CaracteresCodigo, 6);
+        }
+
+        private static void ValidarCodigo(VerificarCodigoDto request)
+        {
+            if (request == null)
+            {
+                throw new ArgumentException("Los datos de verificación son obligatorios.");
+            }
+
+            if (string.IsNullOrWhiteSpace(request.Email))
+            {
+                throw new ArgumentException("El correo electrónico es obligatorio.");
+            }
+
+            if (string.IsNullOrWhiteSpace(request.Codigo))
+            {
+                throw new ArgumentException("El código es obligatorio.");
+            }
         }
 
         private static void ValidarDatos(LoginRequestDto request)

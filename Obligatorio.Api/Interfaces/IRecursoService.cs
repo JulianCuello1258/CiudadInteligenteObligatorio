@@ -6,7 +6,7 @@ namespace Obligatorio.Api.Interfaces
     {
         Task<List<RecursoReadDto>> GetAllAsync(string? estado);
         Task<RecursoReadDto> GetByIdAsync(int id);
-        Task<RecursoReadDto> CreateAsync(RecursoCreateDto dto);
-        Task UpdateAsync(int id, RecursoUpdateDto dto);
+        Task<RecursoReadDto> CreateAsync(RecursoCreateDto dto, int usuarioActualId);
+        Task UpdateAsync(int id, RecursoUpdateDto dto, int usuarioActualId);
     }
 }

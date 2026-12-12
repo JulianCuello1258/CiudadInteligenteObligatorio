@@ -8,8 +8,8 @@ namespace Obligatorio.Api.Interfaces
 
         Task<UsuarioReadDto> GetByIdAsync(int id);
 
-        Task<UsuarioReadDto> CreateAsync(UsuarioCreateDto dto);
+        Task<UsuarioReadDto> CreateAsync(UsuarioCreateDto dto, int usuarioActualId);
 
-        Task UpdateAsync(int id, UsuarioUpdateDto dto);
+        Task UpdateAsync(int id, UsuarioUpdateDto dto, int usuarioActualId);
     }
 }

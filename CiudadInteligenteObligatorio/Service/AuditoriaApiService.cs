@@ -2,7 +2,7 @@
 
 namespace CiudadInteligenteObligatorio.Service
 {
-    // Registro de auditoría (quién cambió qué y cuándo). El endpoint FALTA en la API.
+    // Registro de auditoría (quién cambió qué y cuándo).
     public class AuditoriaApiService : ApiBase
     {
         public AuditoriaApiService(HttpClient http, SesionUsuario sesion) : base(http, sesion)

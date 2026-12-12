@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using Obligatorio.Api.DTOs;
 using Obligatorio.Api.Interfaces;
 
@@ -15,6 +16,15 @@ namespace Obligatorio.Api.Controllers
         public RecursosController(IRecursoService service)
         {
             _service = service;
+        }
+
+        private int UsuarioActualId
+        {
+            get
+            {
+                var valor = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+                return int.TryParse(valor, out var id) ? id : 0;
+            }
         }
 
         [HttpGet]
@@ -64,7 +74,7 @@ namespace Obligatorio.Api.Controllers
         {
             try
             {
-                var recurso = await _service.CreateAsync(dto);
+                var recurso = await _service.CreateAsync(dto, UsuarioActualId);
 
                 return Created(
                     $"/api/recursos/{recurso.Id}",
@@ -88,7 +98,7 @@ namespace Obligatorio.Api.Controllers
         {
             try
             {
-                await _service.UpdateAsync(id, dto);
+                await _service.UpdateAsync(id, dto, UsuarioActualId);
 
                 return NoContent();
             }

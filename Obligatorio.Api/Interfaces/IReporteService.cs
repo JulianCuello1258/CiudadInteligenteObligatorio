@@ -1,4 +1,4 @@
-using Obligatorio.Api.DTOs;
+﻿using Obligatorio.Api.DTOs;
 
 namespace Obligatorio.Api.Interfaces
 {
@@ -15,7 +15,7 @@ namespace Obligatorio.Api.Interfaces
         Task ResponderAsync(int reporteId, int usuarioActualId, RespuestaCreateDto dto);
         Task CambiarEstadoAsync(int reporteId, int usuarioActualId, bool esAdministrador, CambioEstadoDto dto);
         Task DuplicadoAsync(int reporteId, int usuarioActualId, DuplicadoDto dto);
-        Task ValidarSolucionAsync(int reporteId, int usuarioActualId, bool esAdministrador, bool? resultadoEsperado, string? comentario);
+        Task ValidarSolucionAsync(int reporteId, int usuarioActualId, bool esAdministrador, bool? resultadoEsperado, string? comentario, int cantidad);
         Task MarcarSolucionadoAsync(int reporteId, int usuarioActualId, bool resultadoEsperado, string? comentario, List<(string Url, string Key)> fotos);
         Task ConfirmarSolucionAsync(int reporteId, int usuarioActualId, bool esAdministrador, ConfirmacionSolucionDto dto);
     }

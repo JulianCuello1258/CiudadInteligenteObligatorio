@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Obligatorio.Api.Data;
 using Obligatorio.Api.DTOs;
 using Obligatorio.Api.Interfaces;
@@ -50,9 +50,10 @@ namespace Obligatorio.Api.Repository
                 query = query.Where(r => r.AutorId == autorId.Value);
             }
 
+            // El empleado ve sus asignaciones actuales; el administrador también las anteriores (historial)
             if (empleadoId.HasValue)
             {
-                query = query.Where(r => r.Empleados.Any(e => e.EmpleadoId == empleadoId.Value && e.Activa));
+                query = query.Where(r => r.Empleados.Any(e => e.EmpleadoId == empleadoId.Value && (e.Activa || esAdministrador)));
             }
 
             if (!string.IsNullOrWhiteSpace(estado))
@@ -145,6 +146,7 @@ namespace Obligatorio.Api.Repository
                         Id = f.Id,
                         Url = f.Url,
                         Verificada = f.Verificada,
+                        UsuarioId = f.UsuarioId,
                         Autor = f.Usuario!.Nombre,
                         FechaRegistro = f.FechaRegistro,
                         Latitud = f.Latitud,
@@ -214,6 +216,16 @@ namespace Obligatorio.Api.Repository
             return await _context.Reportes
                 .Where(r => r.ReportePrincipalId == reporteId)
                 .Select(r => r.Id)
+                .ToListAsync();
+        }
+
+        public async Task<List<Reporte>> GetReportesDuplicadosAsync(int reporteId)
+        {
+            return await _context.Reportes
+                .Include(r => r.Historial)
+                .Include(r => r.Recursos)
+                    .ThenInclude(rec => rec.Recurso)
+                .Where(r => r.ReportePrincipalId == reporteId)
                 .ToListAsync();
         }
 

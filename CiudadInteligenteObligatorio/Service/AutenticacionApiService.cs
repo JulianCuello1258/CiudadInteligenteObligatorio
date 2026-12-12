@@ -15,7 +15,6 @@ namespace CiudadInteligenteObligatorio.Service
         }
 
         // POST api/auth/login. Devuelve null si el email o la contraseña son incorrectos.
-        // Si el usuario está inactivo la API responde 403 con el motivo (se muestra tal cual).
         // Si es Administrador, la respuesta viene con RequiereCodigo = true y sin token.
         public async Task<LoginRespuesta?> LoginAsync(LoginModel modelo)
         {
@@ -42,7 +41,7 @@ namespace CiudadInteligenteObligatorio.Service
             return true;
         }
 
-        // POST api/auth/verificar (FALTA en la API). Segundo paso del login del administrador:
+        // POST api/auth/verificar. Segundo paso del login del administrador:
         // valida el código de un solo uso que llegó al correo y devuelve el token.
         // Devuelve null si el código es incorrecto o venció.
         public async Task<LoginRespuesta?> VerificarCodigoAsync(VerificarCodigoModel modelo)

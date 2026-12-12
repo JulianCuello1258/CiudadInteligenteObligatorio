@@ -157,7 +157,7 @@
                                 <ValidationMessage For="@(() => solucion.Comentario)" />
 
                                 <label class="inst-label mt-3">Fotos del resultado (al menos una)</label>
-                                <AltaFotos OnCambio="FotosSolucionElegidas" />
+                                <AltaFotos OnCambio="FotosSolucionElegidas" MaxFotos="null" />
 
                                 <Confirmacion Visible="confirmandoSolucion"
                                               Mensaje="¿Marcar el reporte como Solucionado? Después ya no se puede editar, solo reabrir."
@@ -197,7 +197,7 @@
                                 <ValidationMessage For="@(() => avance.Descripcion)" />
 
                                 <label class="inst-label mt-3">Fotos (opcional)</label>
-                                <AltaFotos @key="claveFotos" OnCambio="FotosElegidas" />
+                                <AltaFotos @key="claveFotos" OnCambio="FotosElegidas" MaxFotos="null" />
 
                                 <div class="d-flex justify-content-end mt-3">
                                     <button type="submit" class="btn btn-primary btn-sm" disabled="@trabajando">

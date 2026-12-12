@@ -1,4 +1,4 @@
-using Obligatorio.Api.Models;
+﻿using Obligatorio.Api.Models;
 
 namespace Obligatorio.Api.Interfaces
 {
@@ -8,7 +8,6 @@ namespace Obligatorio.Api.Interfaces
         Task<Obra?> GetByIdAsync(int id);
         Task<Obra?> GetByIdConReportesAsync(int id);
         Task AddAsync(Obra obra);
-        Task AddAuditoriaAsync(RegistroAuditoria registro);
-        Task SaveChangesAsync();
+        Task UpdateAsync(Obra obra);
     }
 }

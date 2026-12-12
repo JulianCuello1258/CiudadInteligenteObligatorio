@@ -7,6 +7,7 @@
         public int Id { get; set; }
         public string Url { get; set; } = string.Empty;
         public bool Verificada { get; set; }
+        public int UsuarioId { get; set; }
         public string Autor { get; set; } = string.Empty;
         public DateTime FechaRegistro { get; set; }
         public double? Latitud { get; set; }

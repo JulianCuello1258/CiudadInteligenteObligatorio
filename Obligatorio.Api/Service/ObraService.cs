@@ -1,4 +1,4 @@
-using Obligatorio.Api.DTOs;
+﻿using Obligatorio.Api.DTOs;
 using Obligatorio.Api.Interfaces;
 using Obligatorio.Api.Models;
 
@@ -8,11 +8,16 @@ namespace Obligatorio.Api.Service
     {
         private readonly IObraRepository _repository;
         private readonly IReporteRepository _reporteRepository;
+        private readonly IAuditoriaRepository _auditoriaRepository;
 
-        public ObraService(IObraRepository repository, IReporteRepository reporteRepository)
+        public ObraService(
+            IObraRepository repository,
+            IReporteRepository reporteRepository,
+            IAuditoriaRepository auditoriaRepository)
         {
             _repository = repository;
             _reporteRepository = reporteRepository;
+            _auditoriaRepository = auditoriaRepository;
         }
 
         private static readonly List<string> Estados = new()
@@ -20,9 +25,9 @@ namespace Obligatorio.Api.Service
             "Planificada", "En ejecución", "Finalizada"
         };
 
-        private static ObraReadDto ToReadDto(Obra obra, bool incluirReportes)
+        private static ObraReadDto ToReadDto(Obra obra)
         {
-            var dto = new ObraReadDto
+            return new ObraReadDto
             {
                 Id = obra.Id,
                 Nombre = obra.Nombre,
@@ -32,76 +37,95 @@ namespace Obligatorio.Api.Service
                 Responsable = obra.Responsable,
                 Estado = obra.Estado
             };
+        }
 
-            if (incluirReportes)
+        private static ReporteReadDto ToReporteReadDto(Reporte reporte, string obra)
+        {
+            return new ReporteReadDto
             {
-                dto.Reportes = obra.Reportes
-                    .OrderByDescending(r => r.FechaRegistro)
-                    .Select(r => new ReporteReadDto
+                Id = reporte.Id,
+                CategoriaId = reporte.CategoriaId,
+                Categoria = reporte.Categoria?.Nombre ?? string.Empty,
+                TipoProblemaId = reporte.TipoProblemaId,
+                TipoProblema = reporte.TipoProblema?.Nombre ?? string.Empty,
+                Descripcion = reporte.Descripcion,
+                Direccion = reporte.Direccion,
+                Latitud = reporte.Latitud,
+                Longitud = reporte.Longitud,
+                Razon = reporte.Razon,
+                Prioridad = reporte.Prioridad,
+                Estado = reporte.Estado,
+                Reabierto = reporte.Reabierto,
+                MotivoRechazo = reporte.MotivoRechazo,
+                Autor = reporte.Autor?.Nombre ?? string.Empty,
+                AutorId = reporte.AutorId,
+                FechaRegistro = reporte.FechaRegistro,
+                FechaSolucion = reporte.FechaSolucion,
+                ResultadoEsperado = reporte.Resultado,
+                ReportePrincipalId = reporte.ReportePrincipalId,
+                ObraId = reporte.ObraId,
+                Obra = obra,
+                Recursos = reporte.Recursos
+                    .Where(rec => rec.Activa)
+                    .Select(rec => new RecursoAsignadoDto
                     {
-                        Id = r.Id,
-                        CategoriaId = r.CategoriaId,
-                        Categoria = r.Categoria?.Nombre ?? string.Empty,
-                        TipoProblemaId = r.TipoProblemaId,
-                        TipoProblema = r.TipoProblema?.Nombre ?? string.Empty,
-                        Descripcion = r.Descripcion,
-                        Direccion = r.Direccion,
-                        Latitud = r.Latitud,
-                        Longitud = r.Longitud,
-                        Razon = r.Razon,
-                        Prioridad = r.Prioridad,
-                        Estado = r.Estado,
-                        Reabierto = r.Reabierto,
-                        MotivoRechazo = r.MotivoRechazo,
-                        Autor = r.Autor?.Nombre ?? string.Empty,
-                        AutorId = r.AutorId,
-                        FechaRegistro = r.FechaRegistro,
-                        FechaSolucion = r.FechaSolucion,
-                        ResultadoEsperado = r.Resultado,
-                        ReportePrincipalId = r.ReportePrincipalId,
-                        ObraId = r.ObraId,
-                        Obra = obra.Nombre,
-                        Recursos = r.Recursos
-                            .Where(rec => rec.Activa)
-                            .Select(rec => new RecursoAsignadoDto
-                            {
-                                RecursoId = rec.RecursoId,
-                                Nombre = rec.Recurso?.Nombre ?? string.Empty,
-                                Tipo = rec.Recurso?.Tipo ?? string.Empty
-                            }).ToList(),
-                        Fotos = r.Fotos.Select(f => new FotoReadDto
-                        {
-                            Id = f.Id,
-                            Url = f.Url,
-                            Verificada = f.Verificada,
-                            Autor = f.Usuario?.Nombre ?? string.Empty,
-                            FechaRegistro = f.FechaRegistro,
-                            Latitud = f.Latitud,
-                            Longitud = f.Longitud
-                        }).ToList()
-                    }).ToList();
-            }
+                        RecursoId = rec.RecursoId,
+                        Nombre = rec.Recurso?.Nombre ?? string.Empty,
+                        Tipo = rec.Recurso?.Tipo ?? string.Empty
+                    }).ToList(),
+                Fotos = reporte.Fotos.Select(f => new FotoReadDto
+                {
+                    Id = f.Id,
+                    Url = f.Url,
+                    Verificada = f.Verificada,
+                    UsuarioId = f.UsuarioId,
+                    Autor = f.Usuario?.Nombre ?? string.Empty,
+                    FechaRegistro = f.FechaRegistro,
+                    Latitud = f.Latitud,
+                    Longitud = f.Longitud
+                }).ToList()
+            };
+        }
 
-            return dto;
+        private static Obra ToEntity(ObraCreateDto dto)
+        {
+            return new Obra
+            {
+                Nombre = dto.Nombre.Trim(),
+                Ubicacion = dto.Ubicacion.Trim(),
+                FechaInicio = dto.FechaInicio,
+                FinEstimado = dto.FinEstimado,
+                Responsable = dto.Responsable.Trim(),
+                Estado = dto.Estado.Trim()
+            };
         }
 
         public async Task<List<ObraReadDto>> GetAllAsync()
         {
             var obras = await _repository.GetAllAsync();
-            return obras.Select(o => ToReadDto(o, incluirReportes: false)).ToList();
+
+            return obras.Select(o => ToReadDto(o)).ToList();
         }
 
         public async Task<ObraReadDto> GetByIdAsync(int id)
         {
-            ValidarId(id, "El ID de la obra no es válido.");
+            ValidarId(id);
 
             var obra = await _repository.GetByIdConReportesAsync(id);
+
             if (obra == null)
             {
                 throw new KeyNotFoundException($"No se encontró la obra con ID {id}.");
             }
 
-            return ToReadDto(obra, incluirReportes: true);
+            var dto = ToReadDto(obra);
+
+            dto.Reportes = obra.Reportes
+                .OrderByDescending(r => r.FechaRegistro)
+                .Select(r => ToReporteReadDto(r, obra.Nombre))
+                .ToList();
+
+            return dto;
         }
 
         public async Task<ObraReadDto> CreateAsync(ObraCreateDto dto, int usuarioActualId)
@@ -120,37 +144,26 @@ namespace Obligatorio.Api.Service
                 dto.FinEstimado
             );
 
-            var obra = new Obra
-            {
-                Nombre = dto.Nombre.Trim(),
-                Ubicacion = dto.Ubicacion.Trim(),
-                FechaInicio = dto.FechaInicio,
-                FinEstimado = dto.FinEstimado,
-                Responsable = dto.Responsable.Trim(),
-                Estado = dto.Estado.Trim()
-            };
+            var obra = ToEntity(dto);
 
             await _repository.AddAsync(obra);
 
-            if (usuarioActualId > 0)
+            await _auditoriaRepository.AddAsync(new RegistroAuditoria
             {
-                await _repository.AddAuditoriaAsync(new RegistroAuditoria
-                {
-                    UsuarioId = usuarioActualId,
-                    Cosa = "Obra",
-                    CosaId = obra.Id,
-                    Accion = "Creación",
-                    ValorAnterior = string.Empty,
-                    ValorNuevo = $"{obra.Nombre} ({obra.Estado})"
-                });
-            }
+                UsuarioId = usuarioActualId,
+                Cosa = "Obra",
+                CosaId = obra.Id,
+                Accion = "Creación",
+                ValorAnterior = string.Empty,
+                ValorNuevo = $"{obra.Nombre} ({obra.Estado})"
+            });
 
-            return ToReadDto(obra, incluirReportes: false);
+            return ToReadDto(obra);
         }
 
         public async Task UpdateAsync(int id, ObraUpdateDto dto, int usuarioActualId)
         {
-            ValidarId(id, "El ID de la obra no es válido.");
+            ValidarId(id);
 
             if (dto == null)
             {
@@ -167,6 +180,7 @@ namespace Obligatorio.Api.Service
             );
 
             var obra = await _repository.GetByIdAsync(id);
+
             if (obra == null)
             {
                 throw new KeyNotFoundException($"No se encontró la obra con ID {id}.");
@@ -182,11 +196,11 @@ namespace Obligatorio.Api.Service
             obra.Responsable = dto.Responsable.Trim();
             obra.Estado = nuevoEstado;
 
-            await _repository.SaveChangesAsync();
+            await _repository.UpdateAsync(obra);
 
-            if (usuarioActualId > 0 && estadoAnterior != nuevoEstado)
+            if (estadoAnterior != nuevoEstado)
             {
-                await _repository.AddAuditoriaAsync(new RegistroAuditoria
+                await _auditoriaRepository.AddAsync(new RegistroAuditoria
                 {
                     UsuarioId = usuarioActualId,
                     Cosa = "Obra",
@@ -200,16 +214,22 @@ namespace Obligatorio.Api.Service
 
         public async Task VincularReporteAsync(int obraId, int reporteId, int usuarioActualId)
         {
-            ValidarId(obraId, "El ID de la obra no es válido.");
-            ValidarId(reporteId, "El ID del reporte no es válido.");
+            ValidarId(obraId);
+
+            if (reporteId < 1)
+            {
+                throw new ArgumentException("El ID del reporte no es válido.");
+            }
 
             var obra = await _repository.GetByIdAsync(obraId);
+
             if (obra == null)
             {
                 throw new KeyNotFoundException($"No se encontró la obra con ID {obraId}.");
             }
 
             var reporte = await _reporteRepository.GetByIdAsync(reporteId);
+
             if (reporte == null)
             {
                 throw new KeyNotFoundException($"No se encontró el reporte con ID {reporteId}.");
@@ -222,7 +242,7 @@ namespace Obligatorio.Api.Service
 
             if (reporte.ReportePrincipalId.HasValue)
             {
-                throw new InvalidOperationException($"El reporte #{reporte.Id} es duplicado del #{reporte.ReportePrincipalId}: vinculá el reporte principal.");
+                throw new InvalidOperationException($"El reporte #{reporte.Id} es duplicado del #{reporte.ReportePrincipalId}: vincula el reporte principal.");
             }
 
             if (reporte.ObraId == obraId)
@@ -231,6 +251,7 @@ namespace Obligatorio.Api.Service
             }
 
             reporte.ObraId = obraId;
+
             reporte.Historial.Add(new HistorialReporte
             {
                 UsuarioId = usuarioActualId,
@@ -240,27 +261,25 @@ namespace Obligatorio.Api.Service
                 Descripcion = $"Vinculado a la obra '{obra.Nombre}' (#{obra.Id})."
             });
 
-            await _repository.SaveChangesAsync();
+            await _reporteRepository.UpdateAsync(reporte);
 
-            if (usuarioActualId > 0)
+            await _auditoriaRepository.AddAsync(new RegistroAuditoria
             {
-                await _repository.AddAuditoriaAsync(new RegistroAuditoria
-                {
-                    UsuarioId = usuarioActualId,
-                    Cosa = "Obra",
-                    CosaId = obra.Id,
-                    Accion = "Vincular reporte",
-                    ValorAnterior = string.Empty,
-                    ValorNuevo = $"Reporte #{reporte.Id}"
-                });
-            }
+                UsuarioId = usuarioActualId,
+                Cosa = "Obra",
+                CosaId = obra.Id,
+                Accion = "Vincular reporte",
+                ValorAnterior = string.Empty,
+                ValorNuevo = $"Reporte #{reporte.Id}"
+            });
         }
 
-        private static void ValidarId(int id, string mensaje)
+        private static void ValidarId(int id)
         {
             if (id < 1)
             {
-                throw new ArgumentException(mensaje);
+                throw new ArgumentException(
+                    "El ID de la obra no es válido.");
             }
         }
 

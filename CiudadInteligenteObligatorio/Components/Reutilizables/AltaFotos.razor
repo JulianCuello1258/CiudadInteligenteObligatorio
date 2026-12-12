@@ -1,10 +1,11 @@
 ﻿@* Selector de fotos con validación (cantidad y tamaño).
    En el celular deja elegir entre sacar una foto con la cámara o elegirla de la galería.
-   Se acepta cualquier formato de imagen, hasta 5 fotos de 5 MB cada una.
+   Se acepta cualquier formato de imagen, de 5 MB cada una.
+   Por defecto hasta 5 fotos; con MaxFotos="null" no hay límite de cantidad (avances, informes y solución).
    No sube nada: le pasa a la página la lista de archivos válidos con OnCambio. *@
 
 <InputFile OnChange="Seleccionar" multiple accept="image/*" class="form-control" />
-<div class="inst-help">Saca una foto con la cámara o elígela de la galería. Hasta @MaxFotos fotos de máximo @(MaxTamanio / 1024 / 1024) MB cada una. Quedan "sin verificar" hasta que las revise un administrador.</div>
+<div class="inst-help">Saca una foto con la cámara o elígela de la galería. @(MaxFotos.HasValue ? $"Hasta {MaxFotos} fotos" : "Fotos") de máximo @(MaxTamanio / 1024 / 1024) MB cada una. Quedan "sin verificar" hasta que las revise un administrador.</div>
 
 @if (error != null)
 {
@@ -23,7 +24,7 @@
 
 @code {
     [Parameter]
-    public int MaxFotos { get; set; } = 5;
+    public int? MaxFotos { get; set; } = 5;
 
     [Parameter]
     public long MaxTamanio { get; set; } = 5 * 1024 * 1024; // 5 MB
@@ -39,14 +40,14 @@
         error = null;
         archivos.Clear();
 
-        if (e.FileCount > MaxFotos)
+        if (MaxFotos.HasValue && e.FileCount > MaxFotos.Value)
         {
             error = $"Solo se permiten hasta {MaxFotos} fotos.";
             await OnCambio.InvokeAsync(new List<IBrowserFile>());
             return;
         }
 
-        foreach (var archivo in e.GetMultipleFiles(MaxFotos))
+        foreach (var archivo in e.GetMultipleFiles(MaxFotos ?? e.FileCount))
         {
             // Algunos celulares no mandan el tipo (ej: fotos HEIC): se aceptan igual
             if (!string.IsNullOrEmpty(archivo.ContentType) && !archivo.ContentType.StartsWith("image/"))

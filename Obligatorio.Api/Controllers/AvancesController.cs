@@ -1,8 +1,9 @@
-using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Obligatorio.Api.DTOs;
 using Obligatorio.Api.Interfaces;
+using Obligatorio.Api.Service;
+using System.Security.Claims;
 
 namespace Obligatorio.Api.Controllers
 {
@@ -12,10 +13,12 @@ namespace Obligatorio.Api.Controllers
     public class AvancesController : ControllerBase
     {
         private readonly IAvanceService _service;
+        private readonly UploadthingService _uploadService;
 
-        public AvancesController(IAvanceService service)
+        public AvancesController(IAvanceService service, UploadthingService uploadService)
         {
             _service = service;
+            _uploadService = uploadService;
         }
 
         private int UsuarioActualId
@@ -29,6 +32,7 @@ namespace Obligatorio.Api.Controllers
 
         [HttpPost]
         [Consumes("multipart/form-data")]
+        [DisableRequestSizeLimit]
         public async Task<ActionResult<AvanceReadDto>> Post(
             int reporteId,
             [FromForm] AvanceCreateDto dto,
@@ -36,7 +40,50 @@ namespace Obligatorio.Api.Controllers
         {
             try
             {
-                var avance = await _service.AgregarAsync(reporteId, UsuarioActualId, dto, fotos);
+                await _service.ValidarAvanceAsync(reporteId, UsuarioActualId, dto, fotos?.Count ?? 0);
+
+                var archivos = fotos ?? new List<IFormFile>();
+
+                foreach (var file in archivos)
+                {
+                    if (file.Length == 0)
+                    {
+                        return BadRequest($"{file.FileName}: la imagen está vacía.");
+                    }
+
+                    if (file.Length > ReporteService.MaxTamanioFoto)
+                    {
+                        return BadRequest(
+                            $"{file.FileName}: la imagen no puede superar los 5 MB.");
+                    }
+
+                    if (!string.IsNullOrEmpty(file.ContentType) && !file.ContentType.StartsWith("image/"))
+                    {
+                        return BadRequest(
+                            $"{file.FileName}: solo se permiten imágenes.");
+                    }
+                }
+
+                var subidas = new List<(string Url, string Key)>();
+
+                foreach (var file in archivos)
+                {
+                    using var stream = file.OpenReadStream();
+
+                    var tipo = string.IsNullOrEmpty(file.ContentType) ? "application/octet-stream" : file.ContentType;
+
+                    var resultado = await _uploadService.UploadAsync(
+                        stream,
+                        file.FileName,
+                        tipo,
+                        file.Length
+                    );
+
+                    subidas.Add(resultado);
+                }
+
+                var avance = await _service.AgregarAsync(reporteId, UsuarioActualId, dto, subidas);
+
                 return Ok(avance);
             }
             catch (ArgumentException ex)

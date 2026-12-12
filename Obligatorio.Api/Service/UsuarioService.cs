@@ -9,13 +9,16 @@ namespace Obligatorio.Api.Service
     {
         private readonly IUsuarioRepository _repository;
         private readonly IPasswordHasher<Usuario> _passwordHasher;
+        private readonly IAuditoriaRepository _auditoriaRepository;
 
         public UsuarioService(
             IUsuarioRepository repository,
-            IPasswordHasher<Usuario> passwordHasher)
+            IPasswordHasher<Usuario> passwordHasher,
+            IAuditoriaRepository auditoriaRepository)
         {
             _repository = repository;
             _passwordHasher = passwordHasher;
+            _auditoriaRepository = auditoriaRepository;
         }
 
         private static readonly List<string> Roles = new()
@@ -88,7 +91,7 @@ namespace Obligatorio.Api.Service
 
 
 
-        public async Task<UsuarioReadDto> CreateAsync(UsuarioCreateDto dto)
+        public async Task<UsuarioReadDto> CreateAsync(UsuarioCreateDto dto, int usuarioActualId)
         {
             if (dto == null)
             {
@@ -135,12 +138,22 @@ namespace Obligatorio.Api.Service
 
             await _repository.AddAsync(usuario);
 
+            await _auditoriaRepository.AddAsync(new RegistroAuditoria
+            {
+                UsuarioId = usuarioActualId,
+                Cosa = "Usuario",
+                CosaId = usuario.Id,
+                Accion = "Creación",
+                ValorAnterior = string.Empty,
+                ValorNuevo = $"{usuario.Nombre} ({usuario.Rol})"
+            });
+
             return ToReadDto(usuario);
         }
 
 
 
-        public async Task UpdateAsync(int id, UsuarioUpdateDto dto)
+        public async Task UpdateAsync(int id, UsuarioUpdateDto dto, int usuarioActualId)
         {
             ValidarId(id);
 
@@ -172,6 +185,9 @@ namespace Obligatorio.Api.Service
                 }
             }
 
+            var rolAnterior = usuario.Rol;
+            var activoAnterior = usuario.Activo;
+
             usuario.Nombre = dto.Nombre.Trim();
             usuario.Rol = dto.Rol.Trim();
             usuario.Area = dto.Area?.Trim() ?? string.Empty;
@@ -179,6 +195,32 @@ namespace Obligatorio.Api.Service
             usuario.Activo = dto.Activo;
 
             await _repository.UpdateAsync(usuario);
+
+            if (rolAnterior != usuario.Rol)
+            {
+                await _auditoriaRepository.AddAsync(new RegistroAuditoria
+                {
+                    UsuarioId = usuarioActualId,
+                    Cosa = "Usuario",
+                    CosaId = usuario.Id,
+                    Accion = "Cambio de rol",
+                    ValorAnterior = rolAnterior,
+                    ValorNuevo = usuario.Rol
+                });
+            }
+
+            if (activoAnterior != usuario.Activo)
+            {
+                await _auditoriaRepository.AddAsync(new RegistroAuditoria
+                {
+                    UsuarioId = usuarioActualId,
+                    Cosa = "Usuario",
+                    CosaId = usuario.Id,
+                    Accion = usuario.Activo ? "Activación" : "Desactivación",
+                    ValorAnterior = activoAnterior ? "Activo" : "Inactivo",
+                    ValorNuevo = usuario.Activo ? "Activo" : "Inactivo"
+                });
+            }
         }
 
 

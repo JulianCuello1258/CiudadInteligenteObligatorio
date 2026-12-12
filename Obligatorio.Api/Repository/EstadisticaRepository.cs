@@ -1,7 +1,8 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Obligatorio.Api.Data;
 using Obligatorio.Api.DTOs;
 using Obligatorio.Api.Interfaces;
+using Obligatorio.Api.Models;
 
 namespace Obligatorio.Api.Repository
 {
@@ -16,7 +17,7 @@ namespace Obligatorio.Api.Repository
 
         public async Task<EstadisticasDto> ObtenerAsync(DateOnly? fechaDesde, DateOnly? fechaHasta)
         {
-            var query = _context.Reportes.AsNoTracking();
+            IQueryable<Reporte> query = _context.Reportes.AsNoTracking();
 
             if (fechaDesde.HasValue)
             {

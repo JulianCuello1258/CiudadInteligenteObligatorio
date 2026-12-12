@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Obligatorio.Api.Data;
 using Obligatorio.Api.Interfaces;
 using Obligatorio.Api.Models;
@@ -50,16 +50,11 @@ namespace Obligatorio.Api.Repository
         public async Task AddAsync(Obra obra)
         {
             await _context.Obras.AddAsync(obra);
+
             await _context.SaveChangesAsync();
         }
 
-        public async Task AddAuditoriaAsync(RegistroAuditoria registro)
-        {
-            await _context.Auditoria.AddAsync(registro);
-            await _context.SaveChangesAsync();
-        }
-
-        public async Task SaveChangesAsync()
+        public async Task UpdateAsync(Obra obra)
         {
             await _context.SaveChangesAsync();
         }

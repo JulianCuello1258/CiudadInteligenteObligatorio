@@ -2,7 +2,7 @@
 
 namespace CiudadInteligenteObligatorio.Service
 {
-    // Estadísticas para el administrador. El endpoint FALTA en la API.
+    // Estadísticas para el administrador.
     public class EstadisticaApiService : ApiBase
     {
         public EstadisticaApiService(HttpClient http, SesionUsuario sesion) : base(http, sesion)
