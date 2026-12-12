@@ -7,7 +7,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-var url = new Uri("https://localhost:7001/"); // Cambiar al puerto de la api
+// La dirección de la API se configura en appsettings.json ("ApiUrl")
+var apiUrl = builder.Configuration["ApiUrl"]
+    ?? throw new InvalidOperationException("No se configuró ApiUrl");
+
+var url = new Uri(apiUrl);
 
 builder.Services.AddHttpClient<ReporteApiService>(client => client.BaseAddress = url);
 builder.Services.AddHttpClient<UsuarioApiService>(client => client.BaseAddress = url);

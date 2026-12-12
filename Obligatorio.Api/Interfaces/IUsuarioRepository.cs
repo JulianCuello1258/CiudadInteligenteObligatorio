@@ -12,6 +12,7 @@ namespace Obligatorio.Api.Interfaces
         Task<bool> EmailExisteAsync(string email);
         Task UpdateAsync(Usuario usuario);
         Task<bool> LiderReporteAsync(int usuarioId);
+        Task<bool> AsignadoReporteEnCursoAsync(int usuarioId);
         Task<List<CodigoVerificacion>> GetCodigosSinUsarAsync(int usuarioId);
         Task AddCodigoAsync(CodigoVerificacion codigo);
         Task<CodigoVerificacion?> GetCodigoActivoAsync(int usuarioId, string codigo);

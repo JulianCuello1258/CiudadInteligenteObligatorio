@@ -185,6 +185,18 @@ namespace Obligatorio.Api.Service
                 }
             }
 
+            // Un empleado con reportes en curso no puede dejar de ser empleado: primero hay que reasignar sus tareas
+            if (usuario.Rol == "Empleado" && dto.Rol.Trim() != "Empleado")
+            {
+                var tieneTareas = await _repository.AsignadoReporteEnCursoAsync(id);
+
+                if (tieneTareas)
+                {
+                    throw new InvalidOperationException(
+                        "No se puede cambiar el rol de un empleado asignado a reportes en curso. Primero quítalo de esas asignaciones.");
+                }
+            }
+
             var rolAnterior = usuario.Rol;
             var activoAnterior = usuario.Activo;
 

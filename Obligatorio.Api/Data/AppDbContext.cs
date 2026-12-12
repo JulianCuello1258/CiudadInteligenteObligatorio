@@ -52,6 +52,25 @@ namespace Obligatorio.Api.Data
                 new TipoProblema { Id = 14, Nombre = "Señal de tránsito dañada", CategoriaId = 7 }
             );
 
+            // Índices para que las búsquedas y listados de reportes respondan rápido (hasta 10.000 reportes).
+            // Un longtext no se puede indexar en MySQL, por eso Estado y Prioridad llevan largo máximo.
+            modelBuilder.Entity<Reporte>()
+                .Property(r => r.Estado)
+                .HasMaxLength(30);
+
+            modelBuilder.Entity<Reporte>()
+                .Property(r => r.Prioridad)
+                .HasMaxLength(10);
+
+            modelBuilder.Entity<Reporte>()
+                .HasIndex(r => r.Estado);
+
+            modelBuilder.Entity<Reporte>()
+                .HasIndex(r => r.Prioridad);
+
+            modelBuilder.Entity<Reporte>()
+                .HasIndex(r => r.FechaRegistro);
+
             modelBuilder.Entity<Usuario>()
                 .HasIndex(u => u.Email)
                 .IsUnique();
@@ -64,7 +83,18 @@ namespace Obligatorio.Api.Data
                 .Property(u => u.Rol)
                 .HasMaxLength(30);
 
+            // Usuarios de prueba. Contraseña del ciudadano de prueba: Ciudadano123
             modelBuilder.Entity<Usuario>().HasData(
+                new Usuario
+                {
+                    Id = 1,
+                    Nombre = "Ciudadano Prueba",
+                    Email = "ciudadano@prueba.com",
+                    PasswordHash = "AQAAAAIAAYagAAAAEKNrZBgwfZC10oQL85xP15VuMW7DoSPp+fO4SPOroCQlSRo4v2DCgQaejnZH3iyuCA==",
+                    Rol = "Ciudadano",
+                    Activo = true,
+                    FechaRegistro = new DateTime(2026, 1, 1)
+                },
                 new Usuario
                 {
                     Id = 6,

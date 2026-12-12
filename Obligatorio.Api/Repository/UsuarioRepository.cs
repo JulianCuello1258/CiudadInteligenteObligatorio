@@ -64,6 +64,15 @@ namespace Obligatorio.Api.Repository
                     (r.Estado == "Reportado" || r.Estado == "En proceso")));
         }
 
+        public async Task<bool> AsignadoReporteEnCursoAsync(int usuarioId)
+        {
+            return await _context.AsignacionesEmpleado.AnyAsync(a =>
+                a.EmpleadoId == usuarioId &&
+                a.Activa &&
+                _context.Reportes.Any(r => r.Id == a.ReporteId &&
+                    (r.Estado == "Reportado" || r.Estado == "En proceso")));
+        }
+
         public async Task<List<CodigoVerificacion>> GetCodigosSinUsarAsync(int usuarioId)
         {
             return await _context.CodigosVerificacion
