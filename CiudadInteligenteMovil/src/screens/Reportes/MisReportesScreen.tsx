@@ -1,6 +1,6 @@
 // Mis Reportes (Pages/Reportes/MisReportes.razor)
 // Los reportes que hizo el usuario logueado (filtro autorId de la API), paginados.
-import { ScrollView, Text, View } from "react-native";
+import { FlatList, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { ReporteCard, RequiereRol } from "../../components";
 import { Pendientes } from "../../components/Pendientes";
@@ -21,35 +21,46 @@ function ListaMisReportes() {
   const router = useRouter();
   const { busqueda, cargando, error, recargar, cambiarPagina } = useMisReportes();
 
+  const items = cargando || error || !busqueda ? [] : busqueda.items;
+
+  // FlatList para listas que pueden crecer (React Native Essentials: renderiza solo lo visible)
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <View style={listaStyles.encabezado}>
-        <Text style={styles.kicker}>Mis reportes</Text>
-        <Text style={styles.title}>Mis Reportes</Text>
-        <Text style={styles.sub}>Mira en qué estado están tus reportes y las respuestas que recibiste.</Text>
-      </View>
-      <Button title="Nuevo Reporte" onPress={() => router.push("/nuevo-reporte")} />
+    <FlatList
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      data={items}
+      keyExtractor={(r) => String(r.id)}
+      ListHeaderComponent={
+        <View style={styles.listaCabecera}>
+          <View style={listaStyles.encabezado}>
+            <Text style={styles.kicker}>Mis reportes</Text>
+            <Text style={styles.title}>Mis Reportes</Text>
+            <Text style={styles.sub}>Mira en qué estado están tus reportes y las respuestas que recibiste.</Text>
+          </View>
+          <Button title="Nuevo Reporte" onPress={() => router.push("/nuevo-reporte")} />
 
-      {/* Reportes guardados sin conexión que Aún no llegaron a la API */}
-      <Pendientes soloReportes />
+          {/* Reportes guardados sin conexión que aún no llegaron a la API */}
+          <Pendientes soloReportes />
 
-      {cargando ? (
-        <Cargando texto="Cargando tus reportes..." />
-      ) : error ? (
-        <Aviso texto={error} onReintentar={() => void recargar()} />
-      ) : !busqueda || busqueda.items.length === 0 ? (
-        <Vacio titulo="Aún no creaste ningún reporte.">
-          <Button title="Crear mi primer reporte" onPress={() => router.push("/nuevo-reporte")} />
-        </Vacio>
-      ) : (
-        <>
-          <ResumenPagina prefijo="Tienes" total={busqueda.total} pagina={busqueda.pagina} totalPaginas={busqueda.totalPaginas} />
-          {busqueda.items.map((r) => (
-            <ReporteCard key={r.id} reporte={r} onVerDetalle={(id) => router.push(`/reporte/${id}`)} />
-          ))}
+          {cargando ? (
+            <Cargando texto="Cargando tus reportes..." />
+          ) : error ? (
+            <Aviso texto={error} onReintentar={() => void recargar()} />
+          ) : !busqueda || busqueda.items.length === 0 ? (
+            <Vacio titulo="Aún no creaste ningún reporte.">
+              <Button title="Crear mi primer reporte" onPress={() => router.push("/nuevo-reporte")} />
+            </Vacio>
+          ) : (
+            <ResumenPagina prefijo="Tienes" total={busqueda.total} pagina={busqueda.pagina} totalPaginas={busqueda.totalPaginas} />
+          )}
+        </View>
+      }
+      renderItem={({ item: r }) => <ReporteCard reporte={r} onVerDetalle={(id) => router.push(`/reporte/${id}`)} />}
+      ListFooterComponent={
+        items.length > 0 && busqueda ? (
           <Paginador pagina={busqueda.pagina} totalPaginas={busqueda.totalPaginas} onCambiar={cambiarPagina} />
-        </>
-      )}
-    </ScrollView>
+        ) : undefined
+      }
+    />
   );
 }

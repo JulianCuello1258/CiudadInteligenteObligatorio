@@ -1,7 +1,7 @@
 // Reportes de la ciudad (Pages/Reportes/ListaReportes.razor)
 // Listado público con filtros, orden y paginación. No muestra datos personales
 // (el autor solo lo ve el administrador).
-import { ScrollView, Text, View } from "react-native";
+import { FlatList, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { ReporteCard, RequiereRol } from "../../components";
 import { Aviso, Button, Cargando, Paginador, styles, Vacio } from "../../components/ui";
@@ -25,32 +25,46 @@ function ListaReportes() {
   const r = useReportesCiudad();
   const { busqueda } = r;
 
+  const items = r.cargando || r.error || !busqueda ? [] : busqueda.items;
+
+  // FlatList para listas que pueden crecer (React Native Essentials: renderiza solo lo visible)
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <View style={listaStyles.encabezado}>
-        <Text style={styles.kicker}>Reportes públicos</Text>
-        <Text style={styles.title}>Reportes de la ciudad</Text>
-        <Text style={styles.sub}>Lo que reportaron los vecinos. No mostramos datos personales.</Text>
-      </View>
-      {tieneRol("Ciudadano", "Empleado") ? <Button title="Nuevo Reporte" onPress={() => router.push("/nuevo-reporte")} /> : null}
+    <FlatList
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+      data={items}
+      keyExtractor={(rep) => String(rep.id)}
+      ListHeaderComponent={
+        <View style={styles.listaCabecera}>
+          <View style={listaStyles.encabezado}>
+            <Text style={styles.kicker}>Reportes públicos</Text>
+            <Text style={styles.title}>Reportes de la ciudad</Text>
+            <Text style={styles.sub}>Lo que reportaron los vecinos. No mostramos datos personales.</Text>
+          </View>
+          {tieneRol("Ciudadano", "Empleado") ? <Button title="Nuevo Reporte" onPress={() => router.push("/nuevo-reporte")} /> : null}
 
-      <FiltrosReportes r={r} />
+          <FiltrosReportes r={r} />
 
-      {r.cargando ? (
-        <Cargando texto="Cargando reportes..." />
-      ) : r.error ? (
-        <Aviso texto={r.error} onReintentar={() => void r.recargar()} />
-      ) : !busqueda || busqueda.items.length === 0 ? (
-        <Vacio titulo="No hay reportes que coincidan con la búsqueda." />
-      ) : (
-        <>
-          <ResumenPagina prefijo="Total:" total={busqueda.total} pagina={busqueda.pagina} totalPaginas={busqueda.totalPaginas} />
-          {busqueda.items.map((rep) => (
-            <ReporteCard key={rep.id} reporte={rep} onVerDetalle={(id) => router.push(`/reporte/${id}`)} mostrarAutor={tieneRol("Administrador")} />
-          ))}
-          <Paginador pagina={busqueda.pagina} totalPaginas={busqueda.totalPaginas} onCambiar={r.cambiarPagina} />
-        </>
+          {r.cargando ? (
+            <Cargando texto="Cargando reportes..." />
+          ) : r.error ? (
+            <Aviso texto={r.error} onReintentar={() => void r.recargar()} />
+          ) : !busqueda || busqueda.items.length === 0 ? (
+            <Vacio titulo="No hay reportes que coincidan con la búsqueda." />
+          ) : (
+            <ResumenPagina prefijo="Total:" total={busqueda.total} pagina={busqueda.pagina} totalPaginas={busqueda.totalPaginas} />
+          )}
+        </View>
+      }
+      renderItem={({ item: rep }) => (
+        <ReporteCard reporte={rep} onVerDetalle={(id) => router.push(`/reporte/${id}`)} mostrarAutor={tieneRol("Administrador")} />
       )}
-    </ScrollView>
+      ListFooterComponent={
+        items.length > 0 && busqueda ? (
+          <Paginador pagina={busqueda.pagina} totalPaginas={busqueda.totalPaginas} onCambiar={r.cambiarPagina} />
+        ) : undefined
+      }
+    />
   );
 }
