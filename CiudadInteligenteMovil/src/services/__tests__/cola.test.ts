@@ -11,6 +11,12 @@ jest.mock("../index", () => ({
 }));
 
 const foto = (n: number) => ({ uri: `file:///foto${n}.jpg`, nombre: `foto${n}.jpg`, tipo: "image/jpeg" });
+// Al encolar, la foto se copia a la carpeta de documentos de la app (colaArchivos.ts)
+const copia = (n: number) => ({
+  nombre: `foto${n}.jpg`,
+  tipo: "image/jpeg",
+  uri: expect.stringMatching(new RegExp(`^file:///documentos/.+-foto${n}\\.jpg$`)),
+});
 const dto = {
   categoriaId: 1,
   tipoProblemaId: 2,
@@ -78,8 +84,8 @@ describe("sincronizar (envío con claves de idempotencia)", () => {
     expect(crear).toHaveBeenCalledTimes(1);
     expect(crear).toHaveBeenNthCalledWith(1, dto, "clave-1");
     expect(subirFotos).toHaveBeenCalledTimes(2);
-    expect(subirFotos).toHaveBeenNthCalledWith(1, 7, [foto(1)], "clave-1-foto-0");
-    expect(subirFotos).toHaveBeenNthCalledWith(2, 7, [foto(2)], "clave-1-foto-1");
+    expect(subirFotos).toHaveBeenNthCalledWith(1, 7, [copia(1)], "clave-1-foto-0");
+    expect(subirFotos).toHaveBeenNthCalledWith(2, 7, [copia(2)], "clave-1-foto-1");
     expect(await leerCola()).toEqual([]);
   });
 
@@ -87,7 +93,7 @@ describe("sincronizar (envío con claves de idempotencia)", () => {
     await encolarReporte(dto, [foto(2)], 7, "clave-1", 1);
     await sincronizar();
     expect(crear).not.toHaveBeenCalled();
-    expect(subirFotos).toHaveBeenCalledWith(7, [foto(2)], "clave-1-foto-1");
+    expect(subirFotos).toHaveBeenCalledWith(7, [copia(2)], "clave-1-foto-1");
   });
 
   it("los avances se envían al reporte de origen con su clave", async () => {

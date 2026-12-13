@@ -2,6 +2,7 @@
 import { reparacionApi, reporteApi } from "./index";
 import { Pendiente } from "./colaTipos";
 import { actualizar } from "./colaAlmacen";
+import { borrarFotos } from "./colaArchivos";
 
 // El id de cada pendiente es también su clave de idempotencia (X-Idempotency-Key):
 // si un envío llegó a la API pero se perdió la respuesta, el reintento no crea un duplicado.
@@ -20,6 +21,7 @@ export async function enviar(item: Pendiente) {
     while (item.fotos.length > 0) {
       const n = item.fotosSubidas ?? 0;
       await reporteApi.subirFotos(item.reporteId, [item.fotos[0]], claveFoto(item.id, n));
+      borrarFotos([item.fotos[0]]);
       item.fotos = item.fotos.slice(1);
       item.fotosSubidas = n + 1;
       await actualizar(item);

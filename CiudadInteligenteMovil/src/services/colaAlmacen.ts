@@ -1,6 +1,7 @@
 // Estado en memoria de la cola y su persistencia en AsyncStorage (una cola por usuario).
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { EstadoCola, Pendiente } from "./colaTipos";
+import { borrarFotos } from "./colaArchivos";
 
 let usuario: number | null = null;
 let estado: EstadoCola = { pendientes: [], sincronizando: false, mensaje: null, ultimaSincronizacion: null };
@@ -66,6 +67,9 @@ export async function reintentar(id: string) {
   await guardarCola((await leerCola()).map((p) => (p.id === id ? { ...p, intentos: 0 } : p)));
 }
 
+// Quita el pendiente y borra las copias de sus fotos (ya subidas o descartadas)
 export async function descartar(id: string) {
-  await guardarCola((await leerCola()).filter((p) => p.id !== id));
+  const cola = await leerCola();
+  borrarFotos(cola.find((p) => p.id === id)?.fotos ?? []);
+  await guardarCola(cola.filter((p) => p.id !== id));
 }
