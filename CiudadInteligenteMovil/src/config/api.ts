@@ -16,14 +16,18 @@ export function getApiUrlAutomatica(): string | null {
 }
 
 // Si se guardó una dirección a mano en "Dirección de la API", se usa esa;
-// si no, la automática.
+// si no, la automática. En la app publicada solo se aceptan direcciones https://
+// (Seguridad en APIs Móviles, lámina 6): las http:// se descartan.
 export async function getApiUrl() {
-  return (
-    (await AsyncStorage.getItem(CLAVE_URL)) ||
-    getApiUrlAutomatica() ||
-    process.env.EXPO_PUBLIC_API_URL ||
-    `http://192.168.1.10:${PUERTO_API}`
-  ).replace(/\/$/, "");
+  const candidatas = [
+    await AsyncStorage.getItem(CLAVE_URL),
+    getApiUrlAutomatica(),
+    process.env.EXPO_PUBLIC_API_URL,
+    `http://192.168.1.10:${PUERTO_API}`,
+  ];
+  const url = candidatas.find((u) => u && !errorUrlApi(u));
+  if (!url) throw new Error("No hay una dirección https:// configurada para la API.");
+  return url.replace(/\/$/, "");
 }
 
 export async function usaUrlManual() {

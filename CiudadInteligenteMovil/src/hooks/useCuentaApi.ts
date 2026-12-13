@@ -9,13 +9,14 @@ export function useCuentaApi() {
   const [error, setError] = useState<string | null>(null);
   const automatica = getApiUrlAutomatica();
 
+  // getApiUrl lanza un Error si no hay ninguna dirección válida: el campo queda vacío
   async function cargar() {
-    setUrl(await getApiUrl());
+    setUrl(await getApiUrl().catch(() => ""));
     setManual(await usaUrlManual());
   }
 
   useEffect(() => {
-    void Promise.all([getApiUrl(), usaUrlManual()]).then(([u, m]) => {
+    void Promise.all([getApiUrl().catch(() => ""), usaUrlManual()]).then(([u, m]) => {
       setUrl(u);
       setManual(m);
     });
