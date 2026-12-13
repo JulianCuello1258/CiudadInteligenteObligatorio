@@ -6,6 +6,7 @@ import { Text, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { FotoLocal } from "../../services/api";
 import { Button, styles } from "../ui";
+import { local } from "./FotoParaIA.styles";
 import { permisoCamara } from "../Reutilizables";
 
 export type FotoElegida = FotoLocal & { tamanio: number | null };
@@ -38,10 +39,10 @@ export function FotoParaIA({ onElegida, disabled = false }: { onElegida: (foto: 
   }
 
   return (
-    <View style={{ gap: 8 }}>
-      <View style={[styles.row, { flexWrap: "nowrap" }]}>
-        <Button title="📷 Cámara" variant="outline" disabled={disabled} onPress={() => elegir("camara")} style={{ flex: 1 }} />
-        <Button title="🖼 Galería" variant="outline" disabled={disabled} onPress={() => elegir("galeria")} style={{ flex: 1 }} />
+    <View style={local.contenedor}>
+      <View style={[styles.row, local.fila]}>
+        <Button title="📷 Cámara" variant="outline" disabled={disabled} onPress={() => elegir("camara")} style={local.boton} />
+        <Button title="🖼 Galería" variant="outline" disabled={disabled} onPress={() => elegir("galeria")} style={local.boton} />
       </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>

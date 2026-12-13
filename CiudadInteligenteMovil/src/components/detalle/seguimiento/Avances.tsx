@@ -17,7 +17,7 @@ export function Avances({ reporte }: { reporte: ReporteReadDto }) {
         const esInforme = a.tipo === "Informe";
         const esVieja = a.reemplazadoPorId != null;
         return (
-          <Item key={a.id} style={{ ...(esInforme ? local.informe : {}), ...(esVieja ? local.vieja : {}) }}>
+          <Item key={a.id} style={[esInforme && local.informe, esVieja && local.vieja]}>
             <View style={styles.row}>
               <Tag texto={esInforme ? "Informe de jornada" : "Avance"} tipo={esInforme ? "gold" : "info"} />
               {esInforme && (a.version > 1 || esVieja) ? <Tag texto={`Versión ${a.version}`} /> : null}
