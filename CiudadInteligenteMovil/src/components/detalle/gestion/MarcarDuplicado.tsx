@@ -1,5 +1,6 @@
 import React from "react";
 import { Text, TextInput, View } from "react-native";
+import { colors } from "../../../theme/theme";
 import { useMarcarDuplicado } from "../../../hooks/useMarcarDuplicado";
 import { Aviso, Button, styles } from "../../ui";
 import { confirmar } from "../..";
@@ -38,7 +39,7 @@ export function MarcarDuplicado({ reporte, onListo }: GestionProps) {
           value={buscadoId}
           onChangeText={setBuscadoId}
           placeholder="N° del reporte principal"
-          placeholderTextColor="#98a2b3"
+          placeholderTextColor={colors.placeholder}
           style={[styles.input, local.campo]}
         />
         <Button title={buscando ? "Buscando..." : "Buscar"} variant="outline" disabled={buscando} onPress={buscar} />

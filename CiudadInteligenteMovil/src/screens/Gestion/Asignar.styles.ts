@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, extra, radius } from "../../theme/theme";
+import { colors, radius } from "../../theme/theme";
 
 export const asignarStyles = StyleSheet.create({
   entre: { justifyContent: "space-between" },
@@ -19,5 +19,5 @@ export const asignarStyles = StyleSheet.create({
 // Colores de una opción elegida o no (valores dinámicos)
 export const colorOpcion = (elegido: boolean) => ({
   borderColor: elegido ? colors.navy : colors.border,
-  backgroundColor: elegido ? extra.infoBg : colors.surface,
+  backgroundColor: elegido ? colors.infoBg : colors.surface,
 });

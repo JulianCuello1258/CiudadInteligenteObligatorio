@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Text, TextInput } from "react-native";
+import { colors } from "../../../theme/theme";
 import { useAccionReporte } from "../../../hooks/useAccionReporte";
 import { Aviso, Button, styles } from "../../ui";
 import { Seccion } from "../Seccion";
@@ -41,7 +42,7 @@ export function Responder({ reporte, onListo }: GestionProps) {
         value={mensaje}
         onChangeText={setMensaje}
         placeholder="Ej: Recibimos tu reporte, el equipo de alumbrado pasa esta semana."
-        placeholderTextColor="#98a2b3"
+        placeholderTextColor={colors.placeholder}
         style={[styles.input, local.multilinea, !!errorCampo && local.conError]}
       />
       {errorCampo ? <Text style={styles.error}>{errorCampo}</Text> : null}

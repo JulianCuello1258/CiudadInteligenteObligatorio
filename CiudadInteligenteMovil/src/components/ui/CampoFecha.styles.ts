@@ -7,7 +7,7 @@ export const local = StyleSheet.create({
   boton: { flex: 1, flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   conError: { borderColor: colors.dangerText },
   texto: { fontSize: 16, color: colors.text },
-  placeholder: { color: "#98a2b3" },
+  placeholder: { color: colors.placeholder },
   limpiar: { padding: 8 },
   limpiarTexto: { color: colors.navy, fontWeight: "700" },
 });

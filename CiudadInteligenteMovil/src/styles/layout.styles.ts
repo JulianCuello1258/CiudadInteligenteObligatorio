@@ -10,7 +10,7 @@ export const layoutStyles = StyleSheet.create({
 
 export const encabezadoOpciones = {
   headerStyle: { backgroundColor: colors.navy },
-  headerTintColor: "#FFFFFF",
+  headerTintColor: colors.surface,
   headerTitleStyle: { fontWeight: "700" as const },
 };
 

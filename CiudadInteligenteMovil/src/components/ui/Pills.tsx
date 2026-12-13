@@ -8,7 +8,7 @@ import { local } from "./Pills.styles";
 
 // ---------- Etiquetas de estado / prioridad ----------
 export function EstadoPill({ estado }: { estado?: string | null }) {
-  const c = coloresEstado[slug(estado)] ?? ["#f1f2f4", "#52606d", "#d9dde3"];
+  const c = coloresEstado[slug(estado)] ?? [colors.neutralBg, colors.muted, colors.neutralBorder];
   return (
     <View style={[local.pill, { backgroundColor: c[0], borderColor: c[2] }]}>
       <Text style={[local.pillTexto, { color: c[1] }]}>{estado || "-"}</Text>
@@ -36,8 +36,8 @@ export function Tag({ texto, tipo = "info" }: { texto: string; tipo?: "ok" | "wa
   const c = {
     ok: [colors.successBg, colors.successText],
     warn: [colors.warnBg, colors.warnText],
-    gold: ["#fbf3df", "#7c5800"],
-    info: ["#eef3f9", colors.navy],
+    gold: [colors.goldBg, colors.warnText],
+    info: [colors.infoBg, colors.navy],
     danger: [colors.dangerBg, colors.dangerText],
   }[tipo];
   return (

@@ -46,7 +46,7 @@ export function Pastilla({ texto, tipo }: { texto: string; tipo: "disponible" | 
   const c =
     tipo === "disponible"
       ? [colors.successBg, colors.successText, colors.successBorder]
-      : ["#e8f4fb", "#075985", "#b6dbf0"];
+      : [colors.activoBg, colors.activoText, colors.activoBorder];
   return (
     <View
       style={[local.pastilla, { backgroundColor: c[0], borderColor: c[2] }]}

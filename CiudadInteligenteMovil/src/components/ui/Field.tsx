@@ -1,5 +1,6 @@
 import React from "react";
 import { Text, TextInput, TextInputProps, View } from "react-native";
+import { colors } from "../../theme/theme";
 import { styles } from "../../styles/globalStyles";
 import { local } from "./Field.styles";
 
@@ -16,7 +17,7 @@ export function Field({
       <Text style={styles.label}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
-        placeholderTextColor="#98a2b3"
+        placeholderTextColor={colors.placeholder}
         {...props}
         style={[styles.input, props.multiline && local.multilinea, !!error && local.conError, style]}
       />

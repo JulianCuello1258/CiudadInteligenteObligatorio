@@ -45,7 +45,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 8,
-    backgroundColor: "#e8eef5",
+    backgroundColor: colors.chipBg,
     minHeight: 48,
     justifyContent: "center",
   },

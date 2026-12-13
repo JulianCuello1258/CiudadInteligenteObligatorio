@@ -19,7 +19,7 @@ export const local = StyleSheet.create({
   sinWrap: { flexWrap: "nowrap" },
   nombre: { flex: 1 },
   cantidad: { minWidth: 32, textAlign: "right" },
-  pista: { width: "40%", height: 8, backgroundColor: "#eef2f6", borderRadius: 2, overflow: "hidden" },
+  pista: { width: "40%", height: 8, backgroundColor: colors.pista, borderRadius: 2, overflow: "hidden" },
   barra: { height: "100%", backgroundColor: colors.navy },
   avatar: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.navy, alignItems: "center", justifyContent: "center" },
   iniciales: { color: "white", fontSize: 12, fontWeight: "700" },

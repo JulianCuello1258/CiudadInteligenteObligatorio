@@ -1,9 +1,10 @@
 import { StyleSheet } from "react-native";
+import { colors } from "../../theme/theme";
 
 export const local = StyleSheet.create({
   contenedor: { gap: 14 },
   titulo: { marginTop: 8 },
-  verificado: { backgroundColor: "#eef3f9", borderColor: "#c6d7eb" },
+  verificado: { backgroundColor: colors.infoBg, borderColor: colors.infoBorder },
   final: { alignItems: "center" },
   centrado: { textAlign: "center" },
 });

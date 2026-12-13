@@ -21,7 +21,7 @@ export function Aviso({
     danger: [colors.dangerBg, colors.dangerText, colors.dangerBorder],
     success: [colors.successBg, colors.successText, colors.successBorder],
     warn: [colors.warnBg, colors.warnText, colors.warnBorder],
-    info: ["#eef3f9", colors.navy, "#c6d7eb"],
+    info: [colors.infoBg, colors.navy, colors.infoBorder],
   }[tipo];
   return (
     <View

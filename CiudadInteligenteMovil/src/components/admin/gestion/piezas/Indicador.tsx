@@ -7,9 +7,9 @@ import { local } from "./piezas.styles";
 type TipoStat = "normal" | "success" | "warn" | "danger" | "info";
 const bordeStat: Record<TipoStat, string> = {
   normal: colors.navy,
-  success: "#2f855a",
+  success: colors.successDot,
   warn: colors.gold,
-  danger: "#c0392b",
+  danger: colors.dangerDot,
   info: colors.sky,
 };
 

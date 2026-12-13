@@ -20,6 +20,23 @@ export const colors = {
   warnBg: "#fef9ec",
   warnText: "#7c5800",
   warnBorder: "#edd79a",
+  chipBg: "#e8eef5",
+  placeholder: "#98a2b3",
+  infoBg: "#eef3f9",
+  infoBorder: "#c6d7eb",
+  neutralBg: "#f1f2f4",
+  neutralBorder: "#d9dde3",
+  activoBg: "#e8f4fb",
+  activoText: "#075985",
+  activoBorder: "#b6dbf0",
+  asignadoBg: "#eef0fb",
+  asignadoText: "#3b3f9e",
+  asignadoBorder: "#cbd0f2",
+  dangerDot: "#c0392b",
+  successDot: "#2f855a",
+  goldBg: "#fbf3df",
+  pista: "#eef2f6",
+  bannerText: "#d6e2ef",
 };
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 };
@@ -27,13 +44,3 @@ export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 };
 export const radius = { sm: 4, md: 8, lg: 12, pill: 999 };
 
 export const fontSize = { xs: 11, sm: 12, base: 13, md: 15, lg: 18, xl: 24 };
-
-// Colores sueltos que se repiten en los controles.
-export const extra = {
-  chipBg: "#e8eef5",
-  placeholder: "#98a2b3",
-  infoBg: "#eef3f9",
-  infoBorder: "#c6d7eb",
-  neutralBg: "#f1f2f4",
-  neutralBorder: "#d9dde3",
-};
