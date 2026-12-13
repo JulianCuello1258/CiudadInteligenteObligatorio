@@ -37,7 +37,8 @@ export async function verificar(r: Response) {
       401: "Tu sesión expiró o no iniciaste sesión. Vuelve a entrar.",
       403: "No tienes permiso para hacer esto.",
       404: "No se encontró el dato.",
-      405: "La API Aún no tiene este endpoint.",
+      405: "La API aún no tiene este endpoint.",
+      429: "Hiciste muchos pedidos seguidos. Espera un minuto y prueba de nuevo.",
       500: "Error interno del servidor.",
     };
     mensaje = genericos[r.status] ?? `La API rechazó la operación (código ${r.status}).`;
