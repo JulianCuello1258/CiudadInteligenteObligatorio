@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFechaCopia } from "../hooks/useConexion";
 import { useColaSincronizacion } from "../hooks/useColaSincronizacion";
 import { local } from "./BarraConexion.styles";
-import { colors } from "../theme/theme";
+import { colors, hitSlop } from "../theme/theme";
 import { useSesion } from "../context/SesionContext";
 
 function fechaCorta(iso: string) {
@@ -35,7 +35,7 @@ export function BarraConexion() {
     >
       <Text style={local.texto}>{lineas.join(" ")}</Text>
       {conectado && cantidad > 0 && !sincronizando ? (
-        <Pressable onPress={sincronizar} style={local.boton}>
+        <Pressable hitSlop={hitSlop} onPress={sincronizar} accessibilityRole="button" style={local.boton}>
           <Text style={local.botonTexto}>Sincronizar ahora</Text>
         </Pressable>
       ) : null}

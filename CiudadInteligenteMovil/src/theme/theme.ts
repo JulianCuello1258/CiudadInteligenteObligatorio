@@ -5,6 +5,7 @@ export const colors = {
   blue: "#005ea5",
   sky: "#2b7bb9",
   gold: "#c49a2c",
+  goldText: "#8a6500", // dorado para texto chico: contraste 4.9:1 sobre el fondo (el gold da 2.4:1)
   bg: "#f4f6f9",
   surface: "#ffffff",
   surfaceAlt: "#f8fafc",
@@ -21,7 +22,7 @@ export const colors = {
   warnText: "#7c5800",
   warnBorder: "#edd79a",
   chipBg: "#e8eef5",
-  placeholder: "#98a2b3",
+  placeholder: "#667085", // 4.6:1 sobre el fondo (Mobile UX/UI: contraste mínimo 4.5:1)
   infoBg: "#eef3f9",
   infoBorder: "#c6d7eb",
   neutralBg: "#f1f2f4",
@@ -40,6 +41,9 @@ export const colors = {
   conexionConRed: "#8A5A00", // barra de cambios pendientes
   conexionSinRed: "#5B5B5B", // barra sin conexión
 };
+
+// Agranda el área táctil de enlaces y botones chicos hasta unos 48 dp (Mobile UX/UI, "Tacto, gestos y respuesta")
+export const hitSlop = { top: 12, bottom: 12, left: 12, right: 12 };
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 };
 

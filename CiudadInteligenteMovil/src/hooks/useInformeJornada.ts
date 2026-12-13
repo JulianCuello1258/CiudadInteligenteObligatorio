@@ -41,6 +41,13 @@ export function useInformeJornada(id: number, reemplaza: number | null) {
     else router.replace(`/tarea/${id}`);
   }
 
+  // "Cancelar" no descarta lo escrito sin preguntar (Mobile UX/UI: confirmar las acciones destructivas)
+  async function cancelar() {
+    const escrito = Object.entries(informe).some(([campo, v]) => campo !== "tipo" && typeof v === "string" && v.trim() !== "");
+    if ((escrito || fotos.length > 0) && !(await confirmar("Vas a perder lo que escribiste en el informe. ¿Salir igual?", "Salir"))) return;
+    volverATarea();
+  }
+
   async function pedirConfirmacion() {
     const e = validarAvance(informe);
     setErrores(e);
@@ -83,5 +90,5 @@ export function useInformeJornada(id: number, reemplaza: number | null) {
   const set = (campo: keyof AvanceCreateDto) => (t: string) => setInforme({ ...informe, [campo]: t });
   const errorCarga = carga.datos?.errorCarga ?? carga.error;
 
-  return { informe, set, errores, fotos, setFotos, enviando, error, cargando: carga.cargando, errorCarga, volverATarea, pedirConfirmacion };
+  return { informe, set, errores, fotos, setFotos, enviando, error, cargando: carga.cargando, errorCarga, volverATarea, cancelar, pedirConfirmacion };
 }

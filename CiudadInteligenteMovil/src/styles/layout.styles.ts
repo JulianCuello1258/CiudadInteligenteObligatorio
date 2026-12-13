@@ -17,7 +17,7 @@ export const encabezadoOpciones = {
 export const pestanasOpciones = {
   ...encabezadoOpciones,
   tabBarActiveTintColor: colors.navy,
-  tabBarLabelStyle: { fontSize: 10, fontWeight: "700" as const },
+  tabBarLabelStyle: { fontSize: 12, fontWeight: "700" as const },
 };
 
 export const opcionesSinEncabezado = { headerShown: false, contentStyle: { backgroundColor: colors.bg } };

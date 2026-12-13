@@ -8,7 +8,12 @@ import { layoutStyles, pestanasOpciones } from "../../src/styles/layout.styles";
 
 const icono = (emoji: string) =>
   function Icono() {
-    return <Text style={layoutStyles.icono}>{emoji}</Text>;
+    // El emoji es decorativo: el lector de pantalla lee la etiqueta de la pestaña
+    return (
+      <Text style={layoutStyles.icono} accessible={false} importantForAccessibility="no">
+        {emoji}
+      </Text>
+    );
   };
 
 export default function TabsLayout() {

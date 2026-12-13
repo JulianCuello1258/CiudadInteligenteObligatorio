@@ -7,7 +7,7 @@ export const styles = StyleSheet.create({
   content: { padding: 16, gap: 14, paddingBottom: 40 },
   // Cabecera de una FlatList: mismo espacio entre bloques que content
   listaCabecera: { gap: 14 },
-  kicker: { fontSize: 12, fontWeight: "700", color: colors.gold, textTransform: "uppercase", letterSpacing: 1 },
+  kicker: { fontSize: 12, fontWeight: "700", color: colors.goldText, textTransform: "uppercase", letterSpacing: 1 },
   title: { fontSize: 24, fontWeight: "700", color: colors.navy },
   h2: { fontSize: 18, fontWeight: "700", color: colors.navy },
   sub: { fontSize: 15, color: colors.muted, lineHeight: 21 },

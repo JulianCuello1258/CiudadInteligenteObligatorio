@@ -23,7 +23,7 @@ export const local = StyleSheet.create({
   barra: { height: "100%", backgroundColor: colors.navy },
   avatar: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.navy, alignItems: "center", justifyContent: "center" },
   iniciales: { color: "white", fontSize: 12, fontWeight: "700" },
-  radioFila: { flexWrap: "nowrap", gap: 6 },
+  radioFila: { flexWrap: "nowrap", gap: 6, minHeight: 48 }, // toda la fila es el área táctil de 48 dp
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.navy, alignItems: "center", justifyContent: "center" },
   punto: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.navy },
 });

@@ -5,6 +5,7 @@ import { fechaHora } from "../../../constants/catalogos";
 import { styles, Tag } from "../../ui";
 import { GaleriaFotos } from "../..";
 import { local } from "./partes.styles";
+import { hitSlop } from "../../../theme/theme";
 
 // Un avance o informe de jornada. Los informes no se borran: las versiones viejas se muestran atenuadas.
 export function AvanceItem({
@@ -31,7 +32,7 @@ export function AvanceItem({
         </Text>
       </View>
       {puedeCorregir ? (
-        <Pressable onPress={onCorregir} accessibilityRole="link">
+        <Pressable hitSlop={hitSlop} onPress={onCorregir} accessibilityRole="link">
           <Text style={local.corregir}>Corregir informe</Text>
         </Pressable>
       ) : null}

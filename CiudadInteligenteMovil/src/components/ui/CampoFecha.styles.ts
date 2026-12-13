@@ -8,6 +8,6 @@ export const local = StyleSheet.create({
   conError: { borderColor: colors.dangerText },
   texto: { fontSize: 16, color: colors.text },
   placeholder: { color: colors.placeholder },
-  limpiar: { padding: 8 },
+  limpiar: { padding: 8, minHeight: 48, justifyContent: "center" },
   limpiarTexto: { color: colors.navy, fontWeight: "700" },
 });

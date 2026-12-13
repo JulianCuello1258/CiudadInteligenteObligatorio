@@ -6,6 +6,7 @@ import { Card, EstadoPill, PrioridadTag, styles } from "../../components/ui";
 import { CabeceraCard } from "../../components/empleado/TareaPartes";
 import { tareaStyles } from "./Tarea.styles";
 import { urlMapa } from "./tareaUtils";
+import { hitSlop } from "../../theme/theme";
 
 export function DatosProblemaCard({ reporte }: { reporte: ReporteReadDto }) {
   const { latitud, longitud } = reporte;
@@ -16,7 +17,7 @@ export function DatosProblemaCard({ reporte }: { reporte: ReporteReadDto }) {
         <Text style={styles.label}>Dirección</Text>
         <Text style={styles.text}>{reporte.direccion}</Text>
         {latitud != null && longitud != null ? (
-          <Pressable onPress={() => void Linking.openURL(urlMapa(latitud, longitud))} accessibilityRole="link">
+          <Pressable hitSlop={hitSlop} onPress={() => void Linking.openURL(urlMapa(latitud, longitud))} accessibilityRole="link">
             <Text style={tareaStyles.enlace}>Ver en el mapa ↗</Text>
           </Pressable>
         ) : null}

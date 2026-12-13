@@ -2,7 +2,7 @@ import { StyleSheet } from "react-native";
 import { colors } from "../../theme/theme";
 
 export const local = StyleSheet.create({
-  sinWrap: { flexWrap: "nowrap" },
+  sinWrap: { flexWrap: "nowrap", minHeight: 48 }, // toda la fila es el área táctil de 48 dp
   caja: {
     width: 22,
     height: 22,

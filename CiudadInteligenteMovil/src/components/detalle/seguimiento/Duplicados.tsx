@@ -7,6 +7,7 @@ import { styles } from "../../ui";
 import { GaleriaFotos } from "../..";
 import { Item, Seccion } from "../Seccion";
 import { local } from "./seguimiento.styles";
+import { hitSlop } from "../../../theme/theme";
 
 // Duplicados: sus fotos e información se ven desde el principal como información adicional
 export function Duplicados({ duplicados, esAdministrador }: { duplicados: ReporteReadDto[]; esAdministrador: boolean }) {
@@ -17,7 +18,7 @@ export function Duplicados({ duplicados, esAdministrador }: { duplicados: Report
       {duplicados.map((d) => (
         <Item key={d.id}>
           <View style={styles.row}>
-            <Pressable onPress={() => router.push(`/reporte/${d.id}`)}>
+            <Pressable hitSlop={hitSlop} onPress={() => router.push(`/reporte/${d.id}`)} accessibilityRole="link">
               <Text style={local.enlace}>#{d.id}</Text>
             </Pressable>
             <Text style={[styles.small, local.encoge]}>

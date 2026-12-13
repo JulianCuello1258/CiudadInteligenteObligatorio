@@ -9,7 +9,7 @@ export const asignarStyles = StyleSheet.create({
   aviso: { gap: 8 },
   opcion: { gap: 8, padding: 10, borderRadius: radius.md, borderWidth: 1 },
   opcionRecurso: { flexWrap: "nowrap", justifyContent: "space-between", padding: 10, borderRadius: radius.md, borderWidth: 1 },
-  fila: { flexWrap: "nowrap" },
+  fila: { flexWrap: "nowrap", minHeight: 48 },
   flex: { flex: 1 },
   cargo: { marginLeft: 30 },
   botones: { flexWrap: "nowrap" },
