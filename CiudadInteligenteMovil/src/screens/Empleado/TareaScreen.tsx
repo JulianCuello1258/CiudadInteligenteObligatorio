@@ -4,6 +4,7 @@
 //  - Cargar el informe de jornada (y corregir los suyos con una versión nueva).
 //  - El líder marca el reporte como solucionado.
 // Solo puede modificar los reportes en los que está asignado.
+import { ComponentRef, useRef } from "react";
 import { ScrollView, Text } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTarea } from "../../hooks/useTarea";
@@ -30,11 +31,12 @@ export default function TareaScreen() {
 
 function Contenido({ id }: { id: number }) {
   const router = useRouter();
-  const t = useTarea(id);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const t = useTarea(id, scroll);
   const { reporte } = t;
 
   return (
-    <ScrollView ref={t.scroll} style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scroll} style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <TareaEncabezado id={id} reporte={reporte} esLider={t.esLider} estaAsignado={t.estaAsignado} trabajando={t.trabajando} onIniciar={t.iniciarTrabajo} />
 
       {/* Al recargar (después de guardar o al volver) se sigue mostrando lo anterior, así no se pierde lo escrito */}

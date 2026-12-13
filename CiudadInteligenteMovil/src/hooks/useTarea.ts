@@ -1,5 +1,5 @@
 // Detalle de una tarea del empleado: pantalla -> hook -> servicio.
-import { ComponentRef, useRef, useState } from "react";
+import { ComponentRef, RefObject, useState } from "react";
 import { ScrollView } from "react-native";
 import { reporteApi } from "../services";
 import { ApiError } from "../services/api";
@@ -11,10 +11,10 @@ import { useCarga } from "./useCarga";
 import { useAvanceTarea } from "./useAvanceTarea";
 import { ordenarAvances, permisosEnTarea, puedeCorregirInforme, textoError } from "../screens/Empleado/tareaUtils";
 
-export function useTarea(id: number) {
+// scroll lo crea la pantalla (es de su ScrollView): así lo que devuelve el hook no contiene refs
+export function useTarea(id: number, scroll: RefObject<ComponentRef<typeof ScrollView> | null>) {
   const { sesion } = useSesion();
   const usuarioId = sesion?.usuarioId ?? 0;
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [trabajando, setTrabajando] = useState(false);
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [mensajeOk, setMensajeOk] = useState(false);
@@ -69,7 +69,7 @@ export function useTarea(id: number) {
 
   return {
     ...formAvance,
-    scroll, reporte, cargando, error, recargar, trabajando, mensaje, mensajeOk,
+    reporte, cargando, error, recargar, trabajando, mensaje, mensajeOk,
     estaAsignado, esLider, enCurso, iniciarTrabajo, solucionado,
     avances: ordenarAvances(reporte),
     puedeCorregir: (item: Parameters<typeof puedeCorregirInforme>[0]) => puedeCorregirInforme(item, usuarioId, estaAsignado, enCurso),
