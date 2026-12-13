@@ -98,10 +98,13 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-// En desarrollo no se redirige a HTTPS: la app móvil entra por http://<IP de la PC>:5050
-// y el certificado de desarrollo de localhost no sirve desde el celular.
+// HTTPS (Seguridad en APIs Móviles, lámina 6: "Usar siempre https:// en producción").
+// En desarrollo no se redirige: la app móvil entra por http://<IP de la PC>:5050 y el certificado
+// de desarrollo de localhost no sirve desde el celular. Para probar con HTTPS desde el celular se usa
+// un túnel (cloudflared, ver README de la app). En producción: redirección a HTTPS y HSTS.
 if (!app.Environment.IsDevelopment())
 {
+    app.UseHsts();
     app.UseHttpsRedirection();
 }
 
