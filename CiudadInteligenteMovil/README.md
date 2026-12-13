@@ -139,6 +139,52 @@ presentaciones ni en el repo de referencia: se agregó a pedido. El componente e
   dirección `https://....trycloudflare.com` que muestra y escribirla en **Configurar dirección de la API**.
   La dirección cambia cada vez que se abre el túnel.
 
+## Flujo, validaciones y casos de prueba
+
+Como pide la clase de Navegación y Formularios ("Evidencia del trabajo": instrucciones, flujo
+implementado, reglas de validación, casos de prueba y capturas).
+
+### Flujo implementado
+
+- **Ciudadano:** Inicio → Nuevo reporte (foto con IA opcional, mapa, fotos) → Mis reportes → Detalle del reporte.
+- **Empleado:** Tareas → Detalle de la tarea → Avance / Informe de jornada.
+- **Administrador:** Login → Código de verificación → Gestión → Detalle (verificar, rechazar, responder,
+  duplicado, asignar) y pestaña Admin (estadísticas, obras, recursos, usuarios).
+
+### Reglas de validación (las mismas que los DTOs de la web)
+
+| Formulario | Campo | Regla y mensaje |
+|---|---|---|
+| Login | Correo | Obligatorio y con formato válido ("Correo no válido") |
+| Login | Contraseña | Obligatoria |
+| Registro | Contraseña | Al menos 8 caracteres; la confirmación tiene que coincidir |
+| Código de admin | Código | Obligatorio, 6 caracteres |
+| Nuevo reporte | Categoría y tipo | Obligatorios ("Elige una categoría", "Elige el tipo de problema") |
+| Nuevo reporte | Descripción | Obligatoria, entre 10 y 1000 caracteres |
+| Nuevo reporte | Dirección | Obligatoria, entre 3 y 200 caracteres |
+| Nuevo reporte | Ubicación | Elegida en el mapa ("Elige la ubicación en el mapa") |
+| Nuevo reporte | Fotos | Hasta 5, de 5 MB cada una; para la IA, JPG/PNG/WEBP de hasta 2 MB |
+| Avance / Informe | Descripción | Obligatoria, entre 5 y 2000 caracteres |
+| Avance / Informe | Dificultades y abordaje | Máximo 2000 caracteres; recursos usados, máximo 1000 |
+| Marcar solucionado | Resultado esperado | Obligatorio; comentario de hasta 1000 caracteres |
+| Dirección de la API | URL | Empieza con http:// o https://; en la app publicada, solo https:// |
+
+Las reglas están en `src/screens/Reportes/nuevoReporte.logica.ts`, `src/components/empleado/validacion.ts`
+y `src/screens/Auth/validacionAuth.ts`, y tienen tests en las carpetas `__tests__`.
+
+### Casos de prueba manuales
+
+1. **Navegación intacta:** Inicio abre Mis reportes; Mis reportes abre el detalle; el empleado abre una tarea desde Tareas.
+2. **Campo vacío:** enviar un reporte sin descripción muestra "La descripción es obligatoria" junto al campo y no se envía.
+3. **Valor inválido:** una descripción de menos de 10 caracteres o un código de admin de 5 caracteres muestran su error y no se guardan.
+4. **Flujo feliz:** un reporte con datos válidos se crea y se abre su detalle; un informe de jornada válido vuelve a la tarea.
+5. **Sin conexión:** en modo avión el reporte queda "Pendiente de enviar"; al volver la red se envía una sola vez.
+6. **IA:** al subir una foto aparece la sugerencia con "Aceptar" o "Completar a mano"; si falla, el formulario sigue a mano.
+
+### Capturas
+
+Van en `docs/capturas/` (estados válidos y de error de cada formulario). Se sacan desde el celular.
+
 ## Comprobaciones
 
 ```powershell
