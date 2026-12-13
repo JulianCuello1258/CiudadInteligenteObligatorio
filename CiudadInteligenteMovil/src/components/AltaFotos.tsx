@@ -45,8 +45,13 @@ export function AltaFotos({
       {fotos.length > 0 ? (
         <View style={styles.row}>
           {fotos.map((f, i) => (
-            <Pressable key={f.uri + i} onLongPress={() => onCambio(fotos.filter((_, j) => j !== i))}>
-              <Image source={{ uri: f.uri }} style={local.miniatura} />
+            <Pressable
+              key={f.uri}
+              onLongPress={() => onCambio(fotos.filter((_, j) => j !== i))}
+              accessibilityRole="imagebutton"
+              accessibilityLabel={`Foto ${i + 1} elegida. Mantén apretada para quitarla`}
+            >
+              <Image source={{ uri: f.uri }} style={local.miniatura} accessible={false} />
             </Pressable>
           ))}
           <Text style={styles.small}>Mantén apretada una foto para quitarla.</Text>

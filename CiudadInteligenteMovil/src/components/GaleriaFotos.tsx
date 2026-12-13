@@ -36,8 +36,12 @@ export function GaleriaFotos({
       <View style={styles.row}>
         {fotos.map((foto) => (
           <View key={foto.id} style={local.item}>
-            <Pressable onPress={() => Linking.openURL(foto.url)}>
-              <Image source={{ uri: foto.url }} style={local.imagen} />
+            <Pressable
+              onPress={() => Linking.openURL(foto.url)}
+              accessibilityRole="imagebutton"
+              accessibilityLabel="Foto del reporte. Toca para verla en grande"
+            >
+              <Image source={{ uri: foto.url }} style={local.imagen} accessible={false} />
             </Pressable>
             {foto.verificada ? <Tag texto="Verificada" tipo="ok" /> : <Tag texto="Sin verificar" tipo="warn" />}
             <Text style={styles.small}>
