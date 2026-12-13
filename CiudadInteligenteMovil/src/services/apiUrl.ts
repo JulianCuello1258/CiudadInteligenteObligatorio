@@ -4,7 +4,6 @@ import Constants from "expo-constants";
 
 const CLAVE_URL = "apiUrl";
 
-
 // Puerto donde se levanta la API para el celular (npm run api)
 const PUERTO_API = process.env.EXPO_PUBLIC_API_PORT || "5050";
 
@@ -31,7 +30,17 @@ export async function usaUrlManual() {
   return (await AsyncStorage.getItem(CLAVE_URL)) !== null;
 }
 
+// Seguridad en APIs Móviles (lámina 6): "Usar siempre https:// en producción".
+// En desarrollo se permite http:// porque la API corre en la PC de la red local.
+export function errorUrlApi(url: string, desarrollo = __DEV__): string | null {
+  if (!/^https?:\/\/[^\s/]+/i.test(url)) return "La dirección debe empezar con http:// o https://";
+  if (!desarrollo && !/^https:\/\//i.test(url)) return "En la app publicada la API tiene que usar https://";
+  return null;
+}
+
 export async function setApiUrl(url: string) {
+  const error = url.trim() ? errorUrlApi(url.trim()) : null;
+  if (error) throw new Error(error);
   if (url.trim()) await AsyncStorage.setItem(CLAVE_URL, url.trim());
   else await AsyncStorage.removeItem(CLAVE_URL);
 }
