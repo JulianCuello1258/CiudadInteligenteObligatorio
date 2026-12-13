@@ -1,6 +1,6 @@
 // Informe de jornada: pantalla -> hook -> servicio. Si no hay conexión con la API, el informe queda
 // en la cola del celular (modo sin conexión, clase 07) con la misma clave de idempotencia.
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Alert } from "react-native";
 import { useRouter } from "expo-router";
 import { nuevoUuid } from "../utils/uuid";
@@ -13,6 +13,7 @@ import { confirmar } from "../components/Reutilizables";
 import { avanceVacio, ErroresAvance, hayErrores, validarAvance } from "../components/empleado/validacion";
 import { errorDeInforme, prepararInforme, ResultadoCarga } from "../screens/Empleado/informeUtils";
 import { sinConexion, textoError } from "../screens/Empleado/tareaUtils";
+import { useAlCambiar } from "./useAlCambiar";
 import { useCarga } from "./useCarga";
 
 export function useInformeJornada(id: number, reemplaza: number | null) {
@@ -30,9 +31,9 @@ export function useInformeJornada(id: number, reemplaza: number | null) {
     [id, reemplaza, usuarioId],
   );
   const parche = carga.datos?.parche;
-  useEffect(() => {
-    if (parche) setInforme((i) => ({ ...i, ...parche }));
-  }, [parche]);
+  useAlCambiar(parche, (p) => {
+    if (p) setInforme((i) => ({ ...i, ...p }));
+  });
 
   // Vuelve a la tarea (en la pila normalmente es la pantalla anterior)
   function volverATarea() {

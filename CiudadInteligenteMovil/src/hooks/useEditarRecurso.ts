@@ -1,9 +1,10 @@
 // Hook del alta y edición de un recurso (recursoId 0 = nuevo). pantalla -> hook -> servicio
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { recursoApi } from "../services";
 import { ApiError } from "../services/api";
 import { RecursoDto } from "../types";
 import { ErroresRecurso, recursoVacio, validarRecurso } from "../screens/Recursos/recursoEditarLogica";
+import { useAlCambiar } from "./useAlCambiar";
 import { useCarga } from "./useCarga";
 
 export function useEditarRecurso(recursoId: number) {
@@ -17,9 +18,9 @@ export function useEditarRecurso(recursoId: number) {
   const [guardando, setGuardando] = useState(false);
   const [errorGuardar, setErrorGuardar] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (carga.datos) setRecurso({ ...carga.datos, descripcion: carga.datos.descripcion ?? "" });
-  }, [carga.datos]);
+  useAlCambiar(carga.datos, (d) => {
+    if (d) setRecurso({ ...d, descripcion: d.descripcion ?? "" });
+  });
 
   const cambiar = (campo: keyof RecursoDto) => (v: string | null) => setRecurso((r) => ({ ...r, [campo]: v ?? "" }));
 

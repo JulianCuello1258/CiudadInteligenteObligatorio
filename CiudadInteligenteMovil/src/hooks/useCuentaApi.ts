@@ -15,7 +15,10 @@ export function useCuentaApi() {
   }
 
   useEffect(() => {
-    cargar();
+    void Promise.all([getApiUrl(), usaUrlManual()]).then(([u, m]) => {
+      setUrl(u);
+      setManual(m);
+    });
   }, []);
 
   // setApiUrl lanza un Error si la dirección no es válida: se muestra su mensaje

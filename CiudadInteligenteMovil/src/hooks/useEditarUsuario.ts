@@ -1,10 +1,11 @@
 // Hook del alta y edición de un usuario: carga, validación y guardado.
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "expo-router";
 import { usuarioApi } from "../services";
 import { ApiError } from "../services/api";
 import { UsuarioCreateDto, UsuarioUpdateDto } from "../types";
 import { ErroresUsuario, validarEdicion, validarNuevo } from "../screens/Usuarios/validacionesUsuario";
+import { useAlCambiar } from "./useAlCambiar";
 import { useCarga } from "./useCarga";
 
 export function useEditarUsuario(usuarioId: number) {
@@ -22,11 +23,11 @@ export function useEditarUsuario(usuarioId: number) {
     [usuarioId, esNuevo],
   );
 
-  useEffect(() => {
-    if (!usuario) return;
-    setEmail(usuario.email);
-    setEdicion({ nombre: usuario.nombre, rol: usuario.rol, area: usuario.area ?? "", cargo: usuario.cargo ?? "", activo: usuario.activo });
-  }, [usuario]);
+  useAlCambiar(usuario, (u) => {
+    if (!u) return;
+    setEmail(u.email);
+    setEdicion({ nombre: u.nombre, rol: u.rol, area: u.area ?? "", cargo: u.cargo ?? "", activo: u.activo });
+  });
 
   const setN = (campo: keyof UsuarioCreateDto) => (v: string | null) => setNuevo((u) => ({ ...u, [campo]: v ?? "" }));
   const setE = (campo: "nombre" | "rol" | "area" | "cargo") => (v: string | null) => setEdicion((u) => ({ ...u, [campo]: v ?? "" }));

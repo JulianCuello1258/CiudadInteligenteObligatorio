@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
+import { useAlCambiar } from "../../../hooks/useAlCambiar";
 import { useAccionReporte } from "../../../hooks/useAccionReporte";
 import { Categoria } from "../../../types";
 import { Prioridades } from "../../../constants/catalogos";
@@ -18,11 +19,11 @@ export function VerificarReporte({ reporte, categorias, onListo }: GestionProps 
   const { guardando, error, setError, verificar } = useAccionReporte(reporte.id, onListo);
 
   // El formulario arranca con lo que ya tiene el reporte (y se reinicia al recargarlo)
-  useEffect(() => {
-    setCategoriaId(reporte.categoriaId);
-    setTipoProblemaId(reporte.tipoProblemaId);
-    setPrioridad(reporte.prioridad ?? "");
-  }, [reporte]);
+  useAlCambiar(reporte, (r) => {
+    setCategoriaId(r.categoriaId);
+    setTipoProblemaId(r.tipoProblemaId);
+    setPrioridad(r.prioridad ?? "");
+  });
 
   const fotosSinVerificar = reporte.fotos.filter((f) => !f.verificada).length;
   const tipos = categorias.find((c) => c.id === categoriaId)?.tipos ?? [];

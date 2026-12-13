@@ -1,5 +1,5 @@
 // Hook de la asignación de empleados (con líder) y recursos a un reporte.
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "expo-router";
 import { recursoApi, reparacionApi, reporteApi, usuarioApi } from "../services";
 import { ApiError } from "../services/api";
@@ -7,6 +7,7 @@ import { confirmar } from "../components/Reutilizables";
 import {
   activosOrdenados, alternar, liderTras, mensajeConfirmacion, puedeAsignar, validarAsignacion,
 } from "../screens/Gestion/asignacion";
+import { useAlCambiar } from "./useAlCambiar";
 import { useCarga } from "./useCarga";
 
 export function useAsignar(id: number) {
@@ -28,12 +29,12 @@ export function useAsignar(id: number) {
   );
   const reporte = datos?.reporte ?? null;
 
-  useEffect(() => {
-    if (!reporte || reporte.empleados.length === 0) return;
-    const elegidos = reporte.empleados.map((e) => e.empleadoId);
+  useAlCambiar(reporte, (r) => {
+    if (!r || r.empleados.length === 0) return;
+    const elegidos = r.empleados.map((e) => e.empleadoId);
     setSeleccionEmpleados(elegidos);
-    setLiderId(reporte.empleados.find((e) => e.esLider)?.empleadoId ?? elegidos[0]);
-  }, [reporte]);
+    setLiderId(r.empleados.find((e) => e.esLider)?.empleadoId ?? elegidos[0]);
+  });
 
   const empleados = datos?.empleados ?? [];
   const irAlReporte = () => (router.canGoBack() ? router.back() : router.replace(`/reporte/${id}`));

@@ -1,9 +1,10 @@
 // Hook del alta y edición de una obra (obraId 0 = nueva). pantalla -> hook -> servicio
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ApiError } from "../services/api";
 import { obraApi } from "../services";
 import { ObraDto } from "../types";
 import { aFormulario, ErroresObra, obraVacia, validarObra } from "../screens/Obras/obraEditarLogica";
+import { useAlCambiar } from "./useAlCambiar";
 import { useCarga } from "./useCarga";
 
 export function useEditarObra(obraId: number) {
@@ -17,9 +18,9 @@ export function useEditarObra(obraId: number) {
   const [guardando, setGuardando] = useState(false);
   const [errorGuardar, setErrorGuardar] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (carga.datos) setObra(aFormulario(carga.datos));
-  }, [carga.datos]);
+  useAlCambiar(carga.datos, (d) => {
+    if (d) setObra(aFormulario(d));
+  });
 
   const cambiar = (campo: keyof ObraDto) => (v: string | null) => setObra((o) => ({ ...o, [campo]: v ?? "" }));
 
