@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import NetInfo from "@react-native-community/netinfo";
 import { ApiError } from "../apiError";
 import { encolarReporte, sincronizar } from "../cola";
 import { leerCola, setUsuarioCola } from "../colaAlmacen";
@@ -30,6 +31,15 @@ beforeEach(async () => {
 });
 
 describe("sincronizar con errores de la API", () => {
+  it("sin red (NetInfo.fetch) no intenta enviar y conserva la cola", async () => {
+    await encolarReporte(dto, [], null, "a");
+    jest.mocked(NetInfo.fetch).mockResolvedValueOnce({ isConnected: false } as never);
+
+    await expect(sincronizar()).resolves.toContain("Sin conexión");
+    expect(crear).not.toHaveBeenCalled();
+    expect((await leerCola()).map((p) => p.id)).toEqual(["a"]);
+  });
+
   it("sin conexión (codigo 0) se corta y conserva la cola", async () => {
     await encolarReporte(dto, [], null, "a");
     await encolarReporte(dto, [], null, "b");

@@ -1,4 +1,5 @@
 // Procesa la cola contra la API.
+import NetInfo from "@react-native-community/netinfo";
 import { ApiError } from "./api";
 import { actualizar, descartar, getEstadoCola, leerCola, marcarSincronizado, publicarCola } from "./colaAlmacen";
 import { agotado } from "./colaTipos";
@@ -9,6 +10,14 @@ export async function sincronizar(): Promise<string> {
   if (getEstadoCola().sincronizando) return "Ya se están enviando los cambios.";
   const cola = await leerCola();
   if (cola.length === 0) return "No hay cambios pendientes.";
+
+  // Como sync() de la clase 07 (Opción 1): antes de enviar se consulta la red con NetInfo.fetch()
+  const red = await NetInfo.fetch();
+  if (red.isConnected === false) {
+    const sinRed = "Sin conexión: los cambios siguen guardados y se envían cuando vuelva la red.";
+    publicarCola({ mensaje: sinRed });
+    return sinRed;
+  }
 
   publicarCola({ sincronizando: true, mensaje: null });
   let enviados = 0;
