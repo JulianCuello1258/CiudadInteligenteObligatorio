@@ -15,8 +15,8 @@ export function HistorialCard({ reporte }: { reporte: ReporteReadDto }) {
     <Card>
       <CabeceraCard titulo="Historial" />
       {historial.length === 0 ? <Text style={styles.sub}>Sin registros Aún.</Text> : null}
-      {historial.map((h, i) => (
-        <View key={`${h.fechaRegistro}-${i}`} style={local.entrada}>
+      {historial.map((h) => (
+        <View key={`${h.fechaRegistro}-${h.tipo}-${h.estadoNuevo}`} style={local.entrada}>
           <View style={styles.row}>
             <Text style={styles.bold}>{fechaHora(h.fechaRegistro)}</Text>
             {h.tipo ? <Tag texto={h.tipo} /> : null}

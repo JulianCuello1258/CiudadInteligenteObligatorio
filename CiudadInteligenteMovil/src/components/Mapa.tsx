@@ -27,9 +27,9 @@ export function Mapa({
         onPress={onElegir ? (e: MapPressEvent) => onElegir(e.nativeEvent.coordinate.latitude, e.nativeEvent.coordinate.longitude) : undefined}
         showsUserLocation={!!onElegir && Platform.OS !== "web"}
       >
-        {puntos.map((p, i) => (
+        {puntos.map((p) => (
           <Marker
-            key={`${p.latitud},${p.longitud}-${i}`}
+            key={`${p.latitud},${p.longitud},${p.titulo ?? ""}`}
             coordinate={{ latitude: p.latitud, longitude: p.longitud }}
             title={p.titulo}
             description={p.descripcion}

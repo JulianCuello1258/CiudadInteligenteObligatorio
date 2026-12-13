@@ -12,8 +12,8 @@ export function Historial({ reporte }: { reporte: ReporteReadDto }) {
   return (
     <Seccion titulo="Historial">
       {reporte.historial.length === 0 ? <Text style={styles.sub}>Sin movimientos Aún.</Text> : null}
-      {porFecha(reporte.historial).map((h, i) => (
-        <View key={`${h.fechaRegistro}-${i}`} style={local.entrada}>
+      {porFecha(reporte.historial).map((h) => (
+        <View key={`${h.fechaRegistro}-${h.tipo}-${h.estadoNuevo}`} style={local.entrada}>
           <View style={styles.row}>
             <Text style={styles.bold}>{fechaHora(h.fechaRegistro)}</Text>
             {h.tipo ? <Tag texto={h.tipo} /> : null}
