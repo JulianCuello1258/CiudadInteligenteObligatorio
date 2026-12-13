@@ -4,7 +4,7 @@ import { Redirect, Tabs } from "expo-router";
 import { Text } from "react-native";
 import { useSesion } from "../../src/context/SesionContext";
 import { Cargando } from "../../src/components/ui";
-import { layoutStyles, pestanasOpciones } from "../../src/navigation/layout.styles";
+import { layoutStyles, pestanasOpciones } from "../../src/styles/layout.styles";
 
 const icono = (emoji: string) =>
   function Icono() {

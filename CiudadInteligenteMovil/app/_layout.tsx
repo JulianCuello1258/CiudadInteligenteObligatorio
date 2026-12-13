@@ -8,7 +8,7 @@ import { useAvisos } from "../src/hooks/useAvisos";
 import { useSincronizacionAutomatica } from "../src/hooks/useConexion";
 import { BarraConexion } from "../src/components/BarraConexion";
 import { colors } from "../src/components/ui";
-import { encabezadoOpciones, layoutStyles, opcionesSinEncabezado } from "../src/navigation/layout.styles";
+import { encabezadoOpciones, layoutStyles, opcionesSinEncabezado } from "../src/styles/layout.styles";
 
 export default function RootLayout() {
   return (
