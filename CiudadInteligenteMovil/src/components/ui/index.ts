@@ -13,3 +13,5 @@ export { Cargando, Vacio } from "./Cargando";
 export { EstadoPill, ActivoPill, PrioridadTag, Tag } from "./Pills";
 export { Dato } from "./Dato";
 export { Paginador } from "./Paginador";
+export { MenuFotos } from "./MenuFotos";
+export type { OrigenFoto } from "./MenuFotos";

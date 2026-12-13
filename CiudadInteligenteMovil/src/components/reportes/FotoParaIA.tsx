@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { FotoLocal } from "../../services/api";
-import { Button, styles } from "../ui";
+import { MenuFotos, OrigenFoto, styles } from "../ui";
 import { local } from "./FotoParaIA.styles";
 import { permisoCamara } from "..";
 import { optimizarFoto } from "../seleccionFotos";
@@ -15,7 +15,7 @@ export type FotoElegida = FotoLocal & { tamanio: number | null };
 export function FotoParaIA({ onElegida, disabled = false }: { onElegida: (foto: FotoElegida) => void; disabled?: boolean }) {
   const [error, setError] = useState<string | null>(null);
 
-  async function elegir(origen: "camara" | "galeria") {
+  async function elegir(origen: OrigenFoto) {
     setError(null);
     // La galería usa el selector de fotos del sistema, que no necesita permiso.
     if (origen === "camara") {
@@ -36,10 +36,7 @@ export function FotoParaIA({ onElegida, disabled = false }: { onElegida: (foto: 
 
   return (
     <View style={local.contenedor}>
-      <View style={[styles.row, local.fila]}>
-        <Button title="📷 Cámara" variant="outline" disabled={disabled} onPress={() => elegir("camara")} style={local.boton} />
-        <Button title="🖼 Galería" variant="outline" disabled={disabled} onPress={() => elegir("galeria")} style={local.boton} />
-      </View>
+      <MenuFotos titulo="📷 Subir imagen" disabled={disabled} onElegir={elegir} />
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>
   );
