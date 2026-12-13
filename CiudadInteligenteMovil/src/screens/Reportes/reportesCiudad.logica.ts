@@ -16,8 +16,10 @@ export const filtroInicial: FiltroReportes = {
 // "AAAA-MM-DD" válido (reemplaza al <input type="date"> de la web)
 export function fechaValida(texto: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(texto)) return false;
-  const d = new Date(texto + "T00:00:00");
-  return !isNaN(d.getTime()) && d.toISOString().startsWith(texto);
+  // Se compara con la fecha local (no con toISOString, que es UTC y cambia el día según la zona horaria)
+  const [a, m, dia] = texto.split("-").map(Number);
+  const d = new Date(a, m - 1, dia);
+  return d.getFullYear() === a && d.getMonth() === m - 1 && d.getDate() === dia;
 }
 
 // Devuelve el mensaje de error de las fechas, o null si están bien

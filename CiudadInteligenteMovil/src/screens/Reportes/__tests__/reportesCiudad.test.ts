@@ -14,11 +14,8 @@ describe("fechaValida", () => {
     expect(fechaValida("")).toBe(false);
   });
 
-  // BUG: fechaValida compara d.toISOString() (UTC) con el texto local. En zonas con offset positivo
-  // (por ejemplo Europa, UTC+1) la medianoche local cae el día anterior en UTC y una fecha válida
-  // se rechaza. Ejemplo verificado: fechaValida("2026-03-10") es false con TZ=Europe/Madrid.
-  // Fix sugerido: validar con getFullYear/getMonth/getDate como en esFechaValida de admin/catalogos/comunes.
-  it.skip("BUG: una fecha válida se acepta en cualquier zona horaria (ej. UTC+1)", () => {
+  // Antes comparaba con toISOString() (UTC) y en zonas UTC+ rechazaba fechas válidas
+  it("una fecha válida se acepta en cualquier zona horaria", () => {
     expect(fechaValida("2026-03-10")).toBe(true);
   });
 });

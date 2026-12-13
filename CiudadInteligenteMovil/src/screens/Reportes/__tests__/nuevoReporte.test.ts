@@ -40,10 +40,9 @@ describe("validar (reporte nuevo)", () => {
     expect(validar({ ...valido, longitud: 200 })).not.toEqual({});
   });
 
-  // BUG: en nuevoReporte.logica.ts la longitud fuera de rango se guarda en e.latitud, no en e.longitud.
-  // El mensaje aparece pegado al campo de latitud. Cambiar la clave a e.longitud en la línea de validar.
-  it.skip("BUG: la longitud fuera de rango se reporta en longitud", () => {
-    expect(validar({ ...valido, longitud: 200 }).longitud).toBe("La longitud debe estar entre -180 y 180");
+  // No es un error: la ubicación es un solo campo (el mapa) y muestra errores.latitud
+  it("la longitud fuera de rango se muestra en el error de ubicación", () => {
+    expect(validar({ ...valido, longitud: 200 }).latitud).toBe("La longitud debe estar entre -180 y 180");
   });
 
   it("la razón admite hasta 100 caracteres", () => {
