@@ -137,6 +137,15 @@ namespace Obligatorio.Api.Data
                 .HasIndex(u => u.Email)
                 .IsUnique();
 
+            // Las fechas de las obras se guardan solo como fecha (sin hora)
+            modelBuilder.Entity<Obra>()
+                .Property(o => o.FechaInicio)
+                .HasColumnType("date");
+
+            modelBuilder.Entity<Obra>()
+                .Property(o => o.FinEstimado)
+                .HasColumnType("date");
+
             modelBuilder.Entity<Usuario>()
                 .Property(u => u.Email)
                 .HasMaxLength(150);

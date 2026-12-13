@@ -32,8 +32,8 @@ namespace Obligatorio.Api.Service
                 Id = obra.Id,
                 Nombre = obra.Nombre,
                 Ubicacion = obra.Ubicacion,
-                FechaInicio = obra.FechaInicio,
-                FinEstimado = obra.FinEstimado,
+                FechaInicio = DateOnly.FromDateTime(obra.FechaInicio),
+                FinEstimado = DateOnly.FromDateTime(obra.FinEstimado),
                 Responsable = obra.Responsable,
                 Estado = obra.Estado
             };
@@ -93,8 +93,8 @@ namespace Obligatorio.Api.Service
             {
                 Nombre = dto.Nombre.Trim(),
                 Ubicacion = dto.Ubicacion.Trim(),
-                FechaInicio = dto.FechaInicio,
-                FinEstimado = dto.FinEstimado,
+                FechaInicio = dto.FechaInicio.ToDateTime(TimeOnly.MinValue),
+                FinEstimado = dto.FinEstimado.ToDateTime(TimeOnly.MinValue),
                 Responsable = dto.Responsable.Trim(),
                 Estado = dto.Estado.Trim()
             };
@@ -191,8 +191,8 @@ namespace Obligatorio.Api.Service
 
             obra.Nombre = dto.Nombre.Trim();
             obra.Ubicacion = dto.Ubicacion.Trim();
-            obra.FechaInicio = dto.FechaInicio;
-            obra.FinEstimado = dto.FinEstimado;
+            obra.FechaInicio = dto.FechaInicio.ToDateTime(TimeOnly.MinValue);
+            obra.FinEstimado = dto.FinEstimado.ToDateTime(TimeOnly.MinValue);
             obra.Responsable = dto.Responsable.Trim();
             obra.Estado = nuevoEstado;
 
