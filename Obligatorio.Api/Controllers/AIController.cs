@@ -2,6 +2,7 @@
 using Obligatorio.Api.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Obligatorio.Api.Controllers
 {
@@ -19,6 +20,7 @@ namespace Obligatorio.Api.Controllers
 
         // IA Analizadora de imágenes
         [HttpPost("analizar-imagen")]
+        [EnableRateLimiting("ia")] // hasta 10 análisis por minuto por usuario
         public async Task<ActionResult<SugerenciaReporteDto>> AnalizarImagen([FromForm] IFormFile imagen)
         {
             try

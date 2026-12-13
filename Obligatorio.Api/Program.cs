@@ -10,6 +10,7 @@ using Obligatorio.Api.Interfaces;
 using Obligatorio.Api.Repository;
 using Obligatorio.Api.Service;
 using DotNetEnv;
+using System.Threading.RateLimiting;
 
 Env.Load();
 
@@ -89,6 +90,15 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
+// Límite de pedidos a la IA por usuario (cada análisis cuesta y los proveedores gratis tienen cupo diario)
+builder.Services.AddRateLimiter(opciones =>
+{
+    opciones.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    opciones.AddPolicy("ia", contexto => RateLimitPartition.GetFixedWindowLimiter(
+        contexto.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? contexto.Connection.RemoteIpAddress?.ToString() ?? "anonimo",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+});
+
 
 var app = builder.Build();
 
@@ -111,6 +121,8 @@ if (!app.Environment.IsDevelopment())
 app.UseAuthentication();
 
 app.UseAuthorization();
+
+app.UseRateLimiter();
 
 app.MapControllers();
 

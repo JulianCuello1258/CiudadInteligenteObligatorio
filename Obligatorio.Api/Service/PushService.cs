@@ -101,8 +101,7 @@ namespace Obligatorio.Api.Service
                         data = new { ruta }
                     });
 
-                    var respuesta = await _http.PostAsJsonAsync(UrlEnvio, mensajes);
-                    respuesta.EnsureSuccessStatusCode();
+                    var respuesta = await EnviarConReintentosAsync(mensajes);
 
                     using var json = JsonDocument.Parse(await respuesta.Content.ReadAsStringAsync());
                     var tickets = json.RootElement.GetProperty("data").EnumerateArray().ToList();
@@ -118,6 +117,24 @@ namespace Obligatorio.Api.Service
             catch (Exception ex)
             {
                 _log.LogWarning(ex, "No se pudo enviar la notificación push \"{Titulo}\"", titulo);
+            }
+        }
+
+        // Si Expo responde 429 o 5xx se reintenta con espera creciente (1 s, 2 s, 4 s), como pide la guía de push
+        private async Task<HttpResponseMessage> EnviarConReintentosAsync(object mensajes)
+        {
+            for (var intento = 0; ; intento++)
+            {
+                var respuesta = await _http.PostAsJsonAsync(UrlEnvio, mensajes);
+                var reintentable = (int)respuesta.StatusCode == 429 || (int)respuesta.StatusCode >= 500;
+                if (!reintentable || intento == 3)
+                {
+                    respuesta.EnsureSuccessStatusCode();
+                    return respuesta;
+                }
+
+                respuesta.Dispose();
+                await Task.Delay(TimeSpan.FromSeconds(Math.Pow(2, intento)));
             }
         }
 

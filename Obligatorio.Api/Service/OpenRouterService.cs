@@ -27,8 +27,15 @@ namespace Obligatorio.Api.Service
 
         public async Task<string> AnalizarImagenAsync(string prompt, string imagenDataUrl)
         {
-            var mensajes = new[]
+            // Instrucción de sistema (presentación de IA): qué rol cumple el modelo y qué no tiene que hacer
+            var mensajes = new object[]
             {
+                new
+                {
+                    role = "system",
+                    content = "Eres el asistente de reportes de Colonia Ciudad Inteligente. Solo describes problemas de la vía pública " +
+                              "que se ven en la foto y respondes únicamente con el JSON pedido. No inventes datos que no se vean."
+                },
                 new
                 {
                     role = "user",
@@ -93,7 +100,8 @@ namespace Obligatorio.Api.Service
                 // La clave va en cada pedido (no en DefaultRequestHeaders) porque cada proveedor usa una distinta
                 using var pedido = new HttpRequestMessage(HttpMethod.Post, url)
                 {
-                    Content = JsonContent.Create(new { model = modelo, messages = mensajes })
+                    // Temperatura baja (respuesta estable) y tope de tokens (costo y tiempo acotados)
+                    Content = JsonContent.Create(new { model = modelo, messages = mensajes, temperature = 0.2, max_tokens = 500 })
                 };
                 pedido.Headers.Authorization = new AuthenticationHeaderValue("Bearer", clave);
 

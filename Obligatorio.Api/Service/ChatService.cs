@@ -84,7 +84,11 @@ namespace Obligatorio.Api.Service
                         sugerencia.TipoProblemaId = ia.TipoProblemaId;
                 }
 
-                sugerencia.Descripcion = ia.Descripcion?.Trim();
+                // Misma regla que el formulario (10 a 300 caracteres): si es muy corta no se sugiere,
+                // si es muy larga se recorta para que el ciudadano la pueda enviar
+                var descripcion = ia.Descripcion?.Trim();
+                if (descripcion != null && descripcion.Length >= 10)
+                    sugerencia.Descripcion = descripcion.Length > 300 ? descripcion[..300].TrimEnd() : descripcion;
                 if (Prioridades.Contains(ia.Prioridad))
                     sugerencia.Prioridad = ia.Prioridad;
             }
