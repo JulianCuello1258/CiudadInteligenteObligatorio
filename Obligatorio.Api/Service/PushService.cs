@@ -12,7 +12,7 @@ namespace Obligatorio.Api.Service
     {
         private const string UrlEnvio = "https://exp.host/--/api/v2/push/send";
         private const string UrlRecibos = "https://exp.host/--/api/v2/push/getReceipts";
-        public const string Canal = "avisos"; // mismo canal que crea la app en Android
+        public const string Canal = "reportes"; // mismo canal que crea la app en Android
 
         private readonly HttpClient _http;
         private readonly AppDbContext _db;
