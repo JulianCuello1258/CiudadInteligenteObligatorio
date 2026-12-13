@@ -1,6 +1,6 @@
 # Colonia Ciudad Inteligente - App móvil
 
-Versión móvil de la web Blazor (`CiudadInteligenteObligatorio`). Usa **la misma API** (`Obligatorio.Api`), sin cambios.
+Versión móvil de la web Blazor (`CiudadInteligenteObligatorio`). Usa **la misma API** (`Obligatorio.Api`); a la API solo se le agregaron la clave de idempotencia y las notificaciones push.
 
 Tecnologías (las del curso, repo `ctc-ddm`):
 
@@ -11,34 +11,36 @@ Tecnologías (las del curso, repo `ctc-ddm`):
 - `expo-image-picker` (cámara y galería) - clase 09 / clase 14
 - `expo-location` + `react-native-maps` (ubicación y mapa) - clase 10
 
-## Estructura
+## Estructura (Arquitectura Limpia: pantalla -> hook -> servicio)
 
 ```
-app/                      Pantallas (Expo Router)
-  _layout.tsx             Stack raíz + SesionProvider
-  login.tsx, registro.tsx, verificar-codigo.tsx, cuenta-api.tsx
-  (tabs)/                 Pestañas según el rol (equivalen al menú de la web)
-    index.tsx             Inicio
-    reportes.tsx          Reportes de la ciudad
-    nuevo-reporte.tsx     Nuevo reporte (Ciudadano / Empleado)
-    mis-reportes.tsx      Mis reportes (Ciudadano / Empleado)
-    tareas.tsx            Mis tareas (Empleado)
-    gestion.tsx           Gestión de reportes (Administrador)
-    admin.tsx             Menú de administración (Administrador)
-    cuenta.tsx            Mi cuenta / cerrar sesión
-  reporte/[id].tsx        Detalle de reporte
-  tarea/[id]/             Detalle de tarea e informe de jornada
-  admin/                  Asignar, estadísticas, auditoría, obras, recursos, usuarios
+app/                      Rutas de Expo Router: solo re-exportan la pantalla de src/screens
 src/
-  services/api.ts         Cliente HTTP (equivale a ApiBase.cs)
-  services/index.ts       Un servicio por cada *ApiService.cs de la web
-  types/index.ts          DTOs (iguales a los de la web, en camelCase)
-  context/SesionContext.tsx  Sesión (equivale a SesionUsuario.cs)
-  constants/catalogos.ts  Estados, prioridades, roles... (CosasEstaticasUtiles.cs / Estilos.cs)
-  components/             UI compartida y equivalentes de Components/Reutilizables
+  screens/<Área>/         Pantallas (solo arman la interfaz) + sus estilos (*.styles.ts)
+  hooks/                  Un hook por pantalla (useMisReportes, useTarea...) y useCarga genérico:
+                          devuelven { datos, cargando, error, recargar } y las acciones
+  services/               Cliente HTTP (equivale a ApiBase.cs) y un servicio por dominio
+                          (equivalen a los *ApiService.cs de la web), cola sin conexión, avisos y push
+  components/ui/          Componentes visuales chicos (Button, Field, Card, Aviso...)
+  components/...          Equivalentes de Components/Reutilizables y piezas por área
+  context/                Sesión (equivale a SesionUsuario.cs)
+  types/                  DTOs por dominio (iguales a los de la web, en camelCase)
+  theme/theme.ts          Colores, espacios, radios y tamaños de letra
+  styles/globalStyles.ts  Estilos compartidos
+  utils/                  Funciones puras (por ejemplo, el UUID de la clave de idempotencia)
 ```
+
+Reglas que sigue el código (presentaciones de arquitectura): archivos de menos de 100 líneas, estilos
+fuera del JSX (`StyleSheet` en archivos `*.styles.ts`), las pantallas no llaman a la API (lo hace su
+hook a través de los servicios) y commits chicos con prefijo (`feat:`, `refactor:`, `test:`).
 
 ## Cómo correrla
+
+0. Si la base de datos es nueva o la API tiene migraciones sin aplicar (por ejemplo en otra PC), desde la carpeta `Obligatorio.Api`:
+
+   ```powershell
+   dotnet ef database update
+   ```
 
 1. Levantar la API. La forma más simple es iniciarla desde Visual Studio, como siempre (junto con la web):
    sus perfiles de inicio también escuchan en la red en `http://0.0.0.0:5050`, que es lo que usa el celular.
@@ -67,12 +69,10 @@ La dirección de la API se detecta sola: Expo Go sabe desde qué PC cargó la ap
 **"Configurar dirección de la API"** (login) o **Cuenta → Dirección de la API**, y volver a la
 automática con el botón **"Usar la IP de esta PC"**.
 
-## Avisos (notificaciones locales, clase 11)
+## Avisos y notificaciones push (clase 11)
 
 Se activan en **Cuenta → Activar avisos** (el permiso se pide desde ese botón, no al abrir la app).
-Son notificaciones **locales** (`expo-notifications`, como el ejemplo `01-notificacion-local`), porque
-las push remotas necesitan un development build, EAS y un endpoint de tokens en la API, que no tiene.
-La app revisa la API al iniciar sesión, al volver a primer plano y cada 60 segundos mientras está abierta:
+Avisan lo mismo en los dos modos:
 
 - Ciudadano y Empleado: uno de sus reportes cambió de estado.
 - Empleado: le asignaron una tarea nueva.
@@ -80,13 +80,39 @@ La app revisa la API al iniciar sesión, al volver a primer plano y cada 60 segu
 
 Al tocar el aviso se abre el detalle del reporte o de la tarea.
 
+- **En Expo Go:** notificaciones **locales** (ejemplo `01-notificacion-local`), porque Expo Go no
+  tiene push remotas desde SDK 53. La app revisa la API al iniciar sesión, al volver a primer plano y
+  cada 60 segundos mientras está abierta.
+- **En un development build:** notificaciones **push reales** (ejemplo `Ejemplo_SIGMA_Push_Real_Expo_SDK_58`).
+  La app manda su token de Expo Push a la API (`POST api/dispositivos/push-token`, se quita al cerrar
+  sesión) y la API avisa por la Expo Push API cuando pasa algo, aunque la app esté cerrada. La API
+  revisa los recibos cada 15 minutos y desactiva los tokens que Expo marca como `DeviceNotRegistered`.
+
+### Cómo hacer el development build (una sola vez)
+
+1. Crear una cuenta en https://expo.dev y en la terminal de esta carpeta: `npx eas-cli login` y
+   `npx eas-cli init` (guarda el `projectId` en `app.json`).
+2. En https://console.firebase.google.com crear un proyecto, agregar una app Android con el paquete
+   **`com.ciudadinteligente.movil`** y descargar `google-services.json` a esta carpeta (no se sube a git).
+3. En Firebase → Configuración del proyecto → Cuentas de servicio → **Generar nueva clave privada**.
+   Guardar ese JSON fuera del repo.
+4. `npx eas-cli credentials --platform android` → perfil `development` → Google Service Account →
+   **Upload a Google Service Account Key** (el JSON del paso 3) → elegirla para **FCM V1**.
+5. Subir `google-services.json` a EAS como variable de archivo (porque no está en git):
+   `npx eas-cli env:set development --name GOOGLE_SERVICES_FILE --value ./google-services.json --type file --visibility secret --non-interactive`
+6. `npx eas-cli build --profile development --platform android`, instalar el APK en el celular y
+   arrancar con `npx expo start --dev-client --lan`.
+
+Las push solo llegan a un celular físico con ese APK (no a Expo Go ni a un emulador).
+
 ## Sin conexión (clase 07, SIGMA_Opcion_1_Express_PostgreSQL_AsyncStorage)
 
 Sigue el ejemplo de AsyncStorage + NetInfo + cola de la clase 07, contra la misma API (no hace falta un endpoint `/sync`):
 
 - **Ver sin conexión:** cada respuesta que llega bien de la API se guarda en el celular (`src/services/copiaLocal.ts`). Si después no hay conexión, se muestra esa copia y el cartel de arriba dice de cuándo son los datos. Solo se ve lo que ya se abrió alguna vez con conexión.
 - **Crear sin conexión:** un reporte nuevo (con fotos y ubicación), un avance o un informe de jornada que no se puede mandar queda en una cola guardada en el celular (`src/services/cola.ts`).
-- **Enviar la cola:** se envía sola al volver la conexión (NetInfo) y al iniciar sesión, o con **Sincronizar ahora** (en el cartel, en Cuenta y en Mis reportes). Se envía en orden, con los endpoints de siempre. Si se corta a mitad, lo que ya llegó no se repite. Si la API rechaza algo, queda en Cuenta con el motivo para descartarlo.
+- **Enviar la cola:** se envía sola al volver la conexión (NetInfo) y al iniciar sesión, o con **Sincronizar ahora** (en el cartel, en Cuenta y en Mis reportes). Se envía en orden, con los endpoints de siempre. Si se corta a mitad, lo que ya llegó no se repite.
+- **Sin duplicados (clave de idempotencia):** cada reporte, foto, avance o informe lleva el encabezado `X-Idempotency-Key` con un UUID. Si la API ya procesó esa clave (por ejemplo, llegó pero se perdió la respuesta), devuelve la misma respuesta y no crea otro. Si la API rechaza algo, queda en Cuenta con el motivo para descartarlo.
 - **Necesitan conexión:** iniciar sesión y el código de administrador, el análisis de la foto con IA, las acciones del administrador, marcar como solucionado y el mapa (solo se ve lo que ya estaba cargado).
 - **Límites:** la sesión dura lo que dura el token de la API (60 minutos); vencida, hay que volver a entrar con conexión, y los pendientes se envían después de entrar. Las fotos pendientes quedan en la carpeta temporal del celular hasta que se envían.
 
@@ -95,11 +121,24 @@ Sigue el ejemplo de AsyncStorage + NetInfo + cola de la clase 07, contra la mism
 Los campos de fecha (filtros de reportes, gestión, estadísticas y obras) abren el calendario del
 celular con `@react-native-community/datetimepicker` (viene incluido en Expo Go). No está en las
 presentaciones ni en el repo de referencia: se agregó a pedido. El componente es `CampoFecha` en
-`src/components/ui.tsx` y guarda la fecha como texto `AAAA-MM-DD`, el formato que espera la API.
+`src/components/ui/CampoFecha.tsx` y guarda la fecha como texto `AAAA-MM-DD`, el formato que espera la API.
+
+## HTTPS
+
+- **Producción:** la API redirige a HTTPS y manda HSTS, y la app publicada solo acepta direcciones `https://`
+  (Seguridad en APIs Móviles, lámina 6).
+- **Desarrollo en la red local:** se usa `http://` (el certificado de desarrollo de `localhost` no sirve
+  desde el celular).
+- **Probar con HTTPS desde el celular** (clase 14, manual `03_Backend_MySQL_Demo_Gratis`, túnel de respaldo):
+  instalar `cloudflared`, correr `npm run tunel` (apunta a la API en `http://localhost:5000`), copiar la
+  dirección `https://....trycloudflare.com` que muestra y escribirla en **Configurar dirección de la API**.
+  La dirección cambia cada vez que se abre el túnel.
 
 ## Comprobaciones
 
 ```powershell
 npm run typecheck
+npm test
+npm run lint
 npx expo-doctor@latest
 ```
