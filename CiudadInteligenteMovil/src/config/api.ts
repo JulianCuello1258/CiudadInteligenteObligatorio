@@ -23,10 +23,10 @@ export async function getApiUrl() {
     await AsyncStorage.getItem(CLAVE_URL),
     getApiUrlAutomatica(),
     process.env.EXPO_PUBLIC_API_URL,
-    `http://192.168.1.10:${PUERTO_API}`,
   ];
   const url = candidatas.find((u) => u && !errorUrlApi(u));
-  if (!url) throw new Error("No hay una dirección https:// configurada para la API.");
+  // Sin dirección no se inventa una IP fija: se pide cargarla a mano
+  if (!url) throw new Error("No hay una dirección para la API: cárgala en Cuenta > Dirección de la API (en la app publicada, con https://).");
   return url.replace(/\/$/, "");
 }
 

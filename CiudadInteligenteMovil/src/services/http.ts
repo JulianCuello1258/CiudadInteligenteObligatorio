@@ -9,10 +9,14 @@ import { ApiError, verificar } from "./apiError";
 import { getToken, notificarSesionVencida } from "./sesionApi";
 
 async function pedir(ruta: string, init: RequestInit = {}): Promise<Response> {
+  // Sin dirección configurada se avisa eso, no el mensaje genérico de conexión
+  const base = await getApiUrl().catch((e: Error) => {
+    throw new ApiError(0, e.message);
+  });
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 35000);
   try {
-    const r = await fetch((await getApiUrl()) + "/" + ruta.replace(/^\//, ""), {
+    const r = await fetch(base + "/" + ruta.replace(/^\//, ""), {
       ...init,
       signal: controller.signal,
       headers: {
