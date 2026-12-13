@@ -95,7 +95,12 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+// En desarrollo no se redirige a HTTPS: la app móvil entra por http://<IP de la PC>:5050
+// y el certificado de desarrollo de localhost no sirve desde el celular.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseAuthentication();
 
