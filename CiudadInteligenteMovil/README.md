@@ -32,6 +32,26 @@ src/
   utils/                  Funciones puras (por ejemplo, el UUID de la clave de idempotencia)
 ```
 
+### Diagrama de capas
+
+```
+ app/ (rutas)        src/screens        src/hooks             src/services            Obligatorio.Api
+ ──────────── ─────► ──────────── ────► ─────────────── ────► ─────────────────── ────► ───────────────
+ reporte/[id].tsx    DetalleReporte     useDetalleReporte     reporteApi (reportes)   api/reportes/{id}
+                     Screen             (datos, cargando,      http.ts (fetch, token,
+                     (solo interfaz)     error, acciones)      ApiError, copia local)
+                          │                   │                       │
+                          ▼                   ▼                       ▼
+                     src/components      *Logica.ts            cola*.ts (sin conexión)
+                     (piezas visuales)   (reglas puras,         AsyncStorage / NetInfo
+                                          con tests)
+```
+
+- **Pantalla:** arma la interfaz con los datos del hook. No llama a la API.
+- **Hook:** carga los datos, guarda el estado de la pantalla y expone las acciones.
+- **Servicio:** habla con la API (un solo `fetch`, en `http.ts`) y con el almacenamiento del celular.
+- **Lógica (`*Logica.ts`, `validacion*.ts`):** funciones puras (validar, filtrar, ordenar), probadas con Jest.
+
 Reglas que sigue el código (presentaciones de arquitectura): archivos de menos de 100 líneas, estilos
 fuera del JSX (`StyleSheet` en archivos `*.styles.ts`), las pantallas no llaman a la API (lo hace su
 hook a través de los servicios) y commits chicos con prefijo (`feat:`, `refactor:`, `test:`).
@@ -133,7 +153,9 @@ Sigue el ejemplo de AsyncStorage + NetInfo + cola de la clase 07, contra la mism
 - **Enviar la cola:** se envía sola al volver la conexión (NetInfo) y al iniciar sesión, o con **Sincronizar ahora** (en el cartel, en Cuenta y en Mis reportes). Se envía en orden, con los endpoints de siempre. Si se corta a mitad, lo que ya llegó no se repite.
 - **Sin duplicados (clave de idempotencia):** cada reporte, foto, avance o informe lleva el encabezado `X-Idempotency-Key` con un UUID. Si la API ya procesó esa clave (por ejemplo, llegó pero se perdió la respuesta), devuelve la misma respuesta y no crea otro. Si la API rechaza algo, queda en Cuenta con el motivo para descartarlo.
 - **Necesitan conexión:** iniciar sesión y el código de administrador, el análisis de la foto con IA, las acciones del administrador, marcar como solucionado y el mapa (solo se ve lo que ya estaba cargado).
-- **Límites:** la sesión dura lo que dura el token de la API (60 minutos); vencida, hay que volver a entrar con conexión, y los pendientes se envían después de entrar. Las fotos pendientes quedan en la carpeta temporal del celular hasta que se envían.
+- **Fotos pendientes:** se achican a 1920 px y JPEG al 80 % al elegirlas (presentación de Hardware) y, al guardarse en la cola, se copian a la carpeta de documentos de la app con `expo-file-system` (como clase09 y clase14). Se borran al subirse o al descartar el pendiente.
+- **Límites:** la sesión dura lo que dura el token de la API (60 minutos); vencida, hay que volver a entrar con conexión, y los pendientes se envían después de entrar.
+- **Por qué AsyncStorage y no SQLite (Opción 1 y no Opción 2 de la clase 07):** la API ya existe (es la de la web, en C#) y es la fuente de la verdad; la app solo necesita una copia de lo último que vio y una cola corta de envíos. Eso entra en AsyncStorage sin consultas ni migraciones. SQLite (Opción 2) tiene sentido cuando se trabaja mucho tiempo sin conexión con muchos datos y hay que buscar o cruzar datos en el celular.
 
 ## Fechas con calendario
 
@@ -197,7 +219,20 @@ y `src/screens/Auth/validacionAuth.ts`, y tienen tests en las carpetas `__tests_
 
 ### Capturas
 
-Van en `docs/capturas/` (estados válidos y de error de cada formulario). Se sacan desde el celular.
+Van en `docs/capturas/` (estados válidos y de error de cada formulario). **Pendiente:** todavía no están;
+se sacan desde el celular siguiendo los casos de prueba de arriba.
+
+## Uso de IA
+
+Presentación de seguridad y calidad (clase 06): se registra dónde, cómo y para qué se usó la IA.
+
+- **En la app:** el análisis de la foto del reporte lo hace la API (`OpenRouterService.cs`): Gemini como
+  principal y un modelo de OpenRouter de respaldo. La app nunca tiene las claves: solo llama a la API.
+  La sugerencia se muestra para aceptar o completar a mano; si la IA falla, el formulario sigue igual.
+- **En el desarrollo:** se usó un asistente de programación (Claude Code) para pasar la web a la app,
+  revisar el código contra las presentaciones y el repositorio de referencia (ctc-ddm), escribir tests
+  y documentación. Cada cambio se revisó, se probó (typecheck, tests, lint) y quedó en un commit chico.
+  No se le pasaron claves ni contraseñas: los secretos se cargan a mano en `.env` y en EAS.
 
 ## Comprobaciones
 
