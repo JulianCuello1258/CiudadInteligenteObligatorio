@@ -3,7 +3,7 @@ import { Text } from "react-native";
 import { FotoLocal } from "../../services/api";
 import { AvanceCreateDto } from "../../types";
 import { Button, Card, Field, styles } from "../../components/ui";
-import { AltaFotos } from "../../components/Reutilizables";
+import { AltaFotos } from "../../components";
 import { CabeceraCard } from "../../components/empleado/TareaPartes";
 import { ErroresAvance } from "../../components/empleado/validacion";
 

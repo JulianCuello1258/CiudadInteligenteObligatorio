@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { ReporteReadDto } from "../../../types";
 import { fecha } from "../../../constants/catalogos";
 import { styles } from "../../ui";
-import { GaleriaFotos } from "../../Reutilizables";
+import { GaleriaFotos } from "../..";
 import { Item, Seccion } from "../Seccion";
 import { local } from "./seguimiento.styles";
 

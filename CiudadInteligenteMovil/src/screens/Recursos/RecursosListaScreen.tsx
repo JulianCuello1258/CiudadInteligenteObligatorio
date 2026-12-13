@@ -1,7 +1,7 @@
 // Listado de recursos con filtro por estado y baja (Pages/Admin/Recursos/ListaRecursos.razor)
 import { FlatList, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
-import { confirmar, RequiereRol } from "../../components/Reutilizables";
+import { confirmar, RequiereRol } from "../../components";
 import { RecursoDto } from "../../types";
 import { EstadosRecurso } from "../../constants/catalogos";
 import { Aviso, Button, Card, Cargando, Encabezado, opciones, Select, styles, Vacio } from "../../components/ui";

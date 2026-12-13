@@ -5,7 +5,7 @@ import { reporteApi } from "../services";
 import { ApiError } from "../services/api";
 import { useSesion } from "../context/SesionContext";
 import { EnProceso } from "../constants/catalogos";
-import { confirmar } from "../components/Reutilizables";
+import { confirmar } from "../components";
 import { ReporteReadDto } from "../types";
 import { useCarga } from "./useCarga";
 import { useAvanceTarea } from "./useAvanceTarea";

@@ -2,7 +2,7 @@
 // Los reportes que hizo el usuario logueado (filtro autorId de la API), paginados.
 import { ScrollView, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { ReporteCard, RequiereRol } from "../../components/Reutilizables";
+import { ReporteCard, RequiereRol } from "../../components";
 import { Pendientes } from "../../components/Pendientes";
 import { Aviso, Button, Cargando, Paginador, styles, Vacio } from "../../components/ui";
 import { useMisReportes } from "../../hooks/useMisReportes";

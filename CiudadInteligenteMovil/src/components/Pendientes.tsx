@@ -3,7 +3,7 @@
 import { Text, View } from "react-native";
 import { useColaSincronizacion } from "../hooks/useColaSincronizacion";
 import { fechaHora } from "../constants/catalogos";
-import { confirmar } from "./Reutilizables";
+import { confirmar } from "./confirmar";
 import { Aviso, Button, Card, styles, Tag } from "./ui";
 import { local } from "./Pendientes.styles";
 

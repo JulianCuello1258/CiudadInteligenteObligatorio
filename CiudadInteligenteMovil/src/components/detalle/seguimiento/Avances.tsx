@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { ReporteReadDto } from "../../../types";
 import { fechaHora } from "../../../constants/catalogos";
 import { styles, Tag } from "../../ui";
-import { GaleriaFotos } from "../../Reutilizables";
+import { GaleriaFotos } from "../..";
 import { Item, Seccion } from "../Seccion";
 import { porFecha } from "./porFecha";
 import { local } from "./seguimiento.styles";

@@ -7,7 +7,7 @@ import { FotoLocal } from "../../services/api";
 import { useAccionReporte } from "../../hooks/useAccionReporte";
 import { SolucionDto } from "../../types";
 import { Aviso, Button, Card, Field, Select, styles, Tag } from "../ui";
-import { AltaFotos, confirmar } from "../Reutilizables";
+import { AltaFotos, confirmar } from "..";
 import { CabeceraCard } from "./TareaPartes";
 import { local } from "./SolucionForm.styles";
 import { ErroresSolucion, hayErrores, validarSolucion } from "./validacion";

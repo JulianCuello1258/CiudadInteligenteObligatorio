@@ -3,7 +3,7 @@
 import { ScrollView, Text, View } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useAsignar } from "../../hooks/useAsignar";
-import { RequiereRol } from "../../components/Reutilizables";
+import { RequiereRol } from "../../components";
 import { Aviso, Button, Cargando, Encabezado, EstadoPill, PrioridadTag, styles } from "../../components/ui";
 import { EmpleadosAsignar } from "./EmpleadosAsignar";
 import { RecursosAsignar } from "./RecursosAsignar";

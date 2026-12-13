@@ -1,7 +1,7 @@
 // Menú de administración: las opciones de la sección "Administración" del menú de la web (NavMenu.razor)
 import { ScrollView, Text } from "react-native";
 import { Href, useRouter } from "expo-router";
-import { RequiereRol } from "../../components/Reutilizables";
+import { RequiereRol } from "../../components";
 import { Button, Card, styles } from "../../components/ui";
 
 const secciones: { titulo: string; texto: string; ruta: Href }[] = [

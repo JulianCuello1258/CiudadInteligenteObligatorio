@@ -3,7 +3,7 @@
 // 2) Datos del reporte, ubicación en el mapa (+ dirección) y fotos.
 // 3) Se crea el reporte, se suben las fotos de a una y se va al detalle.
 import { useState } from "react";
-import { RequiereRol } from "../../components/Reutilizables";
+import { RequiereRol } from "../../components";
 import { FormularioReporte } from "./FormularioReporte";
 
 export default function NuevoReporteScreen() {

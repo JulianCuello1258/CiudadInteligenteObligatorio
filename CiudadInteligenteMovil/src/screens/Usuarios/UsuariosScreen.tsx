@@ -2,7 +2,7 @@
 import { FlatList, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { useUsuarios } from "../../hooks/useUsuarios";
-import { RequiereRol } from "../../components/Reutilizables";
+import { RequiereRol } from "../../components";
 import { Roles } from "../../constants/catalogos";
 import { Aviso, Button, Card, Cargando, Encabezado, opciones, Select, styles, Vacio } from "../../components/ui";
 import { UsuarioItem } from "./UsuarioItem";

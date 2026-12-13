@@ -1,4 +1,4 @@
-// Equivalentes móviles de Components/Reutilizables de la web:
+// Componentes compartidos (equivalen a Components/Reutilizables de la web):
 // AltaFotos, GaleriaFotos, ReporteCard, RequiereRol, Confirmacion y el mapa (mapa.js).
 export { confirmar } from "./confirmar";
 export { avisarPermisoBloqueado, explicarAntes, permisoCamara } from "./permisos";

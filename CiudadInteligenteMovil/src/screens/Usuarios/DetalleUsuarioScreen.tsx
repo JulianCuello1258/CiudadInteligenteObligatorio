@@ -2,7 +2,7 @@
 import { ScrollView, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useUsuario } from "../../hooks/useUsuario";
-import { RequiereRol } from "../../components/Reutilizables";
+import { RequiereRol } from "../../components";
 import { Aviso, Button, Cargando, Encabezado, styles } from "../../components/ui";
 import { DatosEmpleado } from "./DatosEmpleado";
 import { TareasEmpleado } from "./TareasEmpleado";

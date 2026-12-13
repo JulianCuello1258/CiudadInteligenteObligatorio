@@ -2,7 +2,7 @@
 // Cuántos reportes hay, cuánto se tarda en resolverlos y cómo están los equipos, con filtro de fechas.
 import { ScrollView } from "react-native";
 import { Stack } from "expo-router";
-import { RequiereRol } from "../../components/Reutilizables";
+import { RequiereRol } from "../../components";
 import { Aviso, Button, Card, Cargando, CampoFecha, Encabezado, styles } from "../../components/ui";
 import { errorFecha } from "../../components/admin/gestion/comunes";
 import { useEstadisticas } from "../../hooks/useEstadisticas";

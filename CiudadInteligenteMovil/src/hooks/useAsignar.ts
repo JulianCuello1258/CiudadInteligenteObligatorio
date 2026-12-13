@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "expo-router";
 import { recursoApi, reparacionApi, reporteApi, usuarioApi } from "../services";
 import { ApiError } from "../services/api";
-import { confirmar } from "../components/Reutilizables";
+import { confirmar } from "../components";
 import {
   activosOrdenados, alternar, liderTras, mensajeConfirmacion, puedeAsignar, validarAsignacion,
 } from "../screens/Gestion/asignacion";

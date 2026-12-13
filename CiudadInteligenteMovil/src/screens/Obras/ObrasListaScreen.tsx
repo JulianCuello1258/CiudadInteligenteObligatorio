@@ -2,7 +2,7 @@
 import { FlatList, Text, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { ObraDto } from "../../types";
-import { RequiereRol } from "../../components/Reutilizables";
+import { RequiereRol } from "../../components";
 import { Aviso, Button, Card, Cargando, Dato, Encabezado, EstadoPill, styles, Vacio } from "../../components/ui";
 import { fechaDia } from "../../components/admin/catalogos/comunes";
 import { useObras } from "../../hooks/useObras";

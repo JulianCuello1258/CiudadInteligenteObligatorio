@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
-import { FotoLocal } from "../../services/api";
-import { Button } from "../ui/Button";
-import { styles } from "../../styles/globalStyles";
+import { FotoLocal } from "../services/api";
+import { Button } from "./ui/Button";
+import { styles } from "../styles/globalStyles";
 import { elegirFotos } from "./seleccionFotos";
 import { local } from "./AltaFotos.styles";
 

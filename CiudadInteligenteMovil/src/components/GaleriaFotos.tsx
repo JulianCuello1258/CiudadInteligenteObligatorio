@@ -1,12 +1,12 @@
 import React from "react";
 import { Image, Linking, Pressable, Text, View } from "react-native";
-import { useVerificarFoto } from "../../hooks/useVerificarFoto";
-import { FotoDto } from "../../types";
-import { fechaHora } from "../../constants/catalogos";
-import { styles } from "../../styles/globalStyles";
-import { Aviso } from "../ui/Aviso";
-import { Button } from "../ui/Button";
-import { Tag } from "../ui/Pills";
+import { useVerificarFoto } from "../hooks/useVerificarFoto";
+import { FotoDto } from "../types";
+import { fechaHora } from "../constants/catalogos";
+import { styles } from "../styles/globalStyles";
+import { Aviso } from "./ui/Aviso";
+import { Button } from "./ui/Button";
+import { Tag } from "./ui/Pills";
 import { local } from "./GaleriaFotos.styles";
 
 // ---------------- GaleriaFotos ----------------

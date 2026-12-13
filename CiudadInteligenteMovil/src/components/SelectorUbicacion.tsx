@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import * as Location from "expo-location";
-import { styles } from "../../styles/globalStyles";
-import { Button } from "../ui/Button";
+import { styles } from "../styles/globalStyles";
+import { Button } from "./ui/Button";
 import { Mapa } from "./Mapa";
 import { direccionDe, ubicacionActual } from "./ubicacion";
 import { local } from "./SelectorUbicacion.styles";

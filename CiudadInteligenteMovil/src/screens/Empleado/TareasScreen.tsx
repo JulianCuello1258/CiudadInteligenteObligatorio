@@ -5,7 +5,7 @@ import { useRouter } from "expo-router";
 import { useTareas } from "../../hooks/useTareas";
 import { EstadosPublicos } from "../../constants/catalogos";
 import { Aviso, Cargando, Encabezado, opciones, Paginador, Select, styles, Vacio } from "../../components/ui";
-import { ReporteCard, RequiereRol } from "../../components/Reutilizables";
+import { ReporteCard, RequiereRol } from "../../components";
 import { tareasStyles } from "./Tareas.styles";
 
 export default function TareasScreen() {

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Text } from "react-native";
 import { useAccionReporte } from "../../../hooks/useAccionReporte";
 import { Aviso, Button, Field, styles } from "../../ui";
-import { confirmar } from "../../Reutilizables";
+import { confirmar } from "../..";
 import { Seccion } from "../Seccion";
 import { GestionProps } from "./tipos";
 

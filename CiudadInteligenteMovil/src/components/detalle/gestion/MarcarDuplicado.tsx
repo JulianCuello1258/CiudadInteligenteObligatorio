@@ -2,7 +2,7 @@ import React from "react";
 import { Text, TextInput, View } from "react-native";
 import { useMarcarDuplicado } from "../../../hooks/useMarcarDuplicado";
 import { Aviso, Button, styles } from "../../ui";
-import { confirmar } from "../../Reutilizables";
+import { confirmar } from "../..";
 import { Seccion } from "../Seccion";
 import { ReporteElegido } from "./ReporteElegido";
 import { GestionProps } from "./tipos";

@@ -1,11 +1,11 @@
 import React from "react";
 import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { useSesion } from "../../context/SesionContext";
-import { styles } from "../../styles/globalStyles";
-import { Button } from "../ui/Button";
-import { Card } from "../ui/Card";
-import { Cargando } from "../ui/Cargando";
+import { useSesion } from "../context/SesionContext";
+import { styles } from "../styles/globalStyles";
+import { Button } from "./ui/Button";
+import { Card } from "./ui/Card";
+import { Cargando } from "./ui/Cargando";
 import { local } from "./RequiereRol.styles";
 
 // ---------------- RequiereRol ----------------

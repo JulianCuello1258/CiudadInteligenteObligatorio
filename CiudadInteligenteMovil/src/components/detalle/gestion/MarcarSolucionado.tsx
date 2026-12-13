@@ -3,7 +3,7 @@ import { Text } from "react-native";
 import { useAccionReporte } from "../../../hooks/useAccionReporte";
 import { FotoLocal } from "../../../services/api";
 import { Aviso, Button, Field, Select, styles, Tag } from "../../ui";
-import { AltaFotos, confirmar } from "../../Reutilizables";
+import { AltaFotos, confirmar } from "../..";
 import { Seccion } from "../Seccion";
 import { GestionProps } from "./tipos";
 

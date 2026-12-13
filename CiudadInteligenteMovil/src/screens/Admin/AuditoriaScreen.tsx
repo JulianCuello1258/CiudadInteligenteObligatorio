@@ -2,7 +2,7 @@
 // Registro de los cambios importantes: quién los hizo, cuándo y qué valor había antes.
 import { ScrollView } from "react-native";
 import { Stack } from "expo-router";
-import { RequiereRol } from "../../components/Reutilizables";
+import { RequiereRol } from "../../components";
 import { EntidadesAuditadas } from "../../constants/catalogos";
 import { Aviso, Button, Card, Cargando, Encabezado, opciones, Paginador, Select, styles, Vacio } from "../../components/ui";
 import { useAuditoria } from "../../hooks/useAuditoria";

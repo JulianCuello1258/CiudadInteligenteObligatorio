@@ -1,11 +1,11 @@
 import React from "react";
 import { Text, View } from "react-native";
-import { ReporteReadDto } from "../../types";
-import { duracion, fecha, tiempoResolucion } from "../../constants/catalogos";
-import { styles } from "../../styles/globalStyles";
-import { Button } from "../ui/Button";
-import { Card } from "../ui/Card";
-import { EstadoPill, PrioridadTag, Tag } from "../ui/Pills";
+import { ReporteReadDto } from "../types";
+import { duracion, fecha, tiempoResolucion } from "../constants/catalogos";
+import { styles } from "../styles/globalStyles";
+import { Button } from "./ui/Button";
+import { Card } from "./ui/Card";
+import { EstadoPill, PrioridadTag, Tag } from "./ui/Pills";
 import { local } from "./ReporteCard.styles";
 
 // ---------------- ReporteCard ----------------

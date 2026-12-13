@@ -3,7 +3,7 @@
 import { KeyboardAvoidingView, Platform, ScrollView, Text } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useEditarUsuario } from "../../hooks/useEditarUsuario";
-import { RequiereRol } from "../../components/Reutilizables";
+import { RequiereRol } from "../../components";
 import { Aviso, Button, Card, Cargando, Encabezado, styles } from "../../components/ui";
 import { FormNuevoUsuario } from "./FormNuevoUsuario";
 import { FormEdicionUsuario } from "./FormEdicionUsuario";

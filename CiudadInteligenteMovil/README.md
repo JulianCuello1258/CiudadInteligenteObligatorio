@@ -22,12 +22,13 @@ src/
   services/               Cliente HTTP (equivale a ApiBase.cs) y un servicio por dominio
                           (equivalen a los *ApiService.cs de la web), cola sin conexión, avisos y push
   components/ui/          Componentes visuales chicos (Button, Field, Card, Aviso...)
-  components/...          Equivalentes de Components/Reutilizables y piezas por área
+  components/             Compartidos (equivalen a Components/Reutilizables de la web: fotos, mapa,
+                          tarjeta de reporte, permiso por rol) y subcarpetas con piezas por área
   context/                Sesión (equivale a SesionUsuario.cs)
-  navigation/             Estilos de los layouts de navegación
+  config/api.ts           Dirección de la API (como src/config/api.ts de clase08 y clase09)
   types/                  DTOs por dominio (iguales a los de la web, en camelCase)
   theme/theme.ts          Colores, espacios, radios y tamaños de letra
-  styles/globalStyles.ts  Estilos compartidos
+  styles/                 Estilos compartidos (globalStyles.ts) y de los layouts de navegación
   utils/                  Funciones puras (por ejemplo, el UUID de la clave de idempotencia)
 ```
 

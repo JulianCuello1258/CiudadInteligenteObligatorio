@@ -9,7 +9,7 @@ import { FotoLocal } from "../services/api";
 import { encolarAvance } from "../services/cola";
 import { AvanceCreateDto } from "../types";
 import { useSesion } from "../context/SesionContext";
-import { confirmar } from "../components/Reutilizables";
+import { confirmar } from "../components";
 import { avanceVacio, ErroresAvance, hayErrores, validarAvance } from "../components/empleado/validacion";
 import { errorDeInforme, prepararInforme, ResultadoCarga } from "../screens/Empleado/informeUtils";
 import { sinConexion, textoError } from "../screens/Empleado/tareaUtils";

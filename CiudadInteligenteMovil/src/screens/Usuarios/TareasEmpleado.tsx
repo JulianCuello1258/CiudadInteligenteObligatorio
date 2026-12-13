@@ -2,7 +2,7 @@
 import { Text, View } from "react-native";
 import { ReporteReadDto } from "../../types";
 import { fecha } from "../../constants/catalogos";
-import { ReporteCard } from "../../components/Reutilizables";
+import { ReporteCard } from "../../components";
 import { Card, Dato, EstadoPill, styles } from "../../components/ui";
 import { Pastilla } from "../../components/admin/catalogos/comunes";
 import { textoResultado } from "./filtrosTareas";

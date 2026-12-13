@@ -2,7 +2,7 @@
 // La misma pantalla sirve para crear (sin id) y para editar (con id).
 import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { RequiereRol } from "../../components/Reutilizables";
+import { RequiereRol } from "../../components";
 import { Aviso, Button, Cargando, Encabezado, styles } from "../../components/ui";
 import { useEditarObra } from "../../hooks/useEditarObra";
 import { ObraEditarCampos } from "./ObraEditarCampos";

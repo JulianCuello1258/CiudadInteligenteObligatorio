@@ -7,7 +7,7 @@ import * as ImagePicker from "expo-image-picker";
 import { FotoLocal } from "../../services/api";
 import { Button, styles } from "../ui";
 import { local } from "./FotoParaIA.styles";
-import { permisoCamara } from "../Reutilizables";
+import { permisoCamara } from "..";
 
 export type FotoElegida = FotoLocal & { tamanio: number | null };
 

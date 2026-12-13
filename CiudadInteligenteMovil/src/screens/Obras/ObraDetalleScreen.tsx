@@ -1,7 +1,7 @@
 // Detalle de una obra, vincular reportes e historial (Pages/Admin/Obras/DetalleObra.razor)
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { RequiereRol, ReporteCard } from "../../components/Reutilizables";
+import { RequiereRol, ReporteCard } from "../../components";
 import { Aviso, Button, Card, Cargando, Encabezado, styles } from "../../components/ui";
 import { useObra } from "../../hooks/useObra";
 import { estilos } from "./ObraDetalle.styles";

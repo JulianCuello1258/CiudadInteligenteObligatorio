@@ -3,7 +3,7 @@
 // (el autor solo lo ve el administrador).
 import { ScrollView, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { ReporteCard, RequiereRol } from "../../components/Reutilizables";
+import { ReporteCard, RequiereRol } from "../../components";
 import { Aviso, Button, Cargando, Paginador, styles, Vacio } from "../../components/ui";
 import { useSesion } from "../../context/SesionContext";
 import { useReportesCiudad } from "../../hooks/useReportesCiudad";

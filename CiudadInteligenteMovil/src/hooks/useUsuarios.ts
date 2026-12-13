@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { usuarioApi } from "../services";
 import { ApiError } from "../services/api";
 import { UsuarioReadDto } from "../types";
-import { confirmar } from "../components/Reutilizables";
+import { confirmar } from "../components";
 import { dtoCambioActivo, mensajeCambioActivo } from "../screens/Usuarios/usuariosUtils";
 import { useCarga } from "./useCarga";
 

@@ -10,7 +10,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useTarea } from "../../hooks/useTarea";
 import { EnProceso } from "../../constants/catalogos";
 import { Aviso, Card, Cargando, styles } from "../../components/ui";
-import { GaleriaFotos, RequiereRol } from "../../components/Reutilizables";
+import { GaleriaFotos, RequiereRol } from "../../components";
 import { AvanceItem, CabeceraCard, EquipoCard, HistorialCard } from "../../components/empleado/TareaPartes";
 import { SolucionForm } from "../../components/empleado/SolucionForm";
 import { AvanceForm } from "./AvanceForm";

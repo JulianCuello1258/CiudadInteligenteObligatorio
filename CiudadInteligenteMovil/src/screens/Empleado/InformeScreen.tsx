@@ -6,7 +6,7 @@ import { ScrollView } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useInformeJornada } from "../../hooks/useInformeJornada";
 import { Aviso, Button, Cargando, Encabezado, styles } from "../../components/ui";
-import { RequiereRol } from "../../components/Reutilizables";
+import { RequiereRol } from "../../components";
 import { InformeForm } from "./InformeForm";
 import { reemplazaDeParametro } from "./informeUtils";
 

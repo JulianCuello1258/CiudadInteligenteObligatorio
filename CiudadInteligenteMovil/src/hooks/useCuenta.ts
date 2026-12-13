@@ -1,7 +1,7 @@
 // Cuenta: datos de la sesión, avisos (notificaciones) y cerrar sesión.
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
-import { avisarPermisoBloqueado } from "../components/Reutilizables";
+import { avisarPermisoBloqueado } from "../components";
 import { useSesion } from "../context/SesionContext";
 import { activarAvisos, avisosActivos, desactivarAvisos, revisarCambios } from "../services/notificaciones";
 

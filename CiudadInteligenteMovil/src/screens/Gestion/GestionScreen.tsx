@@ -4,7 +4,7 @@ import { ScrollView, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useGestion } from "../../hooks/useGestion";
 import { EstadosReporte } from "../../constants/catalogos";
-import { RequiereRol } from "../../components/Reutilizables";
+import { RequiereRol } from "../../components";
 import { Aviso, Button, Cargando, Encabezado, opciones, Paginador, Select, styles, Vacio } from "../../components/ui";
 import { ReporteGestionCard } from "../../components/admin/gestion/ReporteGestionCard";
 import { FiltrosGestion } from "./FiltrosGestion";

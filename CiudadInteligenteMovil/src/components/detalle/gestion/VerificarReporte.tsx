@@ -4,7 +4,7 @@ import { useAccionReporte } from "../../../hooks/useAccionReporte";
 import { Categoria } from "../../../types";
 import { Prioridades } from "../../../constants/catalogos";
 import { Aviso, Button, EstadoPill, opciones, Select } from "../../ui";
-import { confirmar } from "../../Reutilizables";
+import { confirmar } from "../..";
 import { Seccion } from "../Seccion";
 import { GestionProps } from "./tipos";
 import { validarVerificacion } from "./reglas";

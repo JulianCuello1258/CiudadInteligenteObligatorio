@@ -3,7 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import { AvanceReadDto } from "../../../types";
 import { fechaHora } from "../../../constants/catalogos";
 import { styles, Tag } from "../../ui";
-import { GaleriaFotos } from "../../Reutilizables";
+import { GaleriaFotos } from "../..";
 import { local } from "./partes.styles";
 
 // Un avance o informe de jornada. Los informes no se borran: las versiones viejas se muestran atenuadas.

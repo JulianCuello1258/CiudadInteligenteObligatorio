@@ -1,4 +1,4 @@
-import { GaleriaFotos } from "../../components/Reutilizables";
+import { GaleriaFotos } from "../../components";
 import { Solucionado } from "../../constants/catalogos";
 import { AvisosReporte, ConfirmarSolucion, estaConfirmado } from "../../components/detalle/Avisos";
 import { DatosReporte } from "../../components/detalle/DatosReporte";

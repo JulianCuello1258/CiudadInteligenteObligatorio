@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { ReporteReadDto } from "../../../types";
 import { useAccionReporte } from "../../../hooks/useAccionReporte";
 import { Aviso, Button, Card, Field, styles } from "../../ui";
-import { confirmar } from "../../Reutilizables";
+import { confirmar } from "../..";
 import { local } from "./avisos.styles";
 
 // El autor o un administrador confirman la solución o reabren el reporte.

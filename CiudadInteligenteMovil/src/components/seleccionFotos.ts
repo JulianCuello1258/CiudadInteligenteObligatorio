@@ -1,5 +1,5 @@
 import * as ImagePicker from "expo-image-picker";
-import { FotoLocal } from "../../services/api";
+import { FotoLocal } from "../services/api";
 import { permisoCamara } from "./permisos";
 
 // Abre la cámara o la galería y devuelve las fotos elegidas, o un mensaje de error.
