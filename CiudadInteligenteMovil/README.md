@@ -24,6 +24,7 @@ src/
   components/ui/          Componentes visuales chicos (Button, Field, Card, Aviso...)
   components/...          Equivalentes de Components/Reutilizables y piezas por área
   context/                Sesión (equivale a SesionUsuario.cs)
+  navigation/             Estilos de los layouts de navegación
   types/                  DTOs por dominio (iguales a los de la web, en camelCase)
   theme/theme.ts          Colores, espacios, radios y tamaños de letra
   styles/globalStyles.ts  Estilos compartidos
@@ -58,8 +59,11 @@ hook a través de los servicios) y commits chicos con prefijo (`feat:`, `refacto
 
    ```powershell
    npm install
-   npx expo start
+   npm start
    ```
+
+   `npm start` es `npx expo start --go`: como la app tiene `expo-dev-client` (para las push), sin `--go`
+   Expo arranca en modo development build y Expo Go no la abre.
 
 3. Abrir con **Expo Go** (celular en la misma Wi-Fi que la PC).
 
@@ -101,7 +105,7 @@ Al tocar el aviso se abre el detalle del reporte o de la tarea.
 5. Subir `google-services.json` a EAS como variable de archivo (porque no está en git):
    `npx eas-cli env:set development --name GOOGLE_SERVICES_FILE --value ./google-services.json --type file --visibility secret --non-interactive`
 6. `npx eas-cli build --profile development --platform android`, instalar el APK en el celular y
-   arrancar con `npx expo start --dev-client --lan`.
+   arrancar con `npm run start:build` (`npx expo start --dev-client --lan`).
 
 Las push solo llegan a un celular físico con ese APK (no a Expo Go ni a un emulador).
 

@@ -35,7 +35,7 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "start": "expo start",
+    "start": "expo start --go",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
@@ -43,7 +43,8 @@
     "api": "dotnet run --project ../Obligatorio.Api --launch-profile http --urls http://0.0.0.0:5050",
     "lint": "expo lint",
     "test": "jest",
-    "tunel": "cloudflared tunnel --url http://localhost:5000"
+    "tunel": "cloudflared tunnel --url http://localhost:5000",
+    "start:build": "expo start --dev-client --lan"
   },
   "private": true
 }
