@@ -14,9 +14,12 @@
           "NSAllowsLocalNetworking": true
         },
         "NSLocalNetworkUsageDescription": "Conectarse a la API de Ciudad Inteligente que corre en la computadora de la red local"
-      }
+      },
+      "bundleIdentifier": "com.ciudadinteligente.movil"
     },
     "android": {
+      "package": "com.ciudadinteligente.movil",
+      "usesCleartextTraffic": true,
       "adaptiveIcon": {
         "backgroundColor": "#003366",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -36,6 +39,7 @@
     },
     "plugins": [
       "expo-router",
+      "expo-dev-client",
       "expo-secure-store",
       [
         "expo-image-picker",

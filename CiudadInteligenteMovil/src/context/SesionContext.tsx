@@ -8,6 +8,7 @@ import { router } from "expo-router";
 import { setAlVencerSesion, setToken } from "../services/api";
 import { setUsuarioCopia } from "../services/copiaLocal";
 import { setUsuarioCola } from "../services/cola";
+import { quitarPush } from "../services/push";
 import { LoginRespuesta } from "../types";
 
 const CLAVE = "sesion";
@@ -106,6 +107,7 @@ export function SesionProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function cerrar() {
+    await quitarPush(); // antes de borrar el token: la API necesita saber de quién es
     setToken(null);
     // Las copias y los pendientes quedan guardados en el celular para cuando el mismo usuario vuelva a entrar
     setUsuarioCopia(null);

@@ -42,3 +42,7 @@ yarn-error.*
 
 # variables de entorno (guía de Gemini: el .env no se sube)
 .env
+
+# Firebase (notificaciones push): config del proyecto y clave de cuenta de servicio, no se suben
+google-services.json
+*firebase-adminsdk*.json

@@ -165,6 +165,10 @@ export async function postSinRespuesta(ruta: string, dto?: unknown) {
   await pedir(ruta, { method: "POST", body: dto === undefined ? undefined : JSON.stringify(dto) });
 }
 
+export async function deleteJson(ruta: string, dto?: unknown) {
+  await pedir(ruta, { method: "DELETE", body: dto === undefined ? undefined : JSON.stringify(dto) });
+}
+
 export async function putJson(ruta: string, dto: unknown) {
   await pedir(ruta, { method: "PUT", body: JSON.stringify(dto) });
 }

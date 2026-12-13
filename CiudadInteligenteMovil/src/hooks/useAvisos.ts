@@ -8,7 +8,8 @@ import { AppState } from "react-native";
 import * as Notifications from "expo-notifications";
 import { router, useRootNavigationState } from "expo-router";
 import { useSesion } from "../context/SesionContext";
-import { configurarCanal, revisarCambios } from "../services/notificaciones";
+import { avisosActivos, configurarCanal, revisarCambios } from "../services/notificaciones";
+import { pushDisponible, registrarPush } from "../services/push";
 
 const CADA_MS = 60 * 1000;
 
@@ -24,9 +25,15 @@ export function useAvisos() {
     configurarCanal();
   }, []);
 
-  // Revisión periódica mientras hay sesión
+  // Con push reales (development build) la API avisa sola: solo hay que registrar el token
   useEffect(() => {
-    if (!estaLogueado || !sesion) return;
+    if (!estaLogueado || !pushDisponible()) return;
+    void avisosActivos().then((activos) => activos && registrarPush());
+  }, [estaLogueado, sesion?.usuarioId]);
+
+  // En Expo Go: revisión periódica mientras hay sesión, con avisos locales
+  useEffect(() => {
+    if (!estaLogueado || !sesion || pushDisponible()) return;
     // Un error al mostrar un aviso no tiene que cortar la app: se intenta en la próxima revisión
     const revisar = () => void revisarCambios(sesion).catch(() => {});
     revisar();

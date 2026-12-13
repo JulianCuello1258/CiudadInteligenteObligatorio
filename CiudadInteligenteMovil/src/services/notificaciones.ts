@@ -1,6 +1,7 @@
-// Notificaciones LOCALES (clase 11, ejemplo 01-notificacion-local). Funcionan en Expo Go.
-// Las push remotas necesitan un development build, EAS y un endpoint de tokens en la API (que no tiene),
-// así que la app revisa la API cuando está abierta (como la sincronización de SIGMA_Integral: al volver
+// Avisos de la app (clase 11).
+// - En un development build: notificaciones PUSH reales que manda la API (ver push.ts).
+// - En Expo Go (no tiene push remotas desde SDK 53): notificaciones LOCALES (ejemplo 01-notificacion-local);
+//   la app revisa la API cuando está abierta (como la sincronización de SIGMA_Integral: al volver
 // a primer plano y cada cierto tiempo) y avisa con una notificación local cuando algo cambió:
 //  - Ciudadano/Empleado: uno de sus reportes cambió de estado.
 //  - Empleado: le asignaron una tarea nueva.
@@ -12,6 +13,7 @@ import * as Notifications from "expo-notifications";
 import { reparacionApi, reporteApi } from "./index";
 import { ReporteReadDto } from "../types";
 import type { DatosSesion } from "../context/SesionContext";
+import { quitarPush, registrarPush } from "./push";
 
 const CANAL = "reportes";
 const CLAVE_ACTIVOS = "avisosActivos";
@@ -54,11 +56,13 @@ export async function activarAvisos(): Promise<"granted" | "denied" | "bloqueado
   const resultado = actual.status === "granted" ? actual : await Notifications.requestPermissionsAsync();
   if (resultado.status !== "granted") return resultado.canAskAgain ? "denied" : "bloqueado";
   await AsyncStorage.setItem(CLAVE_ACTIVOS, "1");
+  await registrarPush();
   return "granted";
 }
 
 export async function desactivarAvisos() {
   await AsyncStorage.removeItem(CLAVE_ACTIVOS);
+  await quitarPush();
 }
 
 // Lo que la app "conoce" de cada usuario: id del reporte -> estado
