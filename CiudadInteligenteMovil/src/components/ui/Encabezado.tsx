@@ -1,8 +1,7 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { local } from "./Encabezado.styles";
 import { styles } from "../../styles/globalStyles";
-
-const local = StyleSheet.create({ contenedor: { gap: 4 } });
 
 // ---------- Encabezado de página (kicker + título + descripción) ----------
 export function Encabezado({ kicker, titulo, descripcion }: { kicker?: string; titulo: string; descripcion?: string }) {

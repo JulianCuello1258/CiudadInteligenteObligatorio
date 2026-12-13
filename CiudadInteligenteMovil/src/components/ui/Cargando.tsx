@@ -1,14 +1,9 @@
 import React from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import { colors } from "../../theme/theme";
+import { local } from "./Cargando.styles";
 import { styles } from "../../styles/globalStyles";
 import { Card } from "./Card";
-
-const local = StyleSheet.create({
-  cargando: { padding: 24, alignItems: "center", gap: 8 },
-  vacio: { alignItems: "center" },
-  centrado: { textAlign: "center" },
-});
 
 // ---------- Cargando / vacío ----------
 export function Cargando({ texto = "Cargando..." }: { texto?: string }) {

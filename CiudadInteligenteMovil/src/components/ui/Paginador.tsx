@@ -1,9 +1,8 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { local } from "./Paginador.styles";
 import { styles } from "../../styles/globalStyles";
 import { Button } from "./Button";
-
-const local = StyleSheet.create({ fila: { justifyContent: "space-between" } });
 
 // ---------- Paginador ----------
 export function Paginador({ pagina, totalPaginas, onCambiar }: { pagina: number; totalPaginas: number; onCambiar: (p: number) => void }) {
