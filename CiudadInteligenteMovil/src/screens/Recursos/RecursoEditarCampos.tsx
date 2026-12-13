@@ -46,11 +46,11 @@ export function RecursoEditarCampos({ recurso, errores, cambiar, guardando, onCa
           <Text style={estilos.enlace} onPress={() => onVerReporte(reporteId)}>
             reporte #{reporteId}
           </Text>
-          . Al cerrarse el reporte vuelve a "Disponible".
+          . Al cerrarse el reporte vuelve a &quot;Disponible&quot;.
         </Text>
       ) : null}
       <Text style={styles.small}>
-        Si se rompe o se extravía, pásalo a "En mantenimiento" o "Inactivo". Los recursos en uso o en mantenimiento no se pueden asignar
+        Si se rompe o se extravía, pásalo a &quot;En mantenimiento&quot; o &quot;Inactivo&quot;. Los recursos en uso o en mantenimiento no se pueden asignar
         a otro reporte.
       </Text>
 

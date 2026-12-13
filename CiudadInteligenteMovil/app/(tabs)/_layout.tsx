@@ -6,7 +6,10 @@ import { useSesion } from "../../src/context/SesionContext";
 import { Cargando } from "../../src/components/ui";
 import { layoutStyles, pestanasOpciones } from "../../src/navigation/layout.styles";
 
-const icono = (emoji: string) => () => <Text style={layoutStyles.icono}>{emoji}</Text>;
+const icono = (emoji: string) =>
+  function Icono() {
+    return <Text style={layoutStyles.icono}>{emoji}</Text>;
+  };
 
 export default function TabsLayout() {
   const { listo, estaLogueado, tieneRol } = useSesion();

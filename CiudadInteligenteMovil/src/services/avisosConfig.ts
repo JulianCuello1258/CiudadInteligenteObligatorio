@@ -25,6 +25,8 @@ export async function configurarCanal() {
   try {
     await Notifications.setNotificationChannelAsync(CANAL, {
       name: "Avisos de reportes",
+      // Falso positivo de eslint-plugin-import: expo-notifications exporta AndroidImportance como enum de TypeScript
+      // eslint-disable-next-line import/namespace
       importance: Notifications.AndroidImportance.HIGH,
     });
   } catch {

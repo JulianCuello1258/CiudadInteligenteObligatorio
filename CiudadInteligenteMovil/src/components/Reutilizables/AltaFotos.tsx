@@ -39,7 +39,7 @@ export function AltaFotos({
       </View>
       <Text style={styles.small}>
         Saca una foto con la cámara o elígela de la galería. {maxFotos != null ? `Hasta ${maxFotos} fotos` : "Fotos"} de máximo{" "}
-        {maxTamanio / 1024 / 1024} MB cada una. Quedan "sin verificar" hasta que las revise un administrador.
+        {maxTamanio / 1024 / 1024} MB cada una. Quedan &quot;sin verificar&quot; hasta que las revise un administrador.
       </Text>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {fotos.length > 0 ? (
