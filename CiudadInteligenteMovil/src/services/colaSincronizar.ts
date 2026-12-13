@@ -1,0 +1,45 @@
+// Procesa la cola contra la API.
+import { ApiError } from "./api";
+import { actualizar, descartar, getEstadoCola, leerCola, publicarCola } from "./colaAlmacen";
+import { enviar } from "./colaEnvio";
+
+// Procesa la cola en orden (como synchronize() del ejemplo de la clase 07)
+export async function sincronizar(): Promise<string> {
+  if (getEstadoCola().sincronizando) return "Ya se están enviando los cambios.";
+  const cola = await leerCola();
+  if (cola.length === 0) return "No hay cambios pendientes.";
+
+  publicarCola({ sincronizando: true, mensaje: null });
+  let enviados = 0;
+  let mensaje: string | null = null;
+  try {
+    for (const item of cola) {
+      try {
+        item.error = null;
+        await enviar(item);
+        await descartar(item.id);
+        enviados++;
+      } catch (e) {
+        if (e instanceof ApiError && (e.codigo === 0 || e.codigo === 401)) {
+          // Sin conexión o sesión vencida: se corta y lo que falta queda en la cola para reintentar
+          mensaje =
+            e.codigo === 0
+              ? `${enviados} enviado(s). Sigue sin conexión con la API: el resto queda guardado para reintentar.`
+              : `${enviados} enviado(s). La sesión venció: el resto se envía cuando vuelvas a entrar.`;
+          break;
+        }
+        // La API lo rechazó (por ejemplo, el reporte ya está cerrado): queda con el error para revisarlo
+        item.error = e instanceof ApiError ? e.message : "No se pudo enviar.";
+        await actualizar(item);
+      }
+    }
+  } finally {
+    const quedan = await leerCola();
+    const conError = quedan.filter((p) => p.error).length;
+    mensaje ??= conError
+      ? `${enviados} enviado(s). La API rechazó ${conError}: revisa el motivo en Cuenta.`
+      : `${enviados} cambio(s) enviado(s).`;
+    publicarCola({ sincronizando: false, mensaje, pendientes: quedan });
+  }
+  return mensaje;
+}
