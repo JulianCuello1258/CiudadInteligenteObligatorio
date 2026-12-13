@@ -1,7 +1,7 @@
 // Lógica pura del formulario de Nuevo Reporte (se puede testear sin pantalla).
 import { FotoElegida } from "../../components/reportes/FotoParaIA";
 import { FotoLocal } from "../../services/api";
-import { ReporteCreateDto } from "../../types";
+import { ReporteCreateDto, SugerenciaReporteDto } from "../../types";
 
 export const MaxFotos = 5;
 export const MaxTamanioFoto = 5 * 1024 * 1024; // 5 MB, igual que en la API
@@ -63,4 +63,16 @@ export function aplicarUbicacion(lat: number, lng: number, direccion: string): P
 export function mensajeError(idCreado: number | null, mensajeApi: string | null): string {
   if (mensajeApi != null) return idCreado != null ? `El reporte se creó (N° ${idCreado}), pero no se pudieron subir las fotos: ${mensajeApi}` : mensajeApi;
   return idCreado != null ? `El reporte se creó (N° ${idCreado}), pero no se pudieron subir las fotos.` : "No se pudo crear el reporte. Prueba de nuevo.";
+}
+
+// Aplica lo que sugirió la IA (igual que CrearReporte.razor): si cambia la categoría se borra el tipo
+export function aplicarSugerencia(r: ReporteCreateDto, s: SugerenciaReporteDto): ReporteCreateDto {
+  const nuevo = { ...r };
+  if (s.categoriaId != null) {
+    nuevo.categoriaId = s.categoriaId;
+    nuevo.tipoProblemaId = 0;
+  }
+  if (s.tipoProblemaId != null) nuevo.tipoProblemaId = s.tipoProblemaId;
+  if (s.descripcion && s.descripcion.trim()) nuevo.descripcion = s.descripcion;
+  return nuevo;
 }

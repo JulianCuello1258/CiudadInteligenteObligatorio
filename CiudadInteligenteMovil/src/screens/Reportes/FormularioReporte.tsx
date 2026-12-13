@@ -1,6 +1,7 @@
 import { ScrollView, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { FotoParaIA } from "../../components/reportes/FotoParaIA";
+import { SugerenciaIA } from "../../components/reportes/SugerenciaIA";
 import { Aviso, Button, Card, styles, Tag } from "../../components/ui";
 import { useNuevoReporte } from "../../hooks/useNuevoReporte";
 import { CamposReporte } from "./CamposReporte";
@@ -32,6 +33,14 @@ export function FormularioReporte({ onCreado }: { onCreado: () => void }) {
           Sube una foto (hasta 2 MB) y la IA completa el formulario por ti. Después puedes cambiar lo que quieras.
         </Text>
         {n.analizando ? <Aviso tipo="info" texto="Analizando imagen..." /> : null}
+        {n.sugerencia ? (
+          <SugerenciaIA
+            sugerencia={n.sugerencia}
+            categorias={n.categorias}
+            onAceptar={n.aceptarSugerencia}
+            onDescartar={n.descartarSugerencia}
+          />
+        ) : null}
         {n.sugerenciaAplicada ? <Aviso tipo="success" texto="La IA completó el formulario. Revisa los datos antes de enviar." /> : null}
         {n.errorIA ? <Aviso tipo="warn" texto={n.errorIA} /> : null}
       </Card>
