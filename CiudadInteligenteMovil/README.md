@@ -110,6 +110,20 @@ Al tocar el aviso se abre el detalle del reporte o de la tarea.
 
 Las push solo llegan a un celular físico con ese APK (no a Expo Go ni a un emulador).
 
+## Google Maps (clase 10, Ejemplo_SIGMA_Tareas_MySQL_Mapas_Expo_SDK_58)
+
+En Android el mapa ya es Google Maps. En Expo Go funciona sin hacer nada porque Expo Go trae su
+propia clave; en el development build hace falta una clave propia o el mapa queda en gris.
+
+1. En https://console.cloud.google.com crear (o elegir) un proyecto y habilitar **Maps SDK for Android**.
+2. Credenciales → **Crear credenciales → Clave de API**. Restringirla a **Apps para Android** con el
+   paquete `com.ciudadinteligente.movil` y la huella SHA-1 del build
+   (`npx eas-cli credentials --platform android` → `development` la muestra), y a la API **Maps SDK for Android**.
+3. Cargar la clave en EAS (no se sube a git):
+   `npx eas-cli env:set development --name GOOGLE_MAPS_ANDROID_KEY --value <la clave> --visibility sensitive --non-interactive`
+   Para builds locales se puede poner en `.env` (ver `.env.example`).
+4. Volver a hacer el development build (`app.config.js` la lee de `GOOGLE_MAPS_ANDROID_KEY`).
+
 ## Sin conexión (clase 07, SIGMA_Opcion_1_Express_PostgreSQL_AsyncStorage)
 
 Sigue el ejemplo de AsyncStorage + NetInfo + cola de la clase 07, contra la misma API (no hace falta un endpoint `/sync`):
