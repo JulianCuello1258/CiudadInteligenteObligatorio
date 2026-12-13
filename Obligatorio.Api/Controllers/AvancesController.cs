@@ -96,7 +96,7 @@ namespace Obligatorio.Api.Controllers
             }
             catch (UnauthorizedAccessException ex)
             {
-                return Unauthorized(ex.Message);
+                return StatusCode(403, ex.Message);
             }
             catch (InvalidOperationException ex)
             {

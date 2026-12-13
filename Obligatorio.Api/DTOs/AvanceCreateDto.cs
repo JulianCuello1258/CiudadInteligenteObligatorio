@@ -13,13 +13,13 @@ namespace Obligatorio.Api.DTOs
         public string Descripcion { get; set; } = string.Empty;
 
         [StringLength(2000, ErrorMessage = "Máximo 2000 caracteres")]
-        public string Dificultades { get; set; } = string.Empty;
+        public string? Dificultades { get; set; }
 
         [StringLength(2000, ErrorMessage = "Máximo 2000 caracteres")]
-        public string AbordajeDificultades { get; set; } = string.Empty;
+        public string? AbordajeDificultades { get; set; }
 
         [StringLength(1000, ErrorMessage = "Máximo 1000 caracteres")]
-        public string RecursosUsados { get; set; } = string.Empty;
+        public string? RecursosUsados { get; set; }
 
         public int? ReemplazaAId { get; set; }
     }

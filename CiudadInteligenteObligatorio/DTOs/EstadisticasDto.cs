@@ -4,9 +4,9 @@
     public class EstadisticasDto
     {
         public int TotalReportes { get; set; }
-        public int Pendientes { get; set; }       // Reportado + Verificado
-        public int EnCurso { get; set; }          // Asignado + En reparación
-        public int Solucionados { get; set; }     // Solucionado + Verificado como resuelto
+        public int Pendientes { get; set; }       // Estado "Reportado"
+        public int EnCurso { get; set; }          // Estado "En proceso"
+        public int Solucionados { get; set; }     // Estado "Solucionado"
         public int Rechazados { get; set; }
         public int ObrasActivas { get; set; }
         public int RecursosEnUso { get; set; }

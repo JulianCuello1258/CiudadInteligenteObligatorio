@@ -211,9 +211,9 @@ namespace Obligatorio.Api.Service
         private static void ValidarDatos(
             string tipo,
             string descripcion,
-            string dificultades,
-            string abordajeDificultades,
-            string recursosUsados)
+            string? dificultades,
+            string? abordajeDificultades,
+            string? recursosUsados)
         {
             if (string.IsNullOrWhiteSpace(tipo) || !Tipos.Contains(tipo.Trim()))
             {

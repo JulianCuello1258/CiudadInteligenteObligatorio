@@ -78,7 +78,7 @@ namespace Obligatorio.Api.Controllers
             }
             catch (UnauthorizedAccessException ex)
             {
-                return Unauthorized(ex.Message);
+                return StatusCode(403, ex.Message);
             }
             catch (Exception)
             {
@@ -136,7 +136,7 @@ namespace Obligatorio.Api.Controllers
             }
             catch (UnauthorizedAccessException ex)
             {
-                return Unauthorized(ex.Message);
+                return StatusCode(403, ex.Message);
             }
             catch (InvalidOperationException ex)
             {
@@ -214,7 +214,7 @@ namespace Obligatorio.Api.Controllers
             }
             catch (UnauthorizedAccessException ex)
             {
-                return Unauthorized(ex.Message);
+                return StatusCode(403, ex.Message);
             }
             catch (InvalidOperationException ex)
             {
@@ -334,7 +334,7 @@ namespace Obligatorio.Api.Controllers
             }
             catch (UnauthorizedAccessException ex)
             {
-                return Unauthorized(ex.Message);
+                return StatusCode(403, ex.Message);
             }
             catch (InvalidOperationException ex)
             {
@@ -406,7 +406,7 @@ namespace Obligatorio.Api.Controllers
         }
 
         [HttpPost("{id}/solucion")]
-        [Authorize(Roles = "Empleado,Administrador")]
+        [Authorize(Roles = "Empleado, Administrador")]
         [Consumes("multipart/form-data")]
         [DisableRequestSizeLimit]
         public async Task<IActionResult> MarcarSolucionado(
@@ -471,7 +471,7 @@ namespace Obligatorio.Api.Controllers
             }
             catch (UnauthorizedAccessException ex)
             {
-                return Unauthorized(ex.Message);
+                return StatusCode(403, ex.Message);
             }
             catch (InvalidOperationException ex)
             {
@@ -503,7 +503,7 @@ namespace Obligatorio.Api.Controllers
             }
             catch (UnauthorizedAccessException ex)
             {
-                return Unauthorized(ex.Message);
+                return StatusCode(403, ex.Message);
             }
             catch (InvalidOperationException ex)
             {

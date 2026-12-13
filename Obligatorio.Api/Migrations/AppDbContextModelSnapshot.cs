@@ -541,7 +541,7 @@ namespace Obligatorio.Api.Migrations
                         {
                             Id = 8,
                             CategoriaId = 4,
-                            Nombre = "Baldosas levantadas por raíces"
+                            Nombre = "Baldosas levantadas"
                         },
                         new
                         {
@@ -578,6 +578,174 @@ namespace Obligatorio.Api.Migrations
                             Id = 14,
                             CategoriaId = 7,
                             Nombre = "Señal de tránsito dañada"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            CategoriaId = 1,
+                            Nombre = "Luz encendida de día"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            CategoriaId = 1,
+                            Nombre = "Luz intermitente"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            CategoriaId = 1,
+                            Nombre = "Poste de luz dañado"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            CategoriaId = 1,
+                            Nombre = "Zona sin alumbrado"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            CategoriaId = 2,
+                            Nombre = "Pavimento hundido"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            CategoriaId = 2,
+                            Nombre = "Tapa de saneamiento rota o faltante"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            CategoriaId = 2,
+                            Nombre = "Desagüe o cuneta tapada"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            CategoriaId = 2,
+                            Nombre = "Calle de tierra en mal estado"
+                        },
+                        new
+                        {
+                            Id = 23,
+                            CategoriaId = 3,
+                            Nombre = "Basural en terreno baldío"
+                        },
+                        new
+                        {
+                            Id = 24,
+                            CategoriaId = 3,
+                            Nombre = "Contenedor roto"
+                        },
+                        new
+                        {
+                            Id = 25,
+                            CategoriaId = 3,
+                            Nombre = "Restos de poda sin levantar"
+                        },
+                        new
+                        {
+                            Id = 26,
+                            CategoriaId = 3,
+                            Nombre = "Animal muerto en la vía pública"
+                        },
+                        new
+                        {
+                            Id = 27,
+                            CategoriaId = 4,
+                            Nombre = "Raíces de árbol que rompen la vereda"
+                        },
+                        new
+                        {
+                            Id = 28,
+                            CategoriaId = 4,
+                            Nombre = "Rampa de accesibilidad dañada o faltante"
+                        },
+                        new
+                        {
+                            Id = 29,
+                            CategoriaId = 4,
+                            Nombre = "Pozo en la vereda"
+                        },
+                        new
+                        {
+                            Id = 30,
+                            CategoriaId = 4,
+                            Nombre = "Vereda obstruida"
+                        },
+                        new
+                        {
+                            Id = 31,
+                            CategoriaId = 5,
+                            Nombre = "Cable cortado"
+                        },
+                        new
+                        {
+                            Id = 32,
+                            CategoriaId = 5,
+                            Nombre = "Cables enredados en árboles"
+                        },
+                        new
+                        {
+                            Id = 33,
+                            CategoriaId = 5,
+                            Nombre = "Tablero o caja eléctrica abierta"
+                        },
+                        new
+                        {
+                            Id = 34,
+                            CategoriaId = 5,
+                            Nombre = "Chispas o cortocircuito"
+                        },
+                        new
+                        {
+                            Id = 35,
+                            CategoriaId = 6,
+                            Nombre = "Pasto alto o maleza"
+                        },
+                        new
+                        {
+                            Id = 36,
+                            CategoriaId = 6,
+                            Nombre = "Rama con riesgo de caída"
+                        },
+                        new
+                        {
+                            Id = 37,
+                            CategoriaId = 6,
+                            Nombre = "Grafitis o vandalismo"
+                        },
+                        new
+                        {
+                            Id = 38,
+                            CategoriaId = 6,
+                            Nombre = "Fuente o bebedero roto"
+                        },
+                        new
+                        {
+                            Id = 39,
+                            CategoriaId = 7,
+                            Nombre = "Semáforo intermitente o desfasado"
+                        },
+                        new
+                        {
+                            Id = 40,
+                            CategoriaId = 7,
+                            Nombre = "Señal faltante"
+                        },
+                        new
+                        {
+                            Id = 41,
+                            CategoriaId = 7,
+                            Nombre = "Senda peatonal despintada"
+                        },
+                        new
+                        {
+                            Id = 42,
+                            CategoriaId = 7,
+                            Nombre = "Lomo de burro dañado"
                         });
                 });
 

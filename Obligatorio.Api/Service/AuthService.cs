@@ -118,6 +118,8 @@ namespace Obligatorio.Api.Service
 
         public async Task<RegisterResponseDto?> RegistrarAsync(RegisterRequestDto request)
         {
+            ValidarDatos(request);
+
             var email = request.Email.Trim().ToLowerInvariant();
 
             var existente = await _repository.GetByEmailAsync(email);
@@ -233,6 +235,34 @@ namespace Obligatorio.Api.Service
             if (string.IsNullOrWhiteSpace(request.Password))
             {
                 throw new ArgumentException("La contraseña es obligatoria.");
+            }
+        }
+
+        private static void ValidarDatos(RegisterRequestDto request)
+        {
+            if (request == null)
+            {
+                throw new ArgumentException("Los datos del registro son obligatorios.");
+            }
+
+            if (string.IsNullOrWhiteSpace(request.Nombre))
+            {
+                throw new ArgumentException("El nombre es obligatorio.");
+            }
+
+            if (request.Nombre.Trim().Length > 100)
+            {
+                throw new ArgumentException("El nombre no puede superar los 100 caracteres.");
+            }
+
+            if (string.IsNullOrWhiteSpace(request.Email))
+            {
+                throw new ArgumentException("El correo electrónico es obligatorio.");
+            }
+
+            if (string.IsNullOrWhiteSpace(request.Password) || request.Password.Length < 8)
+            {
+                throw new ArgumentException("La contraseña debe tener al menos 8 caracteres.");
             }
         }
     }
