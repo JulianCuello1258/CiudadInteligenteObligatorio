@@ -19,7 +19,6 @@
     },
     "android": {
       "package": "com.ciudadinteligente.movil",
-      "usesCleartextTraffic": true,
       "adaptiveIcon": {
         "backgroundColor": "#003366",
         "foregroundImage": "./assets/android-icon-foreground.png",
