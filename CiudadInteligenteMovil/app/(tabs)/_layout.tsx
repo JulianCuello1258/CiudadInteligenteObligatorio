@@ -3,9 +3,10 @@
 import { Redirect, Tabs } from "expo-router";
 import { Text } from "react-native";
 import { useSesion } from "../../src/context/SesionContext";
-import { Cargando, colors } from "../../src/components/ui";
+import { Cargando } from "../../src/components/ui";
+import { layoutStyles, pestanasOpciones } from "../../src/navigation/layout.styles";
 
-const icono = (emoji: string) => () => <Text style={{ fontSize: 18 }}>{emoji}</Text>;
+const icono = (emoji: string) => () => <Text style={layoutStyles.icono}>{emoji}</Text>;
 
 export default function TabsLayout() {
   const { listo, estaLogueado, tieneRol } = useSesion();
@@ -18,13 +19,7 @@ export default function TabsLayout() {
 
   return (
     <Tabs
-      screenOptions={{
-        headerStyle: { backgroundColor: colors.navy },
-        headerTintColor: "#FFFFFF",
-        headerTitleStyle: { fontWeight: "700" },
-        tabBarActiveTintColor: colors.navy,
-        tabBarLabelStyle: { fontSize: 10, fontWeight: "700" },
-      }}
+      screenOptions={pestanasOpciones}
     >
       <Tabs.Screen name="index" options={{ title: "Inicio", tabBarIcon: icono("🏠") }} />
       <Tabs.Screen name="reportes" options={{ title: "Reportes de la ciudad", tabBarLabel: "Ciudad", tabBarIcon: icono("🗺") }} />

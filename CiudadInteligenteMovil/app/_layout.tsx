@@ -8,17 +8,18 @@ import { useAvisos } from "../src/hooks/useAvisos";
 import { useSincronizacionAutomatica } from "../src/hooks/useConexion";
 import { BarraConexion } from "../src/components/BarraConexion";
 import { colors } from "../src/components/ui";
+import { encabezadoOpciones, layoutStyles, opcionesSinEncabezado } from "../src/navigation/layout.styles";
 
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <SesionProvider>
         <StatusBar style="light" />
-        <View style={{ flex: 1, backgroundColor: colors.navy }}>
+        <View style={layoutStyles.raiz}>
           {/* Cartel del modo sin conexión. El Stack va en otro SafeAreaProvider para que, cuando
               el cartel está visible, los encabezados no vuelvan a dejar el espacio de la barra de estado. */}
           <BarraConexion />
-          <SafeAreaProvider style={{ flex: 1 }}>
+          <SafeAreaProvider style={layoutStyles.navegador}>
             <Navegacion />
           </SafeAreaProvider>
         </View>
@@ -41,15 +42,13 @@ function Navegacion() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: colors.navy },
-        headerTintColor: "#FFFFFF",
-        headerTitleStyle: { fontWeight: "700" },
+        ...encabezadoOpciones,
         contentStyle: { backgroundColor: colors.bg, paddingBottom: insets.bottom },
         headerBackButtonDisplayMode: "minimal",
       }}
     >
       <Stack.Protected guard={conSesion}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
+        <Stack.Screen name="(tabs)" options={opcionesSinEncabezado} />
         <Stack.Screen name="reporte/[id]" />
         <Stack.Screen name="tarea/[id]/index" />
         <Stack.Screen name="tarea/[id]/informe" />
