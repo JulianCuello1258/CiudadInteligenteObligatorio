@@ -2,8 +2,9 @@
 // y cuántos cambios faltan enviar (con el botón "Sincronizar ahora", como en el ejemplo de la clase 07).
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useCola, useConexion, useFechaCopia } from "../hooks/useConexion";
-import { sincronizar } from "../services/cola";
+import { useFechaCopia } from "../hooks/useConexion";
+import { useColaSincronizacion } from "../hooks/useColaSincronizacion";
+import { local } from "./BarraConexion.styles";
 import { useSesion } from "../context/SesionContext";
 
 function fechaCorta(iso: string) {
@@ -15,9 +16,8 @@ function fechaCorta(iso: string) {
 export function BarraConexion() {
   const insets = useSafeAreaInsets();
   const { estaLogueado } = useSesion();
-  const conectado = useConexion();
   const fechaCopia = useFechaCopia();
-  const { pendientes, sincronizando } = useCola();
+  const { conectado, pendientes, sincronizando, sincronizar } = useColaSincronizacion();
   const cantidad = estaLogueado ? pendientes.length : 0;
 
   if (conectado && !fechaCopia && cantidad === 0 && !sincronizando) return null;
@@ -30,20 +30,12 @@ export function BarraConexion() {
 
   return (
     <View
-      style={{
-        backgroundColor: conectado ? "#8A5A00" : "#5B5B5B",
-        paddingTop: insets.top + 6,
-        paddingBottom: 6,
-        paddingHorizontal: 14,
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 10,
-      }}
+      style={[local.barra, { backgroundColor: conectado ? "#8A5A00" : "#5B5B5B", paddingTop: insets.top + 6 }]}
     >
-      <Text style={{ color: "white", flex: 1, fontSize: 13 }}>{lineas.join(" ")}</Text>
+      <Text style={local.texto}>{lineas.join(" ")}</Text>
       {conectado && cantidad > 0 && !sincronizando ? (
-        <Pressable onPress={() => void sincronizar()} style={{ backgroundColor: "white", borderRadius: 6, paddingHorizontal: 10, paddingVertical: 5 }}>
-          <Text style={{ color: "#003366", fontWeight: "700", fontSize: 12 }}>Sincronizar ahora</Text>
+        <Pressable onPress={sincronizar} style={local.boton}>
+          <Text style={local.botonTexto}>Sincronizar ahora</Text>
         </Pressable>
       ) : null}
     </View>
