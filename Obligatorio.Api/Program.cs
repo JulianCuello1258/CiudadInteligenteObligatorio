@@ -37,6 +37,9 @@ builder.Services.AddScoped<IReporteRepository, ReporteRepository>();
 builder.Services.AddScoped<IChatService, ChatService>();
 builder.Services.AddHttpClient<OpenRouterService>();
 builder.Services.AddHttpClient<UploadthingService>();
+// Notificaciones push con la Expo Push API (clase 11)
+builder.Services.AddHttpClient<PushService>();
+builder.Services.AddHostedService<RevisionRecibosPush>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IAuthService, AuthService>();

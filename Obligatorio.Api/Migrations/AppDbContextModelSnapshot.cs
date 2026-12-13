@@ -205,6 +205,91 @@ namespace Obligatorio.Api.Migrations
                     b.ToTable("CodigosVerificacion");
                 });
 
+            modelBuilder.Entity("Obligatorio.Api.Models.DispositivoPush", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime>("Creado")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("InvalidadoEn")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Plataforma")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("varchar(10)");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<DateTime>("UltimaVez")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.HasIndex("UsuarioId", "Activo");
+
+                    b.ToTable("DispositivosPush");
+                });
+
+            modelBuilder.Entity("Obligatorio.Api.Models.EnvioPush", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("CodigoError")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime>("Creado")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("DispositivoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("MensajeError")
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime?>("Revisado")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("TicketId")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TicketId")
+                        .IsUnique();
+
+                    b.HasIndex("Estado", "Creado");
+
+                    b.ToTable("EnviosPush");
+                });
+
             modelBuilder.Entity("Obligatorio.Api.Models.Foto", b =>
                 {
                     b.Property<int>("Id")

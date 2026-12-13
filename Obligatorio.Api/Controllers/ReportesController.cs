@@ -118,6 +118,7 @@ namespace Obligatorio.Api.Controllers
         // Crean reportes los ciudadanos y empleados
         [HttpPost]
         [Idempotente]
+        [AvisarReporteNuevo]
         [Authorize(Roles = "Ciudadano, Empleado")]
         public async Task<ActionResult<ReporteReadDto>> Post(
             [FromBody] ReporteCreateDto dto)
@@ -260,6 +261,7 @@ namespace Obligatorio.Api.Controllers
         }
 
         [HttpPost("{id}/verificacion")]
+        [AvisarCambios]
         [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Verificar(
             int id,
@@ -316,6 +318,7 @@ namespace Obligatorio.Api.Controllers
         }
 
         [HttpPut("{id}/estado")]
+        [AvisarCambios]
         [Authorize(Roles = "Administrador,Empleado")]
         public async Task<IActionResult> CambiarEstado(
             int id,
@@ -350,6 +353,7 @@ namespace Obligatorio.Api.Controllers
         }
 
         [HttpPost("{id}/duplicado")]
+        [AvisarCambios]
         [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Duplicado(
             int id,
@@ -380,6 +384,7 @@ namespace Obligatorio.Api.Controllers
         }
 
         [HttpPost("{id}/asignacion")]
+        [AvisarCambios]
         [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Asignar(
             int id,
@@ -409,6 +414,7 @@ namespace Obligatorio.Api.Controllers
         }
 
         [HttpPost("{id}/solucion")]
+        [AvisarCambios]
         [Authorize(Roles = "Empleado, Administrador")]
         [Consumes("multipart/form-data")]
         [DisableRequestSizeLimit]
@@ -487,6 +493,7 @@ namespace Obligatorio.Api.Controllers
         }
 
         [HttpPost("{id}/confirmacion")]
+        [AvisarCambios]
         public async Task<IActionResult> ConfirmarSolucion(
             int id,
             [FromBody] ConfirmacionSolucionDto dto)

@@ -22,6 +22,8 @@ namespace Obligatorio.Api.Data
         public DbSet<Obra> Obras { get; set; }
         public DbSet<RegistroAuditoria> Auditoria { get; set; }
         public DbSet<OperacionIdempotente> OperacionesIdempotentes { get; set; }
+        public DbSet<DispositivoPush> DispositivosPush { get; set; }
+        public DbSet<EnvioPush> EnviosPush { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -32,6 +34,23 @@ namespace Obligatorio.Api.Data
                 e.Property(o => o.Clave).HasMaxLength(100);
                 e.HasIndex(o => new { o.UsuarioId, o.Clave }).IsUnique();
                 e.HasIndex(o => o.Fecha);
+            });
+
+            modelBuilder.Entity<DispositivoPush>(e =>
+            {
+                e.Property(d => d.Token).HasMaxLength(200);
+                e.Property(d => d.Plataforma).HasMaxLength(10);
+                e.HasIndex(d => d.Token).IsUnique();
+                e.HasIndex(d => new { d.UsuarioId, d.Activo });
+            });
+
+            modelBuilder.Entity<EnvioPush>(e =>
+            {
+                e.Property(x => x.TicketId).HasMaxLength(100);
+                e.Property(x => x.Estado).HasMaxLength(20);
+                e.Property(x => x.CodigoError).HasMaxLength(50);
+                e.HasIndex(x => x.TicketId).IsUnique();
+                e.HasIndex(x => new { x.Estado, x.Creado });
             });
 
             modelBuilder.Entity<Categoria>().HasData(
