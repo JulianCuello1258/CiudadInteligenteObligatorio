@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { reporteApi } from "../services";
 import { FotoLocal } from "../services/api";
 import { Categoria, ReporteCreateDto } from "../types";
-import { aplicarUbicacion, reporteVacio, validar } from "../screens/Reportes/nuevoReporte.logica";
+import { aplicarUbicacion, reporteVacio, validar } from "../screens/Reportes/nuevoReporteLogica";
 import { useAnalisisFoto } from "./useAnalisisFoto";
 import { useEnviarReporte } from "./useEnviarReporte";
 

@@ -9,7 +9,7 @@ import { confirmar } from "../components";
 import { ReporteReadDto } from "../types";
 import { useCarga } from "./useCarga";
 import { useAvanceTarea } from "./useAvanceTarea";
-import { ordenarAvances, permisosEnTarea, puedeCorregirInforme, textoError } from "../screens/Empleado/tareaUtils";
+import { ordenarAvances, permisosEnTarea, puedeCorregirInforme, textoError } from "../screens/Empleado/tareaLogica";
 
 // scroll lo crea la pantalla (es de su ScrollView): así lo que devuelve el hook no contiene refs
 export function useTarea(id: number, scroll: RefObject<ComponentRef<typeof ScrollView> | null>) {

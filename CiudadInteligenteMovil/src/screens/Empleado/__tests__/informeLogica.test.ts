@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import { errorDeInforme, prepararInforme, reemplazaDeParametro } from "../informeUtils";
+import { errorDeInforme, prepararInforme, reemplazaDeParametro } from "../informeLogica";
 import { AvanceCreateDto, ReporteReadDto } from "../../../types";
 
 const reporte = (extra: Record<string, unknown> = {}) =>

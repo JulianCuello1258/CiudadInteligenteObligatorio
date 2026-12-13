@@ -2,6 +2,7 @@ import React from "react";
 import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSesion } from "../context/SesionContext";
+import { Rol } from "../types";
 import { styles } from "../styles/globalStyles";
 import { Button } from "./ui/Button";
 import { Card } from "./ui/Card";
@@ -11,7 +12,7 @@ import { local } from "./RequiereRol.styles";
 // ---------------- RequiereRol ----------------
 // Protege una pantalla: solo muestra su contenido si hay sesión y el rol es el correcto.
 // roles vacío = alcanza con estar logueado.
-export function RequiereRol({ roles = [], children }: { roles?: string[]; children: React.ReactNode }) {
+export function RequiereRol({ roles = [], children }: { roles?: Rol[]; children: React.ReactNode }) {
   const { listo, estaLogueado, tieneRol } = useSesion();
   const router = useRouter();
   if (!listo) return <Cargando />;

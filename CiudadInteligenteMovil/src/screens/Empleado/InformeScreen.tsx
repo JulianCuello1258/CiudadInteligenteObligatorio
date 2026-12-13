@@ -8,7 +8,7 @@ import { useInformeJornada } from "../../hooks/useInformeJornada";
 import { Aviso, Button, Cargando, Encabezado, styles } from "../../components/ui";
 import { RequiereRol } from "../../components";
 import { InformeForm } from "./InformeForm";
-import { reemplazaDeParametro } from "./informeUtils";
+import { reemplazaDeParametro } from "./informeLogica";
 
 export default function InformeScreen() {
   const { id, reemplaza } = useLocalSearchParams<{ id: string; reemplaza?: string }>();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import { dtoCambioActivo, mensajeCambioActivo } from "../usuariosUtils";
+import { dtoCambioActivo, mensajeCambioActivo } from "../usuariosLogica";
 import { UsuarioReadDto } from "../../../types";
 
 const usuario = (extra: Record<string, unknown> = {}) =>

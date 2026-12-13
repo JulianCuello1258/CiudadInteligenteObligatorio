@@ -8,7 +8,7 @@ import { ApiError, FotoLocal } from "../services/api";
 import { claveFoto, encolarReporte } from "../services/cola";
 import { ReporteCreateDto } from "../types";
 import { nuevoUuid } from "../utils/uuid";
-import { fotosParaSubir, mensajeError, validar } from "../screens/Reportes/nuevoReporte.logica";
+import { fotosParaSubir, mensajeError, validar } from "../screens/Reportes/nuevoReporteLogica";
 
 type Datos = {
   reporte: ReporteCreateDto;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import { errorDeFechas, fechaValida, filtroInicial } from "../reportesCiudad.logica";
+import { errorDeFechas, fechaValida, filtroInicial } from "../reportesCiudadLogica";
 
 describe("fechaValida", () => {
   it("acepta fechas reales con formato AAAA-MM-DD", () => {

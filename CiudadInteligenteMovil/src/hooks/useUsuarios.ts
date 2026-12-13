@@ -4,7 +4,7 @@ import { usuarioApi } from "../services";
 import { ApiError } from "../services/api";
 import { UsuarioReadDto } from "../types";
 import { confirmar } from "../components";
-import { dtoCambioActivo, mensajeCambioActivo } from "../screens/Usuarios/usuariosUtils";
+import { dtoCambioActivo, mensajeCambioActivo } from "../screens/Usuarios/usuariosLogica";
 import { useCarga } from "./useCarga";
 
 export function useUsuarios() {

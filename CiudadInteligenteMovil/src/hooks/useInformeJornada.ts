@@ -11,8 +11,8 @@ import { AvanceCreateDto } from "../types";
 import { useSesion } from "../context/SesionContext";
 import { confirmar } from "../components";
 import { avanceVacio, ErroresAvance, hayErrores, validarAvance } from "../components/empleado/validacion";
-import { errorDeInforme, prepararInforme, ResultadoCarga } from "../screens/Empleado/informeUtils";
-import { sinConexion, textoError } from "../screens/Empleado/tareaUtils";
+import { errorDeInforme, prepararInforme, ResultadoCarga } from "../screens/Empleado/informeLogica";
+import { sinConexion, textoError } from "../screens/Empleado/tareaLogica";
 import { useAlCambiar } from "./useAlCambiar";
 import { useCarga } from "./useCarga";
 

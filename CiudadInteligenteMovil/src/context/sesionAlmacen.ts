@@ -1,6 +1,6 @@
 // Persistencia de la sesión en expo-secure-store (almacenamiento cifrado).
 import * as SecureStore from "expo-secure-store";
-import { DatosSesion } from "./sesionUtils";
+import { DatosSesion } from "./sesionLogica";
 
 const CLAVE = "sesion";
 

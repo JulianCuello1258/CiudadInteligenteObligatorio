@@ -8,7 +8,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Aviso, Button, Cargando, Encabezado, styles } from "../../components/ui";
 import { RequiereRol } from "../../components";
 import { useDetalleReporte } from "../../hooks/useDetalleReporte";
-import { rutaVolver } from "./detalleReporte.logica";
+import { rutaVolver } from "./detalleReporteLogica";
 import { FichaReporte } from "./FichaReporte";
 
 export default function DetalleReporteScreen() {

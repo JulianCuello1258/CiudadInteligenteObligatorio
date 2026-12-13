@@ -2,7 +2,7 @@ import { Text } from "react-native";
 import { AltaFotos, SelectorUbicacion } from "../../components";
 import { Field, Select, styles } from "../../components/ui";
 import { useNuevoReporte } from "../../hooks/useNuevoReporte";
-import { MaxFotos, MaxTamanioFoto } from "./nuevoReporte.logica";
+import { MaxFotos, MaxTamanioFoto } from "./nuevoReporteLogica";
 
 export function CamposReporte({ n }: { n: ReturnType<typeof useNuevoReporte> }) {
   const { reporte, errores, cambiar } = n;

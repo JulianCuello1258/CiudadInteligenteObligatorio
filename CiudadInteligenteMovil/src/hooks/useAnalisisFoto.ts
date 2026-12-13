@@ -4,7 +4,7 @@
 import { Dispatch, SetStateAction, useState } from "react";
 import { FotoElegida } from "../components/reportes/FotoParaIA";
 import { reporteApi } from "../services";
-import { aplicarSugerencia, fotoParaGuardar, fotoValidaParaIA } from "../screens/Reportes/nuevoReporte.logica";
+import { aplicarSugerencia, fotoParaGuardar, fotoValidaParaIA } from "../screens/Reportes/nuevoReporteLogica";
 import { ReporteCreateDto, SugerenciaReporteDto } from "../types";
 
 export function useAnalisisFoto(setReporte: Dispatch<SetStateAction<ReporteCreateDto>>) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import { aplicarUbicacion, fotoParaGuardar, fotoValidaParaIA, fotosParaSubir, MaxFotos, mensajeError, reporteVacio } from "../nuevoReporte.logica";
+import { aplicarUbicacion, fotoParaGuardar, fotoValidaParaIA, fotosParaSubir, MaxFotos, mensajeError, reporteVacio } from "../nuevoReporteLogica";
 import { FotoElegida } from "../../../components/reportes/FotoParaIA";
 
 const foto = (extra: Partial<FotoElegida> = {}): FotoElegida => ({ uri: "file:///a.jpg", nombre: "a.jpg", tipo: "image/jpeg", tamanio: 1000, ...extra });

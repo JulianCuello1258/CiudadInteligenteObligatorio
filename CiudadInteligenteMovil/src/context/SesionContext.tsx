@@ -5,19 +5,19 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { router } from "expo-router";
 import { setAlVencerSesion } from "../services/api";
-import { LoginRespuesta } from "../types";
+import { LoginRespuesta, Rol } from "../types";
 import { borrarSesion, guardarSesion } from "./sesionAlmacen";
 import { activarSesion, desactivarSesion, restaurarSesion } from "./sesionEfectos";
-import { DatosSesion, leerUsuarioId, vigente } from "./sesionUtils";
+import { DatosSesion, leerUsuarioId, vigente } from "./sesionLogica";
 
-export type { DatosSesion } from "./sesionUtils";
-export { inicioDelRol } from "./sesionUtils";
+export type { DatosSesion } from "./sesionLogica";
+export { inicioDelRol } from "./sesionLogica";
 
 type SesionContextType = {
   sesion: DatosSesion | null;
   listo: boolean; // true cuando ya se intentó restaurar la sesión guardada
   estaLogueado: boolean;
-  tieneRol: (...roles: string[]) => boolean;
+  tieneRol: (...roles: Rol[]) => boolean;
   iniciar: (respuesta: LoginRespuesta) => Promise<void>;
   cerrar: () => Promise<void>;
 };
@@ -79,7 +79,7 @@ export function SesionProvider({ children }: { children: React.ReactNode }) {
   }
 
   const estaLogueado = vigente(sesion);
-  const tieneRol = (...roles: string[]) => estaLogueado && !!sesion && roles.includes(sesion.rol);
+  const tieneRol = (...roles: Rol[]) => estaLogueado && !!sesion && roles.some((r) => r === sesion.rol);
 
   return (
     <SesionContext.Provider value={{ sesion, listo, estaLogueado, tieneRol, iniciar, cerrar }}>

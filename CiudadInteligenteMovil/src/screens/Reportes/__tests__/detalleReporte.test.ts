@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from "@jest/globals";
-import { relacionConReporte, rutaVolver } from "../detalleReporte.logica";
+import { relacionConReporte, rutaVolver } from "../detalleReporteLogica";
 import { ReporteReadDto } from "../../../types";
 
 // GestionAdmin arrastra react-native-maps (nativo). Solo se reexportan las reglas puras, que son las reales.

@@ -1,6 +1,5 @@
 // Lógica pura del detalle de un reporte: qué es el usuario respecto del reporte y a dónde vuelve.
-import { EstadosEnCurso } from "../../constants/catalogos";
-import { esDuplicado, estaVerificado } from "../../components/detalle/GestionAdmin";
+import { puedeAsignar as sePuedeAsignar } from "../Gestion/asignacion";
 import { ReporteReadDto } from "../../types";
 
 export type Relacion = { esAdministrador: boolean; esAutor: boolean; esDelEquipo: boolean; puedeAsignar: boolean };
@@ -16,7 +15,7 @@ export function relacionConReporte(
   // ¿Es un empleado asignado a este reporte?
   const esDelEquipo = !!reporte && esEmpleado && reporte.empleados.some((e) => e.empleadoId === usuarioId);
   // Solo se asignan empleados a reportes verificados que aún no terminaron
-  const puedeAsignar = !!reporte && estaVerificado(reporte) && !esDuplicado(reporte) && EstadosEnCurso.includes(reporte.estado);
+  const puedeAsignar = sePuedeAsignar(reporte);
   return { esAdministrador, esAutor, esDelEquipo, puedeAsignar };
 }
 

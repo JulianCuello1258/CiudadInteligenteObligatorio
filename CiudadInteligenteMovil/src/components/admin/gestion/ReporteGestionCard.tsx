@@ -1,19 +1,13 @@
 // Una fila de la tabla de Gestión de Reportes (Admin/GestionReportes.razor) convertida en tarjeta.
 import { Text, View } from "react-native";
-import { EstadosEnCurso, fecha, Reportado } from "../../../constants/catalogos";
+import { fecha } from "../../../constants/catalogos";
+// Las mismas reglas que usan el detalle y la pantalla de asignar
+import { sinVerificar } from "../../detalle/gestion/reglas";
+import { puedeAsignar } from "../../../screens/Gestion/asignacion";
 import { ReporteReadDto } from "../../../types";
 import { local } from "./ReporteGestionCard.styles";
 import { Button, Card, Dato, EstadoPill, PrioridadTag, styles, Tag } from "../../ui";
 
-// Un reporte nuevo está sin verificar mientras no tenga prioridad
-export function sinVerificar(r: ReporteReadDto) {
-  return r.estado === Reportado && !r.prioridad && !r.reportePrincipalId;
-}
-
-// Se asigna un reporte verificado (con prioridad) que Aún no terminó
-export function puedeAsignar(r: ReporteReadDto) {
-  return !!r.prioridad && EstadosEnCurso.includes(r.estado) && !r.reportePrincipalId;
-}
 
 export function ReporteGestionCard({
   reporte: r,

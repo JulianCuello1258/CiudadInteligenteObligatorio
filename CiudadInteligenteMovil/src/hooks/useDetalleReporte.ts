@@ -5,7 +5,7 @@ import { sinVerificar } from "../components/detalle/GestionAdmin";
 import { reporteApi } from "../services";
 import { ApiError } from "../services/api";
 import { Categoria, ReporteReadDto } from "../types";
-import { relacionConReporte } from "../screens/Reportes/detalleReporte.logica";
+import { relacionConReporte } from "../screens/Reportes/detalleReporteLogica";
 import { useCarga } from "./useCarga";
 
 type Ficha = { reporte: ReporteReadDto; principal: ReporteReadDto | null; duplicados: ReporteReadDto[]; categorias: Categoria[] };

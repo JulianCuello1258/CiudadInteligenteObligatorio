@@ -183,7 +183,7 @@ implementado, reglas de validación, casos de prueba y capturas).
 | Marcar solucionado | Resultado esperado | Obligatorio; comentario de hasta 1000 caracteres |
 | Dirección de la API | URL | Empieza con http:// o https://; en la app publicada, solo https:// |
 
-Las reglas están en `src/screens/Reportes/nuevoReporte.logica.ts`, `src/components/empleado/validacion.ts`
+Las reglas están en `src/screens/Reportes/nuevoReporteLogica.ts`, `src/components/empleado/validacion.ts`
 y `src/screens/Auth/validacionAuth.ts`, y tienen tests en las carpetas `__tests__`.
 
 ### Casos de prueba manuales

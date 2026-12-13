@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import { reporteVacio, validar } from "../nuevoReporte.logica";
+import { reporteVacio, validar } from "../nuevoReporteLogica";
 import { ReporteCreateDto } from "../../../types";
 
 const valido: ReporteCreateDto = {

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { reporteApi } from "../services";
 import { Categoria, FiltroReportes } from "../types";
-import { errorDeFechas, filtroInicial } from "../screens/Reportes/reportesCiudad.logica";
+import { errorDeFechas, filtroInicial } from "../screens/Reportes/reportesCiudadLogica";
 import { useCarga } from "./useCarga";
 
 export function useReportesCiudad() {

@@ -7,7 +7,7 @@ import { FotoLocal } from "../services/api";
 import { encolarAvance } from "../services/cola";
 import { AvanceCreateDto } from "../types";
 import { avanceVacio, ErroresAvance, hayErrores, validarAvance } from "../components/empleado/validacion";
-import { sinConexion, textoError } from "../screens/Empleado/tareaUtils";
+import { sinConexion, textoError } from "../screens/Empleado/tareaLogica";
 
 type Opciones = {
   id: number;

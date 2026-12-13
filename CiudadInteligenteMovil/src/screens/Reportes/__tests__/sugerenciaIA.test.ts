@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import { aplicarSugerencia, reporteVacio } from "../nuevoReporte.logica";
+import { aplicarSugerencia, reporteVacio } from "../nuevoReporteLogica";
 
 const escrito = { ...reporteVacio, categoriaId: 1, tipoProblemaId: 2, descripcion: "Lo que escribí" };
 

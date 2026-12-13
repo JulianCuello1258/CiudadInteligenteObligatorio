@@ -5,7 +5,7 @@ import { fecha } from "../../constants/catalogos";
 import { Card, EstadoPill, PrioridadTag, styles } from "../../components/ui";
 import { CabeceraCard } from "../../components/empleado/TareaPartes";
 import { tareaStyles } from "./Tarea.styles";
-import { urlMapa } from "./tareaUtils";
+import { urlMapa } from "./tareaLogica";
 import { hitSlop } from "../../theme/theme";
 
 export function DatosProblemaCard({ reporte }: { reporte: ReporteReadDto }) {

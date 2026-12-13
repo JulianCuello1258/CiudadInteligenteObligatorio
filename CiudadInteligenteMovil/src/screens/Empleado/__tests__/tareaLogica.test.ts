@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import { ApiError } from "../../../services/api";
-import { ordenarAvances, permisosEnTarea, puedeCorregirInforme, sinConexion, textoError, urlMapa } from "../tareaUtils";
+import { ordenarAvances, permisosEnTarea, puedeCorregirInforme, sinConexion, textoError, urlMapa } from "../tareaLogica";
 import { AvanceReadDto, ReporteReadDto } from "../../../types";
 
 const reporte = (extra: Partial<ReporteReadDto> = {}) =>

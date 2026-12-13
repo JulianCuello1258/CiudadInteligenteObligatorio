@@ -4,7 +4,7 @@ import { setUsuarioCopia } from "../services/copiaLocal";
 import { setUsuarioCola } from "../services/cola";
 import { desactivarAvisos } from "../services/avisosConfig";
 import { borrarSesion, leerSesionGuardada } from "./sesionAlmacen";
-import { DatosSesion, vigente } from "./sesionUtils";
+import { DatosSesion, vigente } from "./sesionLogica";
 
 export async function activarSesion(s: DatosSesion) {
   setToken(s.token);
