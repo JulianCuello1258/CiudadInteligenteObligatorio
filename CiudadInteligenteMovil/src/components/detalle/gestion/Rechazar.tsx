@@ -5,6 +5,7 @@ import { Aviso, Button, Field, styles } from "../../ui";
 import { confirmar } from "../..";
 import { Seccion } from "../Seccion";
 import { GestionProps } from "./tipos";
+import { MaxTextoCorto } from "../../../constants/largos";
 
 // ----- Rechazar: el motivo es obligatorio. Solo lo ven el autor y los administradores. -----
 export function Rechazar({ reporte, onListo }: GestionProps) {
@@ -17,8 +18,8 @@ export function Rechazar({ reporte, onListo }: GestionProps) {
       setError("Para rechazar un reporte hay que indicar el motivo.");
       return;
     }
-    if (motivo.length > 1000) {
-      setError("El motivo puede tener hasta 1000 caracteres.");
+    if (motivo.length > MaxTextoCorto) {
+      setError(`El motivo puede tener hasta ${MaxTextoCorto} caracteres.`);
       return;
     }
     if (

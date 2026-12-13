@@ -1,6 +1,7 @@
 // Validaciones de los formularios del empleado: las mismas DataAnnotations de la web
 // (DTOs/AvanceCreateDto.cs y DTOs/SolucionDto en VerificacionDto.cs), con los mismos mensajes.
 import { AvanceCreateDto, SolucionDto } from "../../types";
+import { MaxTextoCorto, MaxTextoLargo } from "../../constants/largos";
 
 export type ErroresAvance = Partial<Record<"descripcion" | "dificultades" | "abordajeDificultades" | "recursosUsados", string>>;
 
@@ -9,11 +10,11 @@ export function validarAvance(a: AvanceCreateDto): ErroresAvance {
   const errores: ErroresAvance = {};
   const descripcion = a.descripcion ?? "";
   if (!descripcion.trim()) errores.descripcion = "Describe el trabajo realizado";
-  else if (descripcion.length < 5 || descripcion.length > 2000)
-    errores.descripcion = "La descripción debe tener entre 5 y 2000 caracteres";
-  if ((a.dificultades ?? "").length > 2000) errores.dificultades = "Máximo 2000 caracteres";
-  if ((a.abordajeDificultades ?? "").length > 2000) errores.abordajeDificultades = "Máximo 2000 caracteres";
-  if ((a.recursosUsados ?? "").length > 1000) errores.recursosUsados = "Máximo 1000 caracteres";
+  else if (descripcion.length < 5 || descripcion.length > MaxTextoLargo)
+    errores.descripcion = `La descripción debe tener entre 5 y ${MaxTextoLargo} caracteres`;
+  if ((a.dificultades ?? "").length > MaxTextoLargo) errores.dificultades = `Máximo ${MaxTextoLargo} caracteres`;
+  if ((a.abordajeDificultades ?? "").length > MaxTextoLargo) errores.abordajeDificultades = `Máximo ${MaxTextoLargo} caracteres`;
+  if ((a.recursosUsados ?? "").length > MaxTextoCorto) errores.recursosUsados = `Máximo ${MaxTextoCorto} caracteres`;
   return errores;
 }
 
@@ -23,7 +24,7 @@ export type ErroresSolucion = Partial<Record<"resultadoEsperado" | "comentario",
 export function validarSolucion(s: SolucionDto): ErroresSolucion {
   const errores: ErroresSolucion = {};
   if (s.resultadoEsperado == null) errores.resultadoEsperado = "Indica si el resultado fue el esperado";
-  if ((s.comentario ?? "").length > 1000) errores.comentario = "Máximo 1000 caracteres";
+  if ((s.comentario ?? "").length > MaxTextoCorto) errores.comentario = `Máximo ${MaxTextoCorto} caracteres`;
   return errores;
 }
 

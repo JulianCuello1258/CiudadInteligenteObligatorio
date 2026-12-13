@@ -6,6 +6,7 @@ import { Aviso, Button, styles } from "../../ui";
 import { Seccion } from "../Seccion";
 import { GestionProps } from "./tipos";
 import { local } from "./gestion.styles";
+import { MaxTextoCorto } from "../../../constants/largos";
 
 // ----- Responder al ciudadano: lo ve en el detalle de su reporte -----
 export function Responder({ reporte, onListo }: GestionProps) {
@@ -19,8 +20,8 @@ export function Responder({ reporte, onListo }: GestionProps) {
       setErrorCampo("Escribe la respuesta");
       return;
     }
-    if (mensaje.length < 3 || mensaje.length > 1000) {
-      setErrorCampo("La respuesta debe tener entre 3 y 1000 caracteres");
+    if (mensaje.length < 3 || mensaje.length > MaxTextoCorto) {
+      setErrorCampo(`La respuesta debe tener entre 3 y ${MaxTextoCorto} caracteres`);
       return;
     }
     setErrorCampo(null);

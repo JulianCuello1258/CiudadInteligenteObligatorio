@@ -6,6 +6,7 @@ import { Aviso, Button, Field, Select, styles, Tag } from "../../ui";
 import { AltaFotos, confirmar } from "../..";
 import { Seccion } from "../Seccion";
 import { GestionProps } from "./tipos";
+import { MaxTextoCorto } from "../../../constants/largos";
 
 // ----- Marcar solucionado (administrador) -----
 export function MarcarSolucionado({ reporte, onListo }: GestionProps) {
@@ -20,7 +21,7 @@ export function MarcarSolucionado({ reporte, onListo }: GestionProps) {
   async function pedirConfirmacion() {
     const e: Record<string, string> = {};
     if (resultadoEsperado === null) e.resultado = "Indica si el resultado fue el esperado";
-    if (comentario.length > 1000) e.comentario = "Máximo 1000 caracteres";
+    if (comentario.length > MaxTextoCorto) e.comentario = `Máximo ${MaxTextoCorto} caracteres`;
     setErrores(e);
     if (Object.keys(e).length > 0) return;
 
