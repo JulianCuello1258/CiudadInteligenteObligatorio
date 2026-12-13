@@ -7,6 +7,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ApiError, FotoLocal } from "./api";
 import { reparacionApi, reporteApi } from "./index";
 import { AvanceCreateDto, ReporteCreateDto } from "../types";
+import { nuevoUuid } from "../utils/uuid";
 
 export type Pendiente =
   | {
@@ -14,7 +15,8 @@ export type Pendiente =
       tipo: "reporte";
       creado: string;
       dto: ReporteCreateDto;
-      fotos: FotoLocal[]; // fotos que Aún falta subir
+      fotos: FotoLocal[]; // fotos que aún falta subir
+      fotosSubidas?: number; // para la clave de idempotencia de cada foto
       reporteId: number | null; // se completa cuando la API ya creó el reporte
       error?: string | null;
     }
@@ -71,17 +73,26 @@ export async function setUsuarioCola(id: number | null) {
   publicar({ pendientes: await leerCola(), mensaje: null });
 }
 
-const nuevoId = () => `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+// El id de cada pendiente es también su clave de idempotencia (X-Idempotency-Key):
+// si un envío llegó a la API pero se perdió la respuesta, el reintento no crea un duplicado.
+// Quien intentó enviarlo con conexión pasa la misma clave que ya usó.
+export const claveFoto = (clave: string, n: number) => `${clave}-foto-${n}`;
 
-export async function encolarReporte(dto: ReporteCreateDto, fotos: FotoLocal[], reporteId: number | null = null) {
+export async function encolarReporte(
+  dto: ReporteCreateDto,
+  fotos: FotoLocal[],
+  reporteId: number | null = null,
+  clave = nuevoUuid(),
+  fotosSubidas = 0,
+) {
   const cola = await leerCola();
-  cola.push({ id: nuevoId(), tipo: "reporte", creado: new Date().toISOString(), dto, fotos, reporteId });
+  cola.push({ id: clave, tipo: "reporte", creado: new Date().toISOString(), dto, fotos, reporteId, fotosSubidas });
   await guardarCola(cola);
 }
 
-export async function encolarAvance(reporteId: number, dto: AvanceCreateDto, fotos: FotoLocal[]) {
+export async function encolarAvance(reporteId: number, dto: AvanceCreateDto, fotos: FotoLocal[], clave = nuevoUuid()) {
   const cola = await leerCola();
-  cola.push({ id: nuevoId(), tipo: "avance", creado: new Date().toISOString(), reporteId, dto, fotos });
+  cola.push({ id: clave, tipo: "avance", creado: new Date().toISOString(), reporteId, dto, fotos });
   await guardarCola(cola);
 }
 
@@ -98,18 +109,20 @@ export async function descartar(id: string) {
 async function enviar(item: Pendiente) {
   if (item.tipo === "reporte") {
     if (item.reporteId == null) {
-      const nuevo = await reporteApi.crear(item.dto);
+      const nuevo = await reporteApi.crear(item.dto, item.id);
       item.reporteId = nuevo.id;
       await actualizar(item);
     }
     // Las fotos se suben de a una, igual que al crear el reporte con conexión
     while (item.fotos.length > 0) {
-      await reporteApi.subirFotos(item.reporteId, [item.fotos[0]]);
+      const n = item.fotosSubidas ?? 0;
+      await reporteApi.subirFotos(item.reporteId, [item.fotos[0]], claveFoto(item.id, n));
       item.fotos = item.fotos.slice(1);
+      item.fotosSubidas = n + 1;
       await actualizar(item);
     }
   } else {
-    await reparacionApi.agregarAvance(item.reporteId, item.dto, item.fotos);
+    await reparacionApi.agregarAvance(item.reporteId, item.dto, item.fotos, item.id);
   }
 }
 

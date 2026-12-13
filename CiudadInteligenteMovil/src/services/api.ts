@@ -153,8 +153,12 @@ export async function getJson<T>(ruta: string): Promise<T> {
   }
 }
 
-export async function postJson<T>(ruta: string, dto: unknown): Promise<T> {
-  return leer<T>(await pedir(ruta, { method: "POST", body: JSON.stringify(dto) }));
+// Encabezado de la clave de idempotencia: si la API ya procesó esa clave, devuelve la misma respuesta
+// y no crea un duplicado (manual de persistencia offline, clase 07).
+const conClave = (clave?: string) => (clave ? { "X-Idempotency-Key": clave } : undefined);
+
+export async function postJson<T>(ruta: string, dto: unknown, clave?: string): Promise<T> {
+  return leer<T>(await pedir(ruta, { method: "POST", body: JSON.stringify(dto), headers: conClave(clave) }));
 }
 
 export async function postSinRespuesta(ruta: string, dto?: unknown) {
@@ -165,8 +169,8 @@ export async function putJson(ruta: string, dto: unknown) {
   await pedir(ruta, { method: "PUT", body: JSON.stringify(dto) });
 }
 
-export async function postMultipart<T = unknown>(ruta: string, form: FormData): Promise<T> {
-  return leer<T>(await pedir(ruta, { method: "POST", body: form }));
+export async function postMultipart<T = unknown>(ruta: string, form: FormData, clave?: string): Promise<T> {
+  return leer<T>(await pedir(ruta, { method: "POST", body: form, headers: conClave(clave) }));
 }
 
 // Foto elegida con expo-image-picker (cámara o galería)

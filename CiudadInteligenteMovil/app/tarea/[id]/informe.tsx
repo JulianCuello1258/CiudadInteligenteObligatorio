@@ -2,6 +2,7 @@
 // (y cómo se abordaron), recursos utilizados y fotos. Antes de enviarlo se pide una confirmación.
 // Una vez enviado no se borra: si tiene un error, se carga una versión nueva
 // (?reemplaza=N° del informe) y la anterior se conserva.
+import { nuevoUuid } from "../../../src/utils/uuid";
 import { useEffect, useState } from "react";
 import { Alert, ScrollView, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
@@ -114,14 +115,15 @@ function Contenido({ id, reemplaza }: { id: number; reemplaza: number | null }) 
   async function enviar() {
     setEnviando(true);
     setError(null);
+    const clave = nuevoUuid();
     try {
-      await reparacionApi.agregarAvance(id, { ...informe, tipo: "Informe" }, fotos);
+      await reparacionApi.agregarAvance(id, { ...informe, tipo: "Informe" }, fotos, clave);
       volverATarea();
     } catch (e: any) {
       // Sin conexión con la API: el informe queda en la cola del celular (modo sin conexión, clase 07)
       if (e instanceof ApiError && e.codigo === 0) {
         try {
-          await encolarAvance(id, { ...informe, tipo: "Informe" }, fotos);
+          await encolarAvance(id, { ...informe, tipo: "Informe" }, fotos, clave);
         } catch {
           setError("No hay conexión con la API y no se pudo guardar en el celular. Prueba de nuevo.");
           return;

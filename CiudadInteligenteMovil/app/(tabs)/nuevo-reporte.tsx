@@ -2,6 +2,7 @@
 // 1) Opcional: una foto que analiza la IA y completa categoría, tipo y descripción.
 // 2) Datos del reporte, ubicación en el mapa (+ dirección) y fotos.
 // 3) Se crea el reporte, se suben las fotos de a una y se va al detalle.
+import { nuevoUuid } from "../../src/utils/uuid";
 import { useEffect, useState } from "react";
 import { Alert, ScrollView, Text, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -10,7 +11,7 @@ import { FotoElegida, FotoParaIA } from "../../src/components/reportes/FotoParaI
 import { Aviso, Button, Card, Field, Select, styles, Tag } from "../../src/components/ui";
 import { reporteApi } from "../../src/services";
 import { ApiError, FotoLocal } from "../../src/services/api";
-import { encolarReporte } from "../../src/services/cola";
+import { claveFoto, encolarReporte } from "../../src/services/cola";
 import { Categoria, ReporteCreateDto } from "../../src/types";
 
 const MaxFotos = 5;
@@ -138,6 +139,9 @@ function FormularioReporte({ onCreado }: { onCreado: () => void }) {
     setGuardando(true);
     setMensaje(null);
     let idCreado: number | null = null;
+    let subidas = 0;
+    // Clave de idempotencia: la misma se usa si después se reintenta desde la cola sin conexión
+    const clave = nuevoUuid();
 
     // Fotos a subir: las elegidas en el paso 3 y, si entra, la que analizó la IA
     let fotosASubir = [...fotos];
@@ -146,12 +150,13 @@ function FormularioReporte({ onCreado }: { onCreado: () => void }) {
     }
 
     try {
-      const nuevo = await reporteApi.crear(reporte);
+      const nuevo = await reporteApi.crear(reporte, clave);
       idCreado = nuevo.id;
 
       while (fotosASubir.length > 0) {
-        await reporteApi.subirFotos(nuevo.id, [fotosASubir[0]]);
+        await reporteApi.subirFotos(nuevo.id, [fotosASubir[0]], claveFoto(clave, subidas));
         fotosASubir = fotosASubir.slice(1);
+        subidas++;
       }
 
       router.push(`/reporte/${idCreado}`);
@@ -161,7 +166,7 @@ function FormularioReporte({ onCreado }: { onCreado: () => void }) {
       // y se envía solo cuando vuelve la conexión (modo sin conexión, clase 07)
       if (e instanceof ApiError && e.codigo === 0) {
         try {
-          await encolarReporte(reporte, fotosASubir, idCreado);
+          await encolarReporte(reporte, fotosASubir, idCreado, clave, subidas);
         } catch {
           setMensaje("No hay conexión con la API y no se pudo guardar en el celular. Prueba de nuevo.");
           setGuardando(false);

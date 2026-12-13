@@ -3,6 +3,7 @@ using Obligatorio.Api.Interfaces;
 using Obligatorio.Api.Service;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Obligatorio.Api.Filters;
 using System.Security.Claims;
 
 namespace Obligatorio.Api.Controllers
@@ -116,6 +117,7 @@ namespace Obligatorio.Api.Controllers
 
         // Crean reportes los ciudadanos y empleados
         [HttpPost]
+        [Idempotente]
         [Authorize(Roles = "Ciudadano, Empleado")]
         public async Task<ActionResult<ReporteReadDto>> Post(
             [FromBody] ReporteCreateDto dto)
@@ -151,6 +153,7 @@ namespace Obligatorio.Api.Controllers
         // Varias fotos (campo "fotos"): hasta 5 por reporte, de 5 MB cada una, en cualquier formato de imagen.
         // Quedan "sin verificar" hasta que las revisa un administrador.
         [HttpPost("{id}/fotos")]
+        [Idempotente]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> UploadFotos(int id, [FromForm] List<IFormFile> fotos)
         {

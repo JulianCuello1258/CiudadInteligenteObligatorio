@@ -324,6 +324,40 @@ namespace Obligatorio.Api.Migrations
                     b.ToTable("Obras");
                 });
 
+            modelBuilder.Entity("Obligatorio.Api.Models.OperacionIdempotente", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("Clave")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int>("CodigoEstado")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Respuesta")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Fecha");
+
+                    b.HasIndex("UsuarioId", "Clave")
+                        .IsUnique();
+
+                    b.ToTable("OperacionesIdempotentes");
+                });
+
             modelBuilder.Entity("Obligatorio.Api.Models.Recurso", b =>
                 {
                     b.Property<int>("Id")
@@ -503,81 +537,9 @@ namespace Obligatorio.Api.Migrations
                         },
                         new
                         {
-                            Id = 2,
-                            CategoriaId = 2,
-                            Nombre = "Bache"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            CategoriaId = 3,
-                            Nombre = "Basura acumulada"
-                        },
-                        new
-                        {
                             Id = 4,
                             CategoriaId = 1,
                             Nombre = "Luminaria rota"
-                        },
-                        new
-                        {
-                            Id = 5,
-                            CategoriaId = 2,
-                            Nombre = "Calle inundada"
-                        },
-                        new
-                        {
-                            Id = 6,
-                            CategoriaId = 3,
-                            Nombre = "Contenedor desbordado"
-                        },
-                        new
-                        {
-                            Id = 7,
-                            CategoriaId = 4,
-                            Nombre = "Vereda en mal estado"
-                        },
-                        new
-                        {
-                            Id = 8,
-                            CategoriaId = 4,
-                            Nombre = "Baldosas levantadas"
-                        },
-                        new
-                        {
-                            Id = 9,
-                            CategoriaId = 5,
-                            Nombre = "Cable caído"
-                        },
-                        new
-                        {
-                            Id = 10,
-                            CategoriaId = 5,
-                            Nombre = "Cable colgando"
-                        },
-                        new
-                        {
-                            Id = 11,
-                            CategoriaId = 6,
-                            Nombre = "Juegos o bancos rotos"
-                        },
-                        new
-                        {
-                            Id = 12,
-                            CategoriaId = 6,
-                            Nombre = "Árbol caído"
-                        },
-                        new
-                        {
-                            Id = 13,
-                            CategoriaId = 7,
-                            Nombre = "Semáforo apagado"
-                        },
-                        new
-                        {
-                            Id = 14,
-                            CategoriaId = 7,
-                            Nombre = "Señal de tránsito dañada"
                         },
                         new
                         {
@@ -605,6 +567,12 @@ namespace Obligatorio.Api.Migrations
                         },
                         new
                         {
+                            Id = 2,
+                            CategoriaId = 2,
+                            Nombre = "Bache"
+                        },
+                        new
+                        {
                             Id = 19,
                             CategoriaId = 2,
                             Nombre = "Pavimento hundido"
@@ -626,6 +594,24 @@ namespace Obligatorio.Api.Migrations
                             Id = 22,
                             CategoriaId = 2,
                             Nombre = "Calle de tierra en mal estado"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CategoriaId = 2,
+                            Nombre = "Calle inundada"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CategoriaId = 3,
+                            Nombre = "Basura acumulada"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CategoriaId = 3,
+                            Nombre = "Contenedor desbordado"
                         },
                         new
                         {
@@ -653,6 +639,18 @@ namespace Obligatorio.Api.Migrations
                         },
                         new
                         {
+                            Id = 7,
+                            CategoriaId = 4,
+                            Nombre = "Vereda en mal estado"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CategoriaId = 4,
+                            Nombre = "Baldosas levantadas"
+                        },
+                        new
+                        {
                             Id = 27,
                             CategoriaId = 4,
                             Nombre = "Raíces de árbol que rompen la vereda"
@@ -674,6 +672,18 @@ namespace Obligatorio.Api.Migrations
                             Id = 30,
                             CategoriaId = 4,
                             Nombre = "Vereda obstruida"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CategoriaId = 5,
+                            Nombre = "Cable caído"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CategoriaId = 5,
+                            Nombre = "Cable colgando"
                         },
                         new
                         {
@@ -701,6 +711,18 @@ namespace Obligatorio.Api.Migrations
                         },
                         new
                         {
+                            Id = 11,
+                            CategoriaId = 6,
+                            Nombre = "Juegos o bancos rotos"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            CategoriaId = 6,
+                            Nombre = "Árbol caído"
+                        },
+                        new
+                        {
                             Id = 35,
                             CategoriaId = 6,
                             Nombre = "Pasto alto o maleza"
@@ -722,6 +744,18 @@ namespace Obligatorio.Api.Migrations
                             Id = 38,
                             CategoriaId = 6,
                             Nombre = "Fuente o bebedero roto"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            CategoriaId = 7,
+                            Nombre = "Semáforo apagado"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            CategoriaId = 7,
+                            Nombre = "Señal de tránsito dañada"
                         },
                         new
                         {

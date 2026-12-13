@@ -4,6 +4,7 @@
 //  - Cargar el informe de jornada (y corregir los suyos con una versión nueva).
 //  - El líder marca el reporte como solucionado.
 // Solo puede modificar los reportes en los que está asignado.
+import { nuevoUuid } from "../../../src/utils/uuid";
 import { ComponentRef, useCallback, useRef, useState } from "react";
 import { Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
@@ -126,8 +127,9 @@ function Contenido({ id }: { id: number }) {
     if (hayErrores(e)) return;
     setTrabajando(true);
     setMensaje(null);
+    const clave = nuevoUuid();
     try {
-      await reparacionApi.agregarAvance(id, { ...avance, tipo: "Avance" }, fotos);
+      await reparacionApi.agregarAvance(id, { ...avance, tipo: "Avance" }, fotos, clave);
       setAvance(avanceVacio());
       setFotos([]);
       mostrarMensaje("Avance registrado.", true);
@@ -136,7 +138,7 @@ function Contenido({ id }: { id: number }) {
       // Sin conexión con la API: el avance queda en la cola del celular (modo sin conexión, clase 07)
       if (e instanceof ApiError && e.codigo === 0) {
         try {
-          await encolarAvance(id, { ...avance, tipo: "Avance" }, fotos);
+          await encolarAvance(id, { ...avance, tipo: "Avance" }, fotos, clave);
         } catch {
           mostrarMensaje("No hay conexión con la API y no se pudo guardar en el celular. Prueba de nuevo.", false);
           return;

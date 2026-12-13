@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Obligatorio.Api.Filters;
 using Obligatorio.Api.DTOs;
 using Obligatorio.Api.Interfaces;
 using Obligatorio.Api.Service;
@@ -31,6 +32,7 @@ namespace Obligatorio.Api.Controllers
         }
 
         [HttpPost]
+        [Idempotente]
         [Consumes("multipart/form-data")]
         [DisableRequestSizeLimit]
         public async Task<ActionResult<AvanceReadDto>> Post(

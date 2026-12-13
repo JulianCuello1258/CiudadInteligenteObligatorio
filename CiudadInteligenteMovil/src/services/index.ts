@@ -95,14 +95,14 @@ export const reporteApi = {
     return getJson<ReporteReadDto>(`api/reportes/${id}`);
   },
   // POST api/reportes - se crea en estado "Reportado"; el autor sale del token
-  crear(dto: ReporteCreateDto) {
-    return postJson<ReporteReadDto>("api/reportes", dto);
+  crear(dto: ReporteCreateDto, clave?: string) {
+    return postJson<ReporteReadDto>("api/reportes", dto, clave);
   },
   // POST api/reportes/{id}/fotos (multipart, campo "fotos")
-  subirFotos(id: number, fotos: FotoLocal[]) {
+  subirFotos(id: number, fotos: FotoLocal[], clave?: string) {
     const form = new FormData();
     agregarFotos(form, fotos);
-    return postMultipart(`api/reportes/${id}/fotos`, form);
+    return postMultipart(`api/reportes/${id}/fotos`, form, clave);
   },
   // POST api/reportes/{id}/fotos/{fotoId}/verificacion
   verificarFoto(id: number, fotoId: number) {
@@ -161,7 +161,7 @@ export const reparacionApi = {
     );
   },
   // POST api/reportes/{id}/avances (multipart)
-  agregarAvance(reporteId: number, dto: AvanceCreateDto, fotos: FotoLocal[]) {
+  agregarAvance(reporteId: number, dto: AvanceCreateDto, fotos: FotoLocal[], clave?: string) {
     const form = new FormData();
     form.append("tipo", dto.tipo);
     form.append("descripcion", dto.descripcion ?? "");
@@ -170,7 +170,7 @@ export const reparacionApi = {
     form.append("recursosUsados", dto.recursosUsados ?? "");
     if (dto.reemplazaAId != null) form.append("reemplazaAId", String(dto.reemplazaAId));
     agregarFotos(form, fotos);
-    return postMultipart(`api/reportes/${reporteId}/avances`, form);
+    return postMultipart(`api/reportes/${reporteId}/avances`, form, clave);
   },
 };
 

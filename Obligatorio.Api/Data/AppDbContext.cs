@@ -21,10 +21,18 @@ namespace Obligatorio.Api.Data
         public DbSet<Recurso> Recursos { get; set; }
         public DbSet<Obra> Obras { get; set; }
         public DbSet<RegistroAuditoria> Auditoria { get; set; }
+        public DbSet<OperacionIdempotente> OperacionesIdempotentes { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<OperacionIdempotente>(e =>
+            {
+                e.Property(o => o.Clave).HasMaxLength(100);
+                e.HasIndex(o => new { o.UsuarioId, o.Clave }).IsUnique();
+                e.HasIndex(o => o.Fecha);
+            });
 
             modelBuilder.Entity<Categoria>().HasData(
                 new Categoria { Id = 1, Nombre = "Alumbrado" },
