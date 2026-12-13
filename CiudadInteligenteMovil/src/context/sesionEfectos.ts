@@ -2,7 +2,7 @@
 import { setToken } from "../services/api";
 import { setUsuarioCopia } from "../services/copiaLocal";
 import { setUsuarioCola } from "../services/cola";
-import { quitarPush } from "../services/push";
+import { desactivarAvisos } from "../services/avisosConfig";
 import { borrarSesion, leerSesionGuardada } from "./sesionAlmacen";
 import { DatosSesion, vigente } from "./sesionUtils";
 
@@ -13,7 +13,9 @@ export async function activarSesion(s: DatosSesion) {
 }
 
 export async function desactivarSesion() {
-  await quitarPush(); // antes de borrar el token: la API necesita saber de quién es
+  // Antes de borrar el token (la API necesita saber de quién es el token push). Además se apagan los
+  // avisos: si entra otra persona en el mismo celular, decide ella si los activa (permiso en contexto).
+  await desactivarAvisos();
   setToken(null);
   // Las copias y los pendientes quedan guardados en el celular para cuando el mismo usuario vuelva a entrar
   setUsuarioCopia(null);

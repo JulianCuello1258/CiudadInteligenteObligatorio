@@ -73,7 +73,9 @@ export function SesionProvider({ children }: { children: React.ReactNode }) {
     setSesion(null);
     try {
       await borrarSesion();
-    } catch {}
+    } catch {
+      // Si SecureStore falla al borrar, la sesión igual quedó cerrada en memoria
+    }
   }
 
   const estaLogueado = vigente(sesion);
