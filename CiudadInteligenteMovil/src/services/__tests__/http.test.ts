@@ -63,6 +63,14 @@ describe("encabezado X-Idempotency-Key", () => {
 });
 
 describe("errores de conexión y sesión", () => {
+  it("una respuesta que no es JSON da ApiError con el código de la respuesta", async () => {
+    fetchMock.mockResolvedValue(respuesta(200, "<html>Bad gateway</html>"));
+    const e = await errorDe(postJson("api/reportes", {}));
+    expect(e).toBeInstanceOf(ApiError);
+    expect(e.codigo).toBe(200);
+    expect(e.message).toContain("no se pudo leer");
+  });
+
   it("un error de red da ApiError con codigo 0", async () => {
     fetchMock.mockRejectedValue(new TypeError("Network request failed"));
     const e = await errorDe(postJson("api/reportes", {}));

@@ -42,7 +42,12 @@ async function pedir(ruta: string, init: RequestInit = {}): Promise<Response> {
 
 async function leer<T>(r: Response): Promise<T> {
   const texto = await r.text();
-  return (texto ? JSON.parse(texto) : {}) as T;
+  try {
+    return (texto ? JSON.parse(texto) : {}) as T;
+  } catch {
+    // Por ejemplo, una página de error HTML de un proxy: se avisa como error de la API, no se rompe la pantalla
+    throw new ApiError(r.status, "La API respondió algo que no se pudo leer.");
+  }
 }
 
 // GET con copia local (modo sin conexión, clase 07): si la API responde, se guarda la respuesta;
