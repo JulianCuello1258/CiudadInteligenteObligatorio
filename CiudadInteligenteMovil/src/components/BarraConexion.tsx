@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFechaCopia } from "../hooks/useConexion";
 import { useColaSincronizacion } from "../hooks/useColaSincronizacion";
 import { local } from "./BarraConexion.styles";
+import { colors } from "../theme/theme";
 import { useSesion } from "../context/SesionContext";
 
 function fechaCorta(iso: string) {
@@ -30,7 +31,7 @@ export function BarraConexion() {
 
   return (
     <View
-      style={[local.barra, { backgroundColor: conectado ? "#8A5A00" : "#5B5B5B", paddingTop: insets.top + 6 }]}
+      style={[local.barra, { backgroundColor: conectado ? colors.conexionConRed : colors.conexionSinRed, paddingTop: insets.top + 6 }]}
     >
       <Text style={local.texto}>{lineas.join(" ")}</Text>
       {conectado && cantidad > 0 && !sincronizando ? (

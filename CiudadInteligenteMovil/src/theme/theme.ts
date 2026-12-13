@@ -37,6 +37,8 @@ export const colors = {
   goldBg: "#fbf3df",
   pista: "#eef2f6",
   bannerText: "#d6e2ef",
+  conexionConRed: "#8A5A00", // barra de cambios pendientes
+  conexionSinRed: "#5B5B5B", // barra sin conexión
 };
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 };

@@ -2,6 +2,7 @@
 import { FotoElegida } from "../../components/reportes/FotoParaIA";
 import { FotoLocal } from "../../services/api";
 import { ReporteCreateDto, SugerenciaReporteDto } from "../../types";
+import { MaxTextoCorto } from "../../constants/largos";
 
 export const MaxFotos = 5;
 export const MaxTamanioFoto = 5 * 1024 * 1024; // 5 MB, igual que en la API
@@ -25,7 +26,7 @@ export function validar(r: ReporteCreateDto): Errores {
   if (r.categoriaId < 1) e.categoriaId = "Elige una categoría";
   if (r.tipoProblemaId < 1) e.tipoProblemaId = "Elige el tipo de problema";
   if (!r.descripcion.trim()) e.descripcion = "La descripción es obligatoria";
-  else if (r.descripcion.length < 10 || r.descripcion.length > 1000) e.descripcion = "La descripción debe tener entre 10 y 1000 caracteres";
+  else if (r.descripcion.length < 10 || r.descripcion.length > MaxTextoCorto) e.descripcion = `La descripción debe tener entre 10 y ${MaxTextoCorto} caracteres`;
   if (!r.direccion.trim()) e.direccion = "La dirección es obligatoria";
   else if (r.direccion.length < 3 || r.direccion.length > 200) e.direccion = "La dirección debe tener entre 3 y 200 caracteres";
   if (r.latitud == null || r.longitud == null) e.latitud = "Elige la ubicación en el mapa";
