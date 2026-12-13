@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ApiError } from "../apiError";
-import { setApiUrl } from "../apiUrl";
+import { setApiUrl } from "../../config/api";
 import { postJson, postMultipart, postSinRespuesta } from "../http";
 import { setAlVencerSesion, setToken } from "../sesionApi";
 

@@ -4,7 +4,7 @@
 //  3) lee el JSON de la respuesta
 // Patrón tomado de SIGMA_Integral (clase 14): fetch + AbortController + URL de la API configurable.
 import { avisarCopia, guardarCopia, leerCopia } from "./copiaLocal";
-import { getApiUrl } from "./apiUrl";
+import { getApiUrl } from "../config/api";
 import { ApiError, verificar } from "./apiError";
 import { getToken, notificarSesionVencida } from "./sesionApi";
 
