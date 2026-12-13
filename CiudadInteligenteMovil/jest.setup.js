@@ -12,6 +12,9 @@ jest.mock("expo-file-system", () => {
       this.uri = b === undefined ? a : a.uri + b;
     }
     copy() {}
+    get size() {
+      return 300 * 1024;
+    }
     delete() {}
     get exists() {
       return true;

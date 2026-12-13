@@ -1,6 +1,6 @@
 // Elegir UNA foto para que la analice la IA (equivale al <InputFile> de "Completar con una foto" en CrearReporte.razor).
 // A diferencia de AltaFotos, no valida el tamaño: la foto se manda igual a la IA y la pantalla decide
-// si también se guarda en el reporte (hasta 5 MB). Devuelve también el tamaño en bytes (si se conoce).
+// si también se guarda en el reporte (hasta 5 MB). Devuelve también el tamaño en bytes.
 import { useState } from "react";
 import { Text, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
@@ -8,6 +8,7 @@ import { FotoLocal } from "../../services/api";
 import { Button, styles } from "../ui";
 import { local } from "./FotoParaIA.styles";
 import { permisoCamara } from "..";
+import { optimizarFoto } from "../seleccionFotos";
 
 export type FotoElegida = FotoLocal & { tamanio: number | null };
 
@@ -26,16 +27,11 @@ export function FotoParaIA({ onElegida, disabled = false }: { onElegida: (foto: 
     }
     const r =
       origen === "camara"
-        ? await ImagePicker.launchCameraAsync({ quality: 0.7 })
-        : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 0.7 });
+        ? await ImagePicker.launchCameraAsync({ quality: 1 })
+        : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 1 });
     if (r.canceled || r.assets.length === 0) return;
-    const a = r.assets[0];
-    onElegida({
-      uri: a.uri,
-      nombre: a.fileName || `foto_${Date.now()}.jpg`,
-      tipo: a.mimeType || "image/jpeg",
-      tamanio: a.fileSize ?? null,
-    });
+    // Achicada como las demás fotos (seleccionFotos.ts): la IA y la subida reciben la misma
+    onElegida(await optimizarFoto(r.assets[0]));
   }
 
   return (
