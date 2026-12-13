@@ -45,6 +45,8 @@ export function useAvisos() {
       clearInterval(intervalo);
       sub.remove();
     };
+    // Solo se reinicia al cambiar de usuario, no cada vez que se renueva el objeto sesion
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [estaLogueado, sesion?.usuarioId]);
 
   // Tocar un aviso abre el detalle

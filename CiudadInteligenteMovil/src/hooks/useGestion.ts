@@ -1,5 +1,5 @@
 // Hook de la gestión de reportes: filtros, búsqueda paginada y categorías.
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { reporteApi } from "../services";
 import { aFiltroApi, Filtro, filtroInicial, paginaVacia, validarFiltro } from "../screens/Gestion/filtroGestion";
 import { useCarga } from "./useCarga";
@@ -7,7 +7,6 @@ import { useCarga } from "./useCarga";
 export function useGestion() {
   const [filtro, setFiltro] = useState<Filtro>(filtroInicial);
   const filtroRef = useRef(filtro);
-  filtroRef.current = filtro;
   const [errorFiltro, setErrorFiltro] = useState<string | null>(null);
   const { datos, cargando, error, recargar } = useCarga(() => reporteApi.buscar(aFiltroApi(filtroRef.current)), [], { alEnfocar: true });
   const categorias = useCarga(() => reporteApi.categorias().catch(() => []), []).datos ?? [];
