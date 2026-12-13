@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Text } from "react-native";
-import { reporteApi } from "../../../services";
+import { useAccionReporte } from "../../../hooks/useAccionReporte";
 import { FotoLocal } from "../../../services/api";
 import { Aviso, Button, Field, Select, styles, Tag } from "../../ui";
 import { AltaFotos, confirmar } from "../../Reutilizables";
@@ -13,8 +13,7 @@ export function MarcarSolucionado({ reporte, onListo }: GestionProps) {
   const [comentario, setComentario] = useState("");
   const [fotos, setFotos] = useState<FotoLocal[]>([]);
   const [errores, setErrores] = useState<Record<string, string>>({});
-  const [guardando, setGuardando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { guardando, error, setError, marcarSolucionado } = useAccionReporte(reporte.id, onListo);
 
   const resultadoEsperado = resultado === null ? null : resultado === "si";
 
@@ -42,18 +41,11 @@ export function MarcarSolucionado({ reporte, onListo }: GestionProps) {
     )
       return;
 
-    setGuardando(true);
-    try {
-      await reporteApi.marcarSolucionado(reporte.id, { resultadoEsperado, comentario }, fotos);
+    await marcarSolucionado({ resultadoEsperado, comentario }, fotos, () => {
       setResultado(null);
       setComentario("");
       setFotos([]);
-      await onListo();
-    } catch (ex: any) {
-      setError(ex.message);
-    } finally {
-      setGuardando(false);
-    }
+    });
   }
 
   return (

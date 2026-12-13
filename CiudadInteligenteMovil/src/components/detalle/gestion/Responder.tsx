@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Text, TextInput } from "react-native";
-import { reporteApi } from "../../../services";
+import { useAccionReporte } from "../../../hooks/useAccionReporte";
 import { Aviso, Button, styles } from "../../ui";
 import { Seccion } from "../Seccion";
 import { GestionProps } from "./tipos";
@@ -10,9 +10,8 @@ import { local } from "./gestion.styles";
 export function Responder({ reporte, onListo }: GestionProps) {
   const [mensaje, setMensaje] = useState("");
   const [errorCampo, setErrorCampo] = useState<string | null>(null);
-  const [enviando, setEnviando] = useState(false);
   const [enviada, setEnviada] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { guardando: enviando, error, setError, responder } = useAccionReporte(reporte.id, onListo);
 
   async function enviar() {
     if (!mensaje.trim()) {
@@ -24,19 +23,12 @@ export function Responder({ reporte, onListo }: GestionProps) {
       return;
     }
     setErrorCampo(null);
-    setEnviando(true);
     setEnviada(false);
     setError(null);
-    try {
-      await reporteApi.responder(reporte.id, { mensaje });
+    await responder(mensaje, () => {
       setMensaje("");
       setEnviada(true);
-      await onListo();
-    } catch (ex: any) {
-      setError(ex.message);
-    } finally {
-      setEnviando(false);
-    }
+    });
   }
 
   return (

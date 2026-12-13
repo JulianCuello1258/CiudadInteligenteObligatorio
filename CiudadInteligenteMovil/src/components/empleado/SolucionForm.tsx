@@ -4,19 +4,19 @@
 import React, { useState } from "react";
 import { Text } from "react-native";
 import { FotoLocal } from "../../services/api";
-import { reporteApi } from "../../services";
+import { useAccionReporte } from "../../hooks/useAccionReporte";
 import { SolucionDto } from "../../types";
-import { Aviso, Button, Card, colors, Field, Select, styles, Tag } from "../ui";
+import { Aviso, Button, Card, Field, Select, styles, Tag } from "../ui";
 import { AltaFotos, confirmar } from "../Reutilizables";
 import { CabeceraCard } from "./TareaPartes";
+import { local } from "./SolucionForm.styles";
 import { ErroresSolucion, hayErrores, validarSolucion } from "./validacion";
 
 export function SolucionForm({ reporteId, onSolucionado }: { reporteId: number; onSolucionado: () => void }) {
   const [solucion, setSolucion] = useState<SolucionDto>({ resultadoEsperado: null, comentario: "" });
   const [fotos, setFotos] = useState<FotoLocal[]>([]);
   const [errores, setErrores] = useState<ErroresSolucion>({});
-  const [error, setError] = useState<string | null>(null);
-  const [guardando, setGuardando] = useState(false);
+  const { guardando, error, setError, marcarSolucionado } = useAccionReporte(reporteId);
 
   async function pedirConfirmacion() {
     const e = validarSolucion(solucion);
@@ -37,21 +37,13 @@ export function SolucionForm({ reporteId, onSolucionado }: { reporteId: number; 
   }
 
   async function guardar() {
-    setGuardando(true);
-    try {
-      await reporteApi.marcarSolucionado(reporteId, solucion, fotos);
-      onSolucionado();
-    } catch (e: any) {
-      setError(e.message);
-    } finally {
-      setGuardando(false);
-    }
+    await marcarSolucionado(solucion, fotos, onSolucionado);
   }
 
   const valorResultado = solucion.resultadoEsperado == null ? null : solucion.resultadoEsperado ? "si" : "no";
 
   return (
-    <Card style={{ borderTopWidth: 3, borderTopColor: colors.gold }}>
+    <Card style={local.acento}>
       <CabeceraCard titulo="Marcar como solucionado" derecha={<Tag texto="Líder" tipo="gold" />} />
       <Aviso texto={error} />
 

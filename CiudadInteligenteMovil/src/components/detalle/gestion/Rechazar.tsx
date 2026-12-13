@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Text } from "react-native";
-import { reporteApi } from "../../../services";
-import { Rechazado } from "../../../constants/catalogos";
+import { useAccionReporte } from "../../../hooks/useAccionReporte";
 import { Aviso, Button, Field, styles } from "../../ui";
 import { confirmar } from "../../Reutilizables";
 import { Seccion } from "../Seccion";
@@ -10,8 +9,7 @@ import { GestionProps } from "./tipos";
 // ----- Rechazar: el motivo es obligatorio. Solo lo ven el autor y los administradores. -----
 export function Rechazar({ reporte, onListo }: GestionProps) {
   const [motivo, setMotivo] = useState("");
-  const [guardando, setGuardando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { guardando, error, setError, rechazar } = useAccionReporte(reporte.id, onListo);
 
   async function pedirConfirmacion() {
     setError(null);
@@ -31,16 +29,7 @@ export function Rechazar({ reporte, onListo }: GestionProps) {
     )
       return;
 
-    setGuardando(true);
-    try {
-      await reporteApi.cambiarEstado(reporte.id, { estado: Rechazado, motivo: motivo.trim() });
-      setMotivo("");
-      await onListo();
-    } catch (ex: any) {
-      setError(ex.message);
-    } finally {
-      setGuardando(false);
-    }
+    await rechazar(motivo.trim(), () => setMotivo(""));
   }
 
   return (

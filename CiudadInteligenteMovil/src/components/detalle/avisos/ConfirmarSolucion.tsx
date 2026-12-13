@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Text, View } from "react-native";
 import { ReporteReadDto } from "../../../types";
-import { reporteApi } from "../../../services";
+import { useAccionReporte } from "../../../hooks/useAccionReporte";
 import { Aviso, Button, Card, Field, styles } from "../../ui";
 import { confirmar } from "../../Reutilizables";
 import { local } from "./avisos.styles";
@@ -20,9 +20,8 @@ export function ConfirmarSolucion({
   onListo: () => Promise<void>;
 }) {
   const [reabriendo, setReabriendo] = useState(false);
-  const [enviando, setEnviando] = useState(false);
   const [motivo, setMotivo] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const { guardando: enviando, error, setError, confirmarSolucion } = useAccionReporte(reporte.id, onListo);
 
   async function responder(solucionado: boolean) {
     setError(null);
@@ -34,17 +33,10 @@ export function ConfirmarSolucion({
       setError("El motivo puede tener hasta 500 caracteres.");
       return;
     }
-    setEnviando(true);
-    try {
-      await reporteApi.confirmarSolucion(reporte.id, { solucionado, motivo: solucionado ? "" : motivo.trim() });
+    await confirmarSolucion({ solucionado, motivo: solucionado ? "" : motivo.trim() }, () => {
       setReabriendo(false);
       setMotivo("");
-      await onListo();
-    } catch (e: any) {
-      setError(e.message);
-    } finally {
-      setEnviando(false);
-    }
+    });
   }
 
   async function pedirConfirmacion() {

@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React from "react";
 import { Image, Linking, Pressable, Text, View } from "react-native";
-import { reporteApi } from "../../services";
+import { useVerificarFoto } from "../../hooks/useVerificarFoto";
 import { FotoDto } from "../../types";
 import { fechaHora } from "../../constants/catalogos";
 import { styles } from "../../styles/globalStyles";
@@ -27,22 +27,7 @@ export function GaleriaFotos({
   textoVacio?: string;
   onVerificada?: () => void;
 }) {
-  const [verificando, setVerificando] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  async function verificar(foto: FotoDto) {
-    setError(null);
-    setVerificando(foto.id);
-    try {
-      await reporteApi.verificarFoto(reporteId, foto.id);
-      foto.verificada = true;
-      onVerificada?.();
-    } catch (e: any) {
-      setError(e.message);
-    } finally {
-      setVerificando(null);
-    }
-  }
+  const { verificando, error, verificar } = useVerificarFoto(reporteId, onVerificada);
 
   if (fotos.length === 0) return <Text style={styles.sub}>{textoVacio}</Text>;
   return (

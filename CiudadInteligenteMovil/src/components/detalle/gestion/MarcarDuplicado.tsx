@@ -1,9 +1,6 @@
-import React, { useState } from "react";
+import React from "react";
 import { Text, TextInput, View } from "react-native";
-import { reporteApi } from "../../../services";
-import { ApiError } from "../../../services/api";
-import { ReporteReadDto } from "../../../types";
-import { Rechazado } from "../../../constants/catalogos";
+import { useMarcarDuplicado } from "../../../hooks/useMarcarDuplicado";
 import { Aviso, Button, styles } from "../../ui";
 import { confirmar } from "../../Reutilizables";
 import { Seccion } from "../Seccion";
@@ -13,38 +10,10 @@ import { local } from "./gestion.styles";
 
 // ----- Duplicado: se vincula a un reporte principal, no se borra -----
 export function MarcarDuplicado({ reporte, onListo }: GestionProps) {
-  const [buscadoId, setBuscadoId] = useState("");
-  const [elegido, setElegido] = useState<ReporteReadDto | null>(null);
-  const [buscando, setBuscando] = useState(false);
-  const [guardando, setGuardando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function buscar() {
-    setError(null);
-    setElegido(null);
-    const id = parseInt(buscadoId, 10);
-    if (!Number.isFinite(id) || id <= 0) {
-      setError("Ingresa el número del reporte principal.");
-      return;
-    }
-    if (id === reporte.id) {
-      setError("Un reporte no puede ser duplicado de sí mismo.");
-      return;
-    }
-    setBuscando(true);
-    try {
-      const encontrado = await reporteApi.getById(id);
-      if (encontrado.reportePrincipalId != null || encontrado.estado === Rechazado) {
-        setError(`El reporte #${encontrado.id} es un duplicado o está rechazado, y no puede ser principal.`);
-        return;
-      }
-      setElegido(encontrado);
-    } catch (ex: any) {
-      setError(ex instanceof ApiError && ex.codigo === 404 ? "No existe un reporte con ese número." : ex.message);
-    } finally {
-      setBuscando(false);
-    }
-  }
+  const { buscadoId, setBuscadoId, elegido, buscando, guardando, error, buscar, vincular: guardarVinculo } = useMarcarDuplicado(
+    reporte.id,
+    onListo,
+  );
 
   async function vincular() {
     if (!elegido) return;
@@ -55,17 +24,7 @@ export function MarcarDuplicado({ reporte, onListo }: GestionProps) {
       ))
     )
       return;
-    setGuardando(true);
-    try {
-      await reporteApi.marcarDuplicado(reporte.id, { reportePrincipalId: elegido.id });
-      setElegido(null);
-      setBuscadoId("");
-      await onListo();
-    } catch (ex: any) {
-      setError(ex.message);
-    } finally {
-      setGuardando(false);
-    }
+    await guardarVinculo();
   }
 
   return (

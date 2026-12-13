@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { reporteApi } from "../../../services";
+import { useAccionReporte } from "../../../hooks/useAccionReporte";
 import { Categoria } from "../../../types";
 import { Prioridades } from "../../../constants/catalogos";
 import { Aviso, Button, EstadoPill, opciones, Select } from "../../ui";
@@ -15,8 +15,7 @@ export function VerificarReporte({ reporte, categorias, onListo }: GestionProps 
   const [tipoProblemaId, setTipoProblemaId] = useState(reporte.tipoProblemaId);
   const [prioridad, setPrioridad] = useState(reporte.prioridad ?? "");
   const [errores, setErrores] = useState<Record<string, string>>({});
-  const [guardando, setGuardando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { guardando, error, setError, verificar } = useAccionReporte(reporte.id, onListo);
 
   // El formulario arranca con lo que ya tiene el reporte (y se reinicia al recargarlo)
   useEffect(() => {
@@ -40,15 +39,7 @@ export function VerificarReporte({ reporte, categorias, onListo }: GestionProps 
     }
     if (!(await confirmar("¿Verificar el reporte? Queda listo para asignar empleados.", "Sí, verificar"))) return;
 
-    setGuardando(true);
-    try {
-      await reporteApi.verificar(reporte.id, { categoriaId, tipoProblemaId, prioridad });
-      await onListo();
-    } catch (ex: any) {
-      setError(ex.message);
-    } finally {
-      setGuardando(false);
-    }
+    await verificar({ categoriaId, tipoProblemaId, prioridad });
   }
 
   return (
