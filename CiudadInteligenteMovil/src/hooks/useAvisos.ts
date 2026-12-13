@@ -6,7 +6,7 @@
 import { useEffect, useRef } from "react";
 import { AppState } from "react-native";
 import * as Notifications from "expo-notifications";
-import { router, useRootNavigationState } from "expo-router";
+import { Href, router, useRootNavigationState } from "expo-router";
 import { useSesion } from "../context/SesionContext";
 import { avisosActivos, configurarCanal, revisarCambios } from "../services/notificaciones";
 import { pushDisponible, registrarPush } from "../services/push";
@@ -66,7 +66,8 @@ export function useAvisos() {
     if (!pendiente.current || !listo.current) return;
     const ruta = pendiente.current;
     pendiente.current = null;
-    router.push(ruta as any);
+    // La ruta llega como texto en los datos de la notificación: se asume válida (se toma del propio payload)
+    router.push(ruta as Href);
   }
 
   useEffect(irAPendiente, [navegacionLista, estaLogueado]);

@@ -2,11 +2,15 @@
 // Foto elegida con expo-image-picker (cámara o galería)
 export type FotoLocal = { uri: string; nombre: string; tipo: string };
 
+// Archivo de FormData tal como lo espera React Native (el tipo Blob de TypeScript no lo contempla)
+type ArchivoRN = { uri: string; name: string; type: string };
+
 // Agrega las fotos al formulario, todas con el nombre de campo indicado (la API usa "fotos")
 export function agregarFotos(form: FormData, fotos: FotoLocal[], campo = "fotos") {
   for (const f of fotos) {
     // En React Native un archivo de FormData se manda como { uri, name, type }
-    form.append(campo, { uri: f.uri, name: f.nombre, type: f.tipo } as any);
+    const archivo: ArchivoRN = { uri: f.uri, name: f.nombre, type: f.tipo };
+    form.append(campo, archivo as unknown as Blob); // cast acotado: RN acepta { uri, name, type }
   }
 }
 
