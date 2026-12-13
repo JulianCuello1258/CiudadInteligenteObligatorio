@@ -1,6 +1,7 @@
 // Procesa la cola contra la API.
 import { ApiError } from "./api";
-import { actualizar, descartar, getEstadoCola, leerCola, publicarCola } from "./colaAlmacen";
+import { actualizar, descartar, getEstadoCola, leerCola, marcarSincronizado, publicarCola } from "./colaAlmacen";
+import { agotado } from "./colaTipos";
 import { enviar } from "./colaEnvio";
 
 // Procesa la cola en orden (como synchronize() del ejemplo de la clase 07)
@@ -13,7 +14,7 @@ export async function sincronizar(): Promise<string> {
   let enviados = 0;
   let mensaje: string | null = null;
   try {
-    for (const item of cola) {
+    for (const item of cola.filter((p) => !agotado(p))) {
       try {
         item.error = null;
         await enviar(item);
@@ -30,9 +31,11 @@ export async function sincronizar(): Promise<string> {
         }
         // La API lo rechazó (por ejemplo, el reporte ya está cerrado): queda con el error para revisarlo
         item.error = e instanceof ApiError ? e.message : "No se pudo enviar.";
+        item.intentos = (item.intentos ?? 0) + 1;
         await actualizar(item);
       }
     }
+    if (!mensaje) await marcarSincronizado();
   } finally {
     const quedan = await leerCola();
     const conError = quedan.filter((p) => p.error).length;

@@ -22,7 +22,12 @@ export function useFechaCopia() {
 }
 
 export function useCola() {
-  const [estado, setEstado] = useState<EstadoCola>({ pendientes: [], sincronizando: false, mensaje: null });
+  const [estado, setEstado] = useState<EstadoCola>({
+    pendientes: [],
+    sincronizando: false,
+    mensaje: null,
+    ultimaSincronizacion: null,
+  });
   useEffect(() => escucharCola(setEstado), []);
   return estado;
 }

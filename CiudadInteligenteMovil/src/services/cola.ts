@@ -4,7 +4,8 @@
 // procesa en orden contra la API, con los mismos endpoints de siempre (no hace falta un endpoint /sync).
 // La cola es por usuario: se envía con el token de quien la creó.
 export type { Pendiente, EstadoCola } from "./colaTipos";
-export { escucharCola, setUsuarioCola, descartar } from "./colaAlmacen";
+export { escucharCola, setUsuarioCola, descartar, reintentar } from "./colaAlmacen";
+export { MAX_INTENTOS, agotado } from "./colaTipos";
 export { claveFoto } from "./colaEnvio";
 export { encolarReporte, encolarAvance, describir } from "./colaEncolar";
 export { sincronizar } from "./colaSincronizar";

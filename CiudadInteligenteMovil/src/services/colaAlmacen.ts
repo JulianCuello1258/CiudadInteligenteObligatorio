@@ -3,10 +3,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { EstadoCola, Pendiente } from "./colaTipos";
 
 let usuario: number | null = null;
-let estado: EstadoCola = { pendientes: [], sincronizando: false, mensaje: null };
+let estado: EstadoCola = { pendientes: [], sincronizando: false, mensaje: null, ultimaSincronizacion: null };
 const oyentes = new Set<(e: EstadoCola) => void>();
 
 const clave = () => `cola:${usuario}`;
+const claveUltima = () => `ultimaSincronizacion:${usuario}`;
 
 function publicar(cambios: Partial<EstadoCola>) {
   estado = { ...estado, ...cambios };
@@ -40,7 +41,16 @@ export async function guardarCola(cola: Pendiente[]) {
 // Lo llama el contexto de sesión al entrar (Id del usuario) y al salir (null)
 export async function setUsuarioCola(id: number | null) {
   usuario = id;
-  publicar({ pendientes: await leerCola(), mensaje: null });
+  const ultima = id == null ? null : await AsyncStorage.getItem(claveUltima());
+  publicar({ pendientes: await leerCola(), mensaje: null, ultimaSincronizacion: ultima });
+}
+
+// Fecha de la última sincronización completa (se muestra en Cuenta)
+export async function marcarSincronizado() {
+  if (usuario == null) return;
+  const ahora = new Date().toISOString();
+  await AsyncStorage.setItem(claveUltima(), ahora);
+  publicar({ ultimaSincronizacion: ahora });
 }
 
 export const getEstadoCola = () => estado;
@@ -49,6 +59,11 @@ export const publicarCola = publicar;
 // Guarda el avance de un pendiente (por ejemplo, el reporte ya se creó y faltan fotos)
 export async function actualizar(item: Pendiente) {
   await guardarCola((await leerCola()).map((p) => (p.id === item.id ? item : p)));
+}
+
+// Vuelve a habilitar un pendiente que agotó los intentos
+export async function reintentar(id: string) {
+  await guardarCola((await leerCola()).map((p) => (p.id === id ? { ...p, intentos: 0 } : p)));
 }
 
 export async function descartar(id: string) {
