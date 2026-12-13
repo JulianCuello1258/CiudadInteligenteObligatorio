@@ -29,6 +29,11 @@ export async function restaurarSesion(): Promise<DatosSesion | null> {
     await activarSesion(s!);
     return s;
   }
-  if (s) await borrarSesion();
+  if (s) {
+    // La sesión venció con la app cerrada: este celular deja de recibir los avisos de ese usuario
+    // (la API acepta la baja del token de push sin sesión)
+    await desactivarAvisos();
+    await borrarSesion();
+  }
   return null;
 }

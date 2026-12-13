@@ -1,4 +1,4 @@
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Obligatorio.Api.Data;
@@ -56,10 +56,10 @@ namespace Obligatorio.Api.Service
             await _db.SaveChangesAsync();
         }
 
-        public async Task DesactivarAsync(int usuarioId, string token)
+        public async Task DesactivarAsync(int? usuarioId, string token)
         {
             await _db.DispositivosPush
-                .Where(d => d.Token == token && d.UsuarioId == usuarioId)
+                .Where(d => d.Token == token && (usuarioId == null || d.UsuarioId == usuarioId))
                 .ExecuteUpdateAsync(s => s
                     .SetProperty(d => d.Activo, false)
                     .SetProperty(d => d.InvalidadoEn, DateTime.UtcNow));

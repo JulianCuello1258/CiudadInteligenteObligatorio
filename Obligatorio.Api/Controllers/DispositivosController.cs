@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Obligatorio.Api.DTOs;
@@ -36,11 +36,15 @@ namespace Obligatorio.Api.Controllers
             return NoContent();
         }
 
-        // Al cerrar sesión: el celular deja de recibir avisos de este usuario
+        // Al cerrar sesión: el celular deja de recibir avisos de este usuario.
+        // También sin sesión (AllowAnonymous): si el JWT ya venció, el celular igual puede darse de baja
+        // con su token de Expo, que solo conoce ese celular. Sin sesión se desactiva por token.
+        [AllowAnonymous]
         [HttpDelete("push-token")]
         public async Task<IActionResult> Quitar([FromBody] PushTokenDto dto)
         {
-            await _push.DesactivarAsync(UsuarioActualId, dto.Token);
+            int? usuarioId = User.Identity?.IsAuthenticated == true ? UsuarioActualId : null;
+            await _push.DesactivarAsync(usuarioId, dto.Token);
             return NoContent();
         }
     }
