@@ -1,16 +1,18 @@
 // Utilidades para armar formularios multipart y query strings.
+import { File } from "expo-file-system";
 // Foto elegida con expo-image-picker (cámara o galería)
 export type FotoLocal = { uri: string; nombre: string; tipo: string };
 
-// Archivo de FormData tal como lo espera React Native (el tipo Blob de TypeScript no lo contempla)
-type ArchivoRN = { uri: string; name: string; type: string };
+// Parte de archivo para el FormData. En este SDK el fetch global es el de Expo (expo/fetch), que no
+// acepta el { uri, name, type } de React Native ("Unsupported FormDataPart implementation"): pide un
+// objeto con name, type y bytes(). Los bytes se leen del archivo con expo-file-system.
+type ArchivoExpo = { name: string; type: string; bytes: () => Promise<Uint8Array> };
 
 // Agrega las fotos al formulario, todas con el nombre de campo indicado (la API usa "fotos")
 export function agregarFotos(form: FormData, fotos: FotoLocal[], campo = "fotos") {
   for (const f of fotos) {
-    // En React Native un archivo de FormData se manda como { uri, name, type }
-    const archivo: ArchivoRN = { uri: f.uri, name: f.nombre, type: f.tipo };
-    form.append(campo, archivo as unknown as Blob); // cast acotado: RN acepta { uri, name, type }
+    const archivo: ArchivoExpo = { name: f.nombre, type: f.tipo, bytes: () => new File(f.uri).bytes() };
+    form.append(campo, archivo as unknown as Blob); // cast acotado: el fetch de Expo lee name, type y bytes()
   }
 }
 
