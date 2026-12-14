@@ -130,12 +130,12 @@ namespace CiudadInteligenteObligatorio.Service
             await VerificarAsync(response);
         }
 
-        // Agrega las fotos al formulario, todas con el nombre de campo "fotos" (máximo 5 MB cada una)
+        // Agrega las fotos al formulario, todas con el nombre de campo "fotos" (máximo 10 MB cada una)
         protected static void AgregarFotos(MultipartFormDataContent contenido, IEnumerable<Microsoft.AspNetCore.Components.Forms.IBrowserFile> fotos)
         {
             foreach (var foto in fotos)
             {
-                var archivo = new StreamContent(foto.OpenReadStream(maxAllowedSize: 5 * 1024 * 1024));
+                var archivo = new StreamContent(foto.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024));
                 archivo.Headers.ContentType = new MediaTypeHeaderValue(
                     string.IsNullOrEmpty(foto.ContentType) ? "application/octet-stream" : foto.ContentType);
                 contenido.Add(archivo, "fotos", foto.Name);

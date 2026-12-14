@@ -37,9 +37,9 @@ namespace Obligatorio.Api.Service
             "fecha", "estado", "categoria"
         };
 
-        // Fotos: máximo 5 por reporte y 5 MB cada una (requerimientos no funcionales)
+        // Fotos: máximo 5 por reporte y 10 MB cada una (requerimientos no funcionales)
         public const int MaxFotosPorReporte = 5;
-        public const long MaxTamanioFoto = 5 * 1024 * 1024;
+        public const long MaxTamanioFoto = 10 * 1024 * 1024;
 
 
         private static ReporteReadDto ToReadDto(Reporte reporte)

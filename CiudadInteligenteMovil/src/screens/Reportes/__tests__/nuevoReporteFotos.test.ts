@@ -5,18 +5,18 @@ import { FotoElegida } from "../../../components/reportes/FotoParaIA";
 const foto = (extra: Partial<FotoElegida> = {}): FotoElegida => ({ uri: "file:///a.jpg", nombre: "a.jpg", tipo: "image/jpeg", tamanio: 1000, ...extra });
 
 describe("fotos para la IA y para guardar", () => {
-  it("la IA solo acepta JPG, PNG o WEBP de hasta 2 MB", () => {
+  it("la IA solo acepta JPG, PNG o WEBP de hasta 10 MB", () => {
     expect(fotoValidaParaIA(foto())).toBe(true);
     expect(fotoValidaParaIA(foto({ tipo: "image/png", tamanio: null }))).toBe(true);
     expect(fotoValidaParaIA(foto({ tipo: "image/gif" }))).toBe(false);
-    expect(fotoValidaParaIA(foto({ tamanio: 2 * 1024 * 1024 + 1 }))).toBe(false);
+    expect(fotoValidaParaIA(foto({ tamanio: 10 * 1024 * 1024 + 1 }))).toBe(false);
   });
 
-  it("para guardar sirve cualquier imagen de hasta 5 MB", () => {
+  it("para guardar sirve cualquier imagen de hasta 10 MB", () => {
     const f = foto({ tamanio: 4 * 1024 * 1024 });
     expect(fotoParaGuardar(f)).toBe(f);
     expect(fotoParaGuardar(foto({ tipo: "video/mp4" }))).toBeNull();
-    expect(fotoParaGuardar(foto({ tamanio: 6 * 1024 * 1024 }))).toBeNull();
+    expect(fotoParaGuardar(foto({ tamanio: 11 * 1024 * 1024 }))).toBeNull();
   });
 });
 

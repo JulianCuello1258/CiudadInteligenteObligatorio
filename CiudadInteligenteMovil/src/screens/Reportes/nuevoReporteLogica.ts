@@ -5,8 +5,8 @@ import { ReporteCreateDto, SugerenciaReporteDto } from "../../types";
 import { MaxTextoCorto } from "../../constants/largos";
 
 export const MaxFotos = 5;
-export const MaxTamanioFoto = 5 * 1024 * 1024; // 5 MB, igual que en la API
-export const MaxTamanioFotoIA = 2 * 1024 * 1024; // 2 MB, igual que ReporteApiService.AnalizarImagenAsync de la web
+export const MaxTamanioFoto = 10 * 1024 * 1024; // 10 MB, igual que en la API
+export const MaxTamanioFotoIA = 10 * 1024 * 1024; // 10 MB, igual que ReporteApiService.AnalizarImagenAsync de la web
 
 export const reporteVacio: ReporteCreateDto = {
   categoriaId: 0,
@@ -36,12 +36,12 @@ export function validar(r: ReporteCreateDto): Errores {
   return e;
 }
 
-// A la IA solo se manda JPG, PNG o WEBP de hasta 2 MB (como la web)
+// A la IA solo se manda JPG, PNG o WEBP de hasta 10 MB (como la web)
 export function fotoValidaParaIA(foto: FotoElegida) {
   return ["image/jpeg", "image/png", "image/webp"].includes(foto.tipo) && !(foto.tamanio != null && foto.tamanio > MaxTamanioFotoIA);
 }
 
-// La foto de la IA también se guarda en el reporte si es una imagen de hasta 5 MB
+// La foto de la IA también se guarda en el reporte si es una imagen de hasta 10 MB
 export function fotoParaGuardar(foto: FotoElegida): FotoElegida | null {
   return foto.tipo.startsWith("image/") && (foto.tamanio == null || foto.tamanio <= MaxTamanioFoto) ? foto : null;
 }

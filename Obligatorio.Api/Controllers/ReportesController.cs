@@ -151,11 +151,12 @@ namespace Obligatorio.Api.Controllers
             }
         }
 
-        // Varias fotos (campo "fotos"): hasta 5 por reporte, de 5 MB cada una, en cualquier formato de imagen.
+        // Varias fotos (campo "fotos"): hasta 5 por reporte, de 10 MB cada una, en cualquier formato de imagen.
         // Quedan "sin verificar" hasta que las revisa un administrador.
         [HttpPost("{id}/fotos")]
         [Idempotente]
         [Consumes("multipart/form-data")]
+        [RequestSizeLimit(60 * 1024 * 1024)] // 5 fotos de 10 MB pasan el límite por defecto de Kestrel (30 MB)
         public async Task<IActionResult> UploadFotos(int id, [FromForm] List<IFormFile> fotos)
         {
             try
@@ -172,7 +173,7 @@ namespace Obligatorio.Api.Controllers
                     if (file.Length > ReporteService.MaxTamanioFoto)
                     {
                         return BadRequest(
-                            $"{file.FileName}: la imagen no puede superar los 5 MB.");
+                            $"{file.FileName}: la imagen no puede superar los 10 MB.");
                     }
 
                     if (!string.IsNullOrEmpty(file.ContentType) && !file.ContentType.StartsWith("image/"))
@@ -438,7 +439,7 @@ namespace Obligatorio.Api.Controllers
                     if (file.Length > ReporteService.MaxTamanioFoto)
                     {
                         return BadRequest(
-                            $"{file.FileName}: la imagen no puede superar los 5 MB.");
+                            $"{file.FileName}: la imagen no puede superar los 10 MB.");
                     }
 
                     if (!string.IsNullOrEmpty(file.ContentType) && !file.ContentType.StartsWith("image/"))

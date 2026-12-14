@@ -199,7 +199,7 @@ implementado, reglas de validación, casos de prueba y capturas).
 | Nuevo reporte | Descripción | Obligatoria, entre 10 y 1000 caracteres |
 | Nuevo reporte | Dirección | Obligatoria, entre 3 y 200 caracteres |
 | Nuevo reporte | Ubicación | Elegida en el mapa ("Elige la ubicación en el mapa") |
-| Nuevo reporte | Fotos | Hasta 5, de 5 MB cada una; para la IA, JPG/PNG/WEBP de hasta 2 MB |
+| Nuevo reporte | Fotos | Hasta 5, de 10 MB cada una; para la IA, JPG/PNG/WEBP de hasta 10 MB |
 | Avance / Informe | Descripción | Obligatoria, entre 5 y 2000 caracteres |
 | Avance / Informe | Dificultades y abordaje | Máximo 2000 caracteres; recursos usados, máximo 1000 |
 | Marcar solucionado | Resultado esperado | Obligatorio; comentario de hasta 1000 caracteres |

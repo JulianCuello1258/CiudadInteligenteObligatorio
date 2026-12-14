@@ -24,8 +24,8 @@ namespace Obligatorio.Api.Service
         {
             if (imagen == null || imagen.Length == 0)
                 throw new ArgumentException("Debe enviar una imagen");
-            if (imagen.Length > 2 * 1024 * 1024)
-                throw new ArgumentException("La imagen no puede superar los 2 MB");
+            if (imagen.Length > 10 * 1024 * 1024)
+                throw new ArgumentException("La imagen no puede superar los 10 MB");
             if (!TiposImagen.Contains(imagen.ContentType))
                 throw new ArgumentException("Formato no válido. Use JPG, PNG o WEBP");
 

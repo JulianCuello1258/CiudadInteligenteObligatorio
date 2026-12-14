@@ -56,7 +56,7 @@ namespace Obligatorio.Api.Controllers
                     if (file.Length > ReporteService.MaxTamanioFoto)
                     {
                         return BadRequest(
-                            $"{file.FileName}: la imagen no puede superar los 5 MB.");
+                            $"{file.FileName}: la imagen no puede superar los 10 MB.");
                     }
 
                     if (!string.IsNullOrEmpty(file.ContentType) && !file.ContentType.StartsWith("image/"))

@@ -32,7 +32,7 @@ export function FormularioReporte({ onCreado }: { onCreado: () => void }) {
           <Text style={styles.label}>Foto del problema</Text>
           <FotoParaIA onElegida={n.analizarFoto} disabled={n.analizando} />
           <Text style={styles.small}>
-            Sube una foto (hasta 2 MB) y la IA completa el formulario por ti. Después puedes cambiar lo que quieras.
+            Sube una foto (hasta 10 MB) y la IA completa el formulario por ti. Después puedes cambiar lo que quieras.
           </Text>
           {n.analizando ? <Aviso tipo="info" texto="Analizando imagen..." /> : null}
           {n.sugerencia ? (

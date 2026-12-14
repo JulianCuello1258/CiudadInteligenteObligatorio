@@ -8,13 +8,13 @@ import { local } from "./AltaFotos.styles";
 
 // ---------------- AltaFotos ----------------
 // Un botón "Subir imágenes" abre un menú desde abajo: sacar una foto con la cámara o elegirla de la galería (expo-image-picker).
-// Valida cantidad y tamaño (5 MB). No sube nada: le pasa a la pantalla la lista con onCambio.
+// Valida cantidad y tamaño (10 MB). No sube nada: le pasa a la pantalla la lista con onCambio.
 // maxFotos = null -> sin límite de cantidad (avances, informes y solución).
 export function AltaFotos({
   fotos,
   onCambio,
   maxFotos = 5,
-  maxTamanio = 5 * 1024 * 1024,
+  maxTamanio = 10 * 1024 * 1024,
 }: {
   fotos: FotoLocal[];
   onCambio: (f: FotoLocal[]) => void;

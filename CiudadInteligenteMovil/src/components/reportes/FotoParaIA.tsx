@@ -1,6 +1,6 @@
 // Elegir UNA foto para que la analice la IA (equivale al <InputFile> de "Completar con una foto" en CrearReporte.razor).
 // A diferencia de AltaFotos, no valida el tamaño: la foto se manda igual a la IA y la pantalla decide
-// si también se guarda en el reporte (hasta 5 MB). Devuelve también el tamaño en bytes.
+// si también se guarda en el reporte (hasta 10 MB). Devuelve también el tamaño en bytes.
 import { useState } from "react";
 import { Text, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";

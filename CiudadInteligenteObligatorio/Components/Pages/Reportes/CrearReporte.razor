@@ -31,7 +31,7 @@
         <div class="inst-card-body">
             <label class="inst-label">Foto del problema</label>
             <InputFile OnChange="AnalizarFoto" accept="image/jpeg,image/png,image/webp" class="form-control" />
-            <div class="inst-help">Subí una foto (hasta 2 MB) y la IA completa el formulario por vos. Después podés cambiar lo que quieras.</div>
+            <div class="inst-help">Subí una foto (hasta 10 MB) y la IA completa el formulario por vos. Después podés cambiar lo que quieras.</div>
             @if (analizando)
             {
                 <div class="alert alert-info mt-3 mb-0">Analizando imagen...</div>
@@ -148,7 +148,7 @@
     // La foto que se mandó a la IA: también se guarda en el reporte
     private IBrowserFile? fotoIA;
     private const int MaxFotos = 5;
-    private const long MaxTamanioFoto = 5 * 1024 * 1024; // 5 MB, igual que en la API
+    private const long MaxTamanioFoto = 10 * 1024 * 1024; // 10 MB, igual que en la API
     private string? errorIA;
     private string? mensaje;
     private bool guardando;
@@ -268,7 +268,7 @@
         sugerenciaAplicada = false;
         errorIA = null;
 
-        // Se guarda para subirla con el reporte (si es una imagen de hasta 5 MB)
+        // Se guarda para subirla con el reporte (si es una imagen de hasta 10 MB)
         fotoIA = e.File.ContentType.StartsWith("image/") && e.File.Size <= MaxTamanioFoto
             ? e.File
             : null;
@@ -296,7 +296,7 @@
         catch (Exception)
         {
             // Si falla la IA, el formulario sigue funcionando a mano
-            errorIA = "No pudimos leer la foto (tiene que pesar hasta 2 MB y ser JPG, PNG o WEBP). Completá el formulario a mano.";
+            errorIA = "No pudimos leer la foto (tiene que pesar hasta 10 MB y ser JPG, PNG o WEBP). Completá el formulario a mano.";
         }
         finally
         {

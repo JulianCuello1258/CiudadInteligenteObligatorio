@@ -26,7 +26,7 @@ export function useAnalisisFoto(setReporte: Dispatch<SetStateAction<ReporteCreat
       setSugerencia(await reporteApi.analizarImagen(foto));
     } catch {
       // Si falla la IA, el formulario sigue funcionando a mano
-      setErrorIA("No pudimos leer la foto (tiene que pesar hasta 2 MB y ser JPG, PNG o WEBP). Completa el formulario a mano.");
+      setErrorIA("No pudimos leer la foto (tiene que pesar hasta 10 MB y ser JPG, PNG o WEBP). Completa el formulario a mano.");
     } finally {
       setAnalizando(false);
     }

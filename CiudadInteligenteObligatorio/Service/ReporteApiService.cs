@@ -118,7 +118,7 @@ namespace CiudadInteligenteObligatorio.Service
         public async Task<SugerenciaReporteDto?> AnalizarImagenAsync(IBrowserFile archivo)
         {
             using var contenido = new MultipartFormDataContent();
-            var stream = archivo.OpenReadStream(2 * 1024 * 1024);
+            var stream = archivo.OpenReadStream(10 * 1024 * 1024);
             var archivoContenido = new StreamContent(stream);
             archivoContenido.Headers.ContentType = new MediaTypeHeaderValue(archivo.ContentType);
             contenido.Add(archivoContenido, "imagen", archivo.Name);
