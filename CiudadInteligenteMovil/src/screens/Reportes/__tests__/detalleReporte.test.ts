@@ -2,7 +2,7 @@ import { describe, expect, it, jest } from "@jest/globals";
 import { relacionConReporte, rutaVolver } from "../detalleReporteLogica";
 import { ReporteReadDto } from "../../../types";
 
-// GestionAdmin arrastra react-native-maps (nativo). Solo se reexportan las reglas puras, que son las reales.
+// GestionAdmin arrastra el mapa (WebView nativo). Solo se reexportan las reglas puras, que son las reales.
 jest.mock("../../../components/detalle/GestionAdmin", () => require("../../../components/detalle/gestion/reglas"));
 
 const reporte = (extra: Record<string, unknown> = {}) =>

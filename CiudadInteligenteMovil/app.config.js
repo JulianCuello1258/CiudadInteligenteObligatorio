@@ -1,6 +1,6 @@
 // Configuración dinámica (clase 11, Ejemplo_SIGMA_Push_Real_Expo_SDK_58/mobile/app.config.js).
-// Parte de app.json (llega como `config`) y agrega el google-services.json de Firebase y la clave de
-// Google Maps (clase10, Ejemplo_SIGMA_Tareas_MySQL_Mapas_Expo_SDK_58/frontend/app.config.js).
+// Parte de app.json (llega como `config`) y agrega el google-services.json de Firebase.
+// El mapa es Leaflet + OpenStreetMap (igual que la web), así que no hace falta clave de Google Maps.
 // google-services.json
 // no se sube a git, así que en los builds de EAS llega como variable de archivo GOOGLE_SERVICES_FILE
 // (eas env:set ... --type file). En local se usa el archivo si existe.
@@ -15,6 +15,5 @@ module.exports = ({ config }) => ({
   android: {
     ...config.android,
     googleServicesFile: process.env.GOOGLE_SERVICES_FILE ?? archivoLocal,
-    config: { ...config.android?.config, googleMaps: { apiKey: process.env.GOOGLE_MAPS_ANDROID_KEY || "" } },
   },
 });
