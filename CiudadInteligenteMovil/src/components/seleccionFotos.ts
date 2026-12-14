@@ -1,6 +1,6 @@
 import * as ImagePicker from "expo-image-picker";
-import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { File } from "expo-file-system";
+import { requireOptionalNativeModule } from "expo";
 import { FotoLocal } from "../services/api";
 import { permisoCamara } from "./permisos";
 
@@ -10,8 +10,31 @@ const LADO_MAX = 1920;
 
 const nombreJpg = (nombre: string | null | undefined) => `${(nombre || `foto_${Date.now()}`).replace(/\.[^.]+$/, "")}.jpg`;
 
+// expo-image-manipulator es nativo: un development build armado antes de agregarlo no lo trae y
+// importarlo rompería la app al abrir. Se carga solo si está; si no, la cámara comprime al 80 % (sin achicar).
+type Manipulador = typeof import("expo-image-manipulator");
+let manipulador: Manipulador | null | undefined;
+function cargarManipulador(): Manipulador | null {
+  if (manipulador === undefined) {
+    // Se pregunta primero si el módulo nativo está: un require que falla igual mostraría el error en pantalla
+    manipulador = requireOptionalNativeModule("ExpoImageManipulator")
+      ? // eslint-disable-next-line @typescript-eslint/no-require-imports
+        (require("expo-image-manipulator") as Manipulador)
+      : null;
+  }
+  return manipulador;
+}
+
+// Calidad para launchCameraAsync / launchImageLibraryAsync: 1 si después se achica, 0.8 si no se puede
+export const calidadCaptura = () => (cargarManipulador() ? 1 : 0.8);
+
 // Devuelve la foto achicada con su tamaño en bytes (ImagePicker a veces no informa fileSize)
 export async function optimizarFoto(a: ImagePicker.ImagePickerAsset): Promise<FotoLocal & { tamanio: number }> {
+  const m = cargarManipulador();
+  if (!m) {
+    return { uri: a.uri, nombre: a.fileName || `foto_${Date.now()}.jpg`, tipo: a.mimeType || "image/jpeg", tamanio: new File(a.uri).size };
+  }
+  const { ImageManipulator, SaveFormat } = m;
   const ctx = ImageManipulator.manipulate(a.uri);
   if (Math.max(a.width, a.height) > LADO_MAX) ctx.resize(a.width >= a.height ? { width: LADO_MAX } : { height: LADO_MAX });
   const imagen = await ctx.renderAsync();
@@ -35,10 +58,10 @@ export async function elegirFotos(
   }
   const r =
     origen === "camara"
-      ? await ImagePicker.launchCameraAsync({ quality: 1 })
+      ? await ImagePicker.launchCameraAsync({ quality: calidadCaptura() })
       : await ImagePicker.launchImageLibraryAsync({
           mediaTypes: ["images"],
-          quality: 1,
+          quality: calidadCaptura(),
           allowsMultipleSelection: maxFotos == null || maxFotos > 1,
           selectionLimit: maxFotos == null ? 0 : maxFotos - actuales.length,
         });

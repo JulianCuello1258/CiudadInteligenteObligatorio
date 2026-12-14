@@ -11,6 +11,7 @@ jest.mock("expo-image-manipulator", () => ({
     manipulate: () => ({ resize: mockResize, renderAsync: async () => ({ saveAsync: mockSaveAsync }) }),
   },
 }));
+jest.mock("expo", () => ({ ...jest.requireActual<object>("expo"), requireOptionalNativeModule: () => ({}) }));
 jest.mock("../permisos", () => ({ permisoCamara: jest.fn() }));
 
 const asset = (width: number, height: number, fileName: string | null = "IMG_1.heic") =>

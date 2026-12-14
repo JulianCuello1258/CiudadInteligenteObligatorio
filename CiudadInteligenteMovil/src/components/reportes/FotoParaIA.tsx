@@ -8,7 +8,7 @@ import { FotoLocal } from "../../services/api";
 import { MenuFotos, OrigenFoto, styles } from "../ui";
 import { local } from "./FotoParaIA.styles";
 import { permisoCamara } from "..";
-import { optimizarFoto } from "../seleccionFotos";
+import { calidadCaptura, optimizarFoto } from "../seleccionFotos";
 
 export type FotoElegida = FotoLocal & { tamanio: number | null };
 
@@ -27,8 +27,8 @@ export function FotoParaIA({ onElegida, disabled = false }: { onElegida: (foto: 
     }
     const r =
       origen === "camara"
-        ? await ImagePicker.launchCameraAsync({ quality: 1 })
-        : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 1 });
+        ? await ImagePicker.launchCameraAsync({ quality: calidadCaptura() })
+        : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: calidadCaptura() });
     if (r.canceled || r.assets.length === 0) return;
     // Achicada como las demás fotos (seleccionFotos.ts): la IA y la subida reciben la misma
     onElegida(await optimizarFoto(r.assets[0]));
