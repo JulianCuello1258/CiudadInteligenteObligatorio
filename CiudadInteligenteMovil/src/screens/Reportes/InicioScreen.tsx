@@ -24,7 +24,7 @@ export default function InicioScreen() {
           </Card>
           <Card>
             <Text style={styles.h2}>Mis Reportes</Text>
-            <Text style={styles.sub}>Todos los reportes has hecho, en un solo lugar.</Text>
+            <Text style={styles.sub}>Todos los reportes que hiciste, en un solo lugar.</Text>
             <Button title="Ver Reportes" variant="outline" onPress={misReportes} />
           </Card>
         </>

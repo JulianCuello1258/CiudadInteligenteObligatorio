@@ -10,7 +10,7 @@ export function CamposReporte({ n }: { n: ReturnType<typeof useNuevoReporte> }) 
     <>
       <Text style={styles.h2}>Datos del reporte</Text>
 
-      <Text style={styles.kicker}>1 · ¿Cual es el problema?</Text>
+      <Text style={styles.kicker}>1 · ¿Cuál es el problema?</Text>
       <Select
         label="Categoría"
         vacio="Elige una categoría"

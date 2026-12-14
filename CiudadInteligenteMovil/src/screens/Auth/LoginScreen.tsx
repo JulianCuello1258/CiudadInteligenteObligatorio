@@ -1,5 +1,5 @@
 // Iniciar sesión (Pages/Cuenta/Login.razor)
-import { KeyboardAvoidingView, Platform, ScrollView, Text, Image } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, Text } from "react-native";
 import { Link, Redirect } from "expo-router";
 import { useLogin } from "../../hooks/useLogin";
 import { Aviso, Button, Card, Field, styles } from "../../components/ui";
@@ -12,7 +12,6 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={[styles.content, authStyles.centrado]} keyboardShouldPersistTaps="handled">
-        <Image source={require("../../../assets/logo.png")} style={authStyles.logo} accessibilityLabel="Colonia Ciudad Inteligente" />
         <Card>
           <Text style={styles.kicker}>Acceso al Sistema</Text>
           <Text style={styles.title}>Iniciar Sesión</Text>
