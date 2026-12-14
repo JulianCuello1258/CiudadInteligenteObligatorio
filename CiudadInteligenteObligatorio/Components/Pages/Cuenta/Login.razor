@@ -10,7 +10,7 @@
     <div class="inst-auth-card">
         <div class="inst-auth-kicker">Acceso al Sistema</div>
         <h3 class="mb-1">Iniciar Sesión</h3>
-        <p class="text-muted small mb-4">Entra con tu correo y tu contraseña.</p>
+        <p class="text-muted small mb-4">Entrá con tu correo y tu contraseña.</p>
 
         @if (error != null)
         {
@@ -71,14 +71,8 @@
 
             await sesion.IniciarAsync(respuesta);
 
-            // Cada rol arranca en su pantalla principal
-            var destino = respuesta.Rol switch
-            {
-                "Administrador" => "/admin/reportes",
-                "Empleado" => "/empleado/tareas",
-                _ => "/reportes/misreportes"
-            };
-            Navigation.NavigateTo(destino);
+            // Al entrar, todos los roles arrancan en el Inicio
+            Navigation.NavigateTo("/");
         }
         catch (ApiException ex)
         {

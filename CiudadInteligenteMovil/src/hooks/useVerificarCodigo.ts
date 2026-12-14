@@ -30,7 +30,7 @@ export function useVerificarCodigo() {
         return;
       }
       await iniciar(respuesta);
-      router.replace("/gestion");
+      router.replace("/");
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "No se pudo verificar el código. Intenta de nuevo.");
     } finally {

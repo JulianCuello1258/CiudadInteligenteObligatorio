@@ -27,14 +27,7 @@ export function vigente(s: DatosSesion | null) {
   return !!s && !!s.token && new Date(s.expiraUtc).getTime() > Date.now();
 }
 
-// Pantalla principal de cada rol (igual que el login de la web)
-export function inicioDelRol(rol: string) {
-  switch (rol) {
-    case "Administrador":
-      return "/gestion" as const;
-    case "Empleado":
-      return "/tareas" as const;
-    default:
-      return "/mis-reportes" as const;
-  }
+// Pantalla a la que se entra al iniciar sesión: el Inicio para todos los roles (igual que la web)
+export function inicioDelRol(_rol: string) {
+  return "/" as const;
 }
