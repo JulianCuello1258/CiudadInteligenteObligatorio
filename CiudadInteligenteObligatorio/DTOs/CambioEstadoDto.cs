@@ -7,7 +7,7 @@ namespace CiudadInteligenteObligatorio.DTOs
     // La API tiene que respetar el orden de los estados (no se puede saltear ninguno).
     public class CambioEstadoDto
     {
-        [Required(ErrorMessage = "Elige un estado")]
+        [Required(ErrorMessage = "Elegí un estado")]
         public string Estado { get; set; } = "";
 
         [StringLength(1000, ErrorMessage = "Máximo 1000 caracteres")]

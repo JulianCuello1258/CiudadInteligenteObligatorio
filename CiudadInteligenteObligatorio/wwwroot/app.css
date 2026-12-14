@@ -522,6 +522,18 @@ a:hover, .btn-link:hover {
     margin-bottom: 0.25rem;
 }
 
+.inst-auth-logo {
+    /* Logo blanco sobre una franja azul que ocupa todo el ancho de la tarjeta */
+    display: block;
+    width: calc(100% + 4rem);
+    height: 150px;
+    margin: -1.75rem -2rem 1.5rem;
+    padding: 1.25rem;
+    box-sizing: border-box;
+    object-fit: contain;
+    background-color: var(--inst-navy);
+}
+
 /* Empty / Loading / Alert states */
 .inst-state-box {
     background-color: var(--inst-surface);

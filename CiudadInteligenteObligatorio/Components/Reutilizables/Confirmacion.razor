@@ -1,9 +1,11 @@
 ﻿@* Cuadro de confirmación ("¿Estás seguro?"). La página decide cuándo se ve con Visible.
-   Los botones son type="button" para que, si está dentro de un formulario, no lo envíen. *@
+   Los botones son type="button" para que, si está dentro de un formulario, no lo envíen.
+   Al aparecer se desplaza a la vista, por si quedó fuera de la pantalla. *@
+@inject IJSRuntime JS
 
 @if (Visible)
 {
-    <div class="inst-confirm">
+    <div class="inst-confirm" @ref="cuadro">
         <p class="mb-2"><strong>Confirmar acción.</strong> @Mensaje</p>
         <button type="button" class="btn btn-primary btn-sm me-2" @onclick="Confirmar">@TextoConfirmar</button>
         <button type="button" class="btn btn-secondary btn-sm" @onclick="Cancelar">Cancelar</button>
@@ -25,6 +27,18 @@
 
     [Parameter]
     public EventCallback OnCancelar { get; set; }
+
+    private ElementReference cuadro;
+    private bool estabaVisible;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Visible && !estabaVisible)
+        {
+            await JS.InvokeVoidAsync("pagina.mostrar", cuadro);
+        }
+        estabaVisible = Visible;
+    }
 
     private Task Confirmar() => OnConfirmar.InvokeAsync();
 

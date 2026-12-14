@@ -1,4 +1,4 @@
-@page "/empleado/tareas"
+﻿@page "/empleado/tareas"
 @rendermode InteractiveServer
 @inject ReparacionApiService reparacionApiService
 @inject SesionUsuario sesion
@@ -11,7 +11,7 @@
         <div>
             <span class="inst-page-kicker">Área de Empleados</span>
             <h3 class="inst-page-title">Mis Tareas</h3>
-            <p class="inst-page-subtitle">Los reportes en los que trabajas. Te marcamos en cuáles eres el líder.</p>
+            <p class="inst-page-subtitle">Los reportes en los que trabajás. Te marcamos en cuáles sos el líder.</p>
         </div>
     </div>
 
@@ -38,7 +38,7 @@
     else if (tareas.Items.Count == 0)
     {
         <div class="inst-state-box">
-            <p class="mb-0">No tienes tareas asignadas por ahora.</p>
+            <p class="mb-0">No tenés tareas asignadas por ahora.</p>
         </div>
     }
     else
@@ -75,7 +75,7 @@
 
         if (sesion.UsuarioId == 0)
         {
-            error = "No se pudo identificar tu usuario. Cierra sesión y vuelve a entrar.";
+            error = "No se pudo identificar tu usuario. Cerrá sesión y volvé a entrar.";
             cargando = false;
             return;
         }

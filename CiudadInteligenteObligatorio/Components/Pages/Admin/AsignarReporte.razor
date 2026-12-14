@@ -1,4 +1,4 @@
-@page "/admin/reportes/{Id:int}/asignar"
+﻿@page "/admin/reportes/{Id:int}/asignar"
 @rendermode InteractiveServer
 @inject ReporteApiService reporteApiService
 @inject UsuarioApiService usuarioApiService
@@ -186,7 +186,7 @@
         error = null;
         if (seleccionEmpleados.Count == 0)
         {
-            error = "Elige al menos un empleado.";
+            error = "Elegí al menos un empleado.";
             return;
         }
         if (liderId == null || !seleccionEmpleados.Contains(liderId.Value))

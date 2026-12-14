@@ -73,7 +73,7 @@
                 <div>
                     <strong>¿Se solucionó el problema?</strong>
                     <div class="small text-muted">
-                        @(EsAdministrador && !EsAutor ? "El equipo marcó este reporte como solucionado. Puedes confirmarlo o reabrirlo." : "El equipo marcó tu reporte como solucionado. Confírmanos si quedó bien.")
+                        @(EsAdministrador && !EsAutor ? "El equipo marcó este reporte como solucionado. Podés confirmarlo o reabrirlo." : "El equipo marcó tu reporte como solucionado. Confirmanos si quedó bien.")
                     </div>
                 </div>
 
@@ -101,7 +101,7 @@
                         <textarea class="form-control" rows="2" @bind="motivoReapertura" placeholder="Ej: El foco volvió a apagarse a los dos días"></textarea>
                         <div class="inst-help">El reporte vuelve a "En proceso" para que el equipo lo revise.</div>
                         <div class="d-flex justify-content-end gap-2 mt-3">
-                            <button type="button" class="btn btn-secondary btn-sm" @onclick="() => reabriendo = false">Cancelar</button>
+                            <button type="button" class="btn btn-secondary btn-sm" @onclick="() => { reabriendo = false; errorConfirmacion = null; }">Cancelar</button>
                             <button type="button" class="btn btn-primary btn-sm" @onclick="() => ResponderConfirmacion(false)" disabled="@enviandoConfirmacion">Reabrir reporte</button>
                         </div>
                     </div>
@@ -514,7 +514,7 @@
                             </div>
                             <ValidationMessage For="@(() => solucion.ResultadoEsperado)" />
 
-                            <label class="inst-label mt-3">Comentario @(solucion.ResultadoEsperado == false ? "(cuenta qué faltó)" : "(opcional)")</label>
+                            <label class="inst-label mt-3">Comentario @(solucion.ResultadoEsperado == false ? "(contá qué faltó)" : "(opcional)")</label>
                             <InputTextArea @bind-Value="solucion.Comentario" class="form-control" rows="2" />
                             <ValidationMessage For="@(() => solucion.Comentario)" />
 
@@ -607,7 +607,7 @@
                                 <span>Marcar como duplicado</span>
                             </div>
                             <div class="inst-card-body">
-                                <p class="small text-muted mb-2">Si otro reporte ya describe este mismo problema, elígelo como principal.</p>
+                                <p class="small text-muted mb-2">Si otro reporte ya describe este mismo problema, elegilo como principal.</p>
 
                                 @if (errorDuplicado != null)
                                 {
@@ -715,7 +715,7 @@
             error = ex.Codigo switch
             {
                 404 => "No se encontró el reporte.",
-                403 => "No tienes permiso para ver este reporte.",
+                403 => "No tenés permiso para ver este reporte.",
                 _ => ex.Message
             };
         }
@@ -809,7 +809,7 @@
         errorVerificacion = null;
         if (FotosSinVerificar > 0)
         {
-            errorVerificacion = "Primero verifica todas las fotos del reporte.";
+            errorVerificacion = "Primero verificá todas las fotos del reporte.";
             return;
         }
         confirmandoVerificacion = true;
@@ -936,7 +936,7 @@
 
         if (principalBuscadoId == null || principalBuscadoId <= 0)
         {
-            errorDuplicado = "Ingresa el número del reporte principal.";
+            errorDuplicado = "Ingresá el número del reporte principal.";
             return;
         }
         if (principalBuscadoId == Id)
@@ -1020,12 +1020,12 @@
         errorSolucion = null;
         if (fotosSolucion.Count == 0)
         {
-            errorSolucion = "Adjunta al menos una foto del resultado.";
+            errorSolucion = "Adjuntá al menos una foto del resultado.";
             return;
         }
         if (solucion.ResultadoEsperado == false && string.IsNullOrWhiteSpace(solucion.Comentario))
         {
-            errorSolucion = "Si el resultado no fue el esperado, cuenta qué faltó en el comentario.";
+            errorSolucion = "Si el resultado no fue el esperado, contá qué faltó en el comentario.";
             return;
         }
         confirmandoSolucion = true;
@@ -1069,7 +1069,7 @@
         errorConfirmacion = null;
         if (!solucionado && string.IsNullOrWhiteSpace(motivoReapertura))
         {
-            errorConfirmacion = "Para reabrir el reporte tienes que indicar el motivo.";
+            errorConfirmacion = "Para reabrir el reporte tenés que indicar el motivo.";
             return;
         }
         if (motivoReapertura.Length > 500)

@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace CiudadInteligenteObligatorio.Models
 {
@@ -8,7 +8,7 @@ namespace CiudadInteligenteObligatorio.Models
         [Required(ErrorMessage = "El nombre es obligatorio")]
         [StringLength(100, ErrorMessage = "Máximo 100 caracteres")]
         public string Nombre { get; set; }
-        [Range(1, int.MaxValue, ErrorMessage = "Elege una categoría")]
+        [Range(1, int.MaxValue, ErrorMessage = "Elegí una categoría")]
         public int CategoriaId { get; set; }
     }
 }

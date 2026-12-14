@@ -35,15 +35,8 @@
 }
 
 .inst-crest {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 4px;
-    background-color: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(196, 154, 44, 0.6);
-    color: #f3d27a;
+    height: 40px;
+    width: auto;
     flex-shrink: 0;
 }
 

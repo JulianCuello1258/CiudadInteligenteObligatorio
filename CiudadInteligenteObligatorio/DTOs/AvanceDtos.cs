@@ -11,7 +11,7 @@ namespace CiudadInteligenteObligatorio.DTOs
         [RegularExpression("^(Avance|Informe)$", ErrorMessage = "El tipo debe ser Avance o Informe")]
         public string Tipo { get; set; } = "Avance";
 
-        [Required(ErrorMessage = "Describe el trabajo realizado")]
+        [Required(ErrorMessage = "Describí el trabajo realizado")]
         [StringLength(2000, MinimumLength = 5, ErrorMessage = "La descripción debe tener entre 5 y 2000 caracteres")]
         public string Descripcion { get; set; } = "";
 

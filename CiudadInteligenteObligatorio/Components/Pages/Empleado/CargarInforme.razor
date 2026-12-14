@@ -19,7 +19,7 @@
         <div>
             <span class="inst-page-kicker">Informe del día</span>
             <h3 class="inst-page-title">@(Reemplaza.HasValue ? "Corregir informe" : "Informe de jornada") — Reporte #@Id</h3>
-            <p class="inst-page-subtitle">Cuenta qué se hizo hoy y agrega fotos del trabajo.</p>
+            <p class="inst-page-subtitle">Contá qué se hizo hoy y agregá fotos del trabajo.</p>
         </div>
         <a href="/empleado/tareas/@Id" class="btn btn-secondary btn-sm">Volver a la tarea</a>
     </div>
@@ -39,11 +39,6 @@
         @if (Reemplaza.HasValue)
         {
             <div class="alert alert-info">Vas a cargar una <strong>nueva versión</strong> del informe. La versión anterior no se borra: queda guardada como "versión anterior".</div>
-        }
-
-        @if (error != null)
-        {
-            <div class="alert alert-danger">@error</div>
         }
 
         <div class="inst-card inst-card-accent">
@@ -90,10 +85,15 @@
                     <AltaFotos OnCambio="FotosElegidas" MaxFotos="null" />
 
                     <Confirmacion Visible="confirmando"
-                                  Mensaje="Revisa que todo esté bien: una vez enviado no se puede borrar, solo corregir con una versión nueva."
+                                  Mensaje="Revisá que todo esté bien: una vez enviado no se puede borrar, solo corregir con una versión nueva."
                                   TextoConfirmar="Sí, enviar informe"
                                   OnConfirmar="Enviar"
                                   OnCancelar="() => confirmando = false" />
+
+                    @if (error != null)
+                    {
+                        <div class="alert alert-danger mt-3">@error</div>
+                    }
 
                     <div class="inst-form-actions">
                         <a href="/empleado/tareas/@Id" class="btn btn-secondary">Cancelar</a>
@@ -192,12 +192,12 @@
         error = null;
         if (!string.IsNullOrWhiteSpace(informe.Dificultades) && string.IsNullOrWhiteSpace(informe.AbordajeDificultades))
         {
-            error = "Cuenta cómo resolvieron (o van a resolver) las dificultades.";
+            error = "Contá cómo resolvieron (o van a resolver) las dificultades.";
             return;
         }
         if (fotos.Count == 0)
         {
-            error = "Adjunta al menos una foto del trabajo.";
+            error = "Adjuntá al menos una foto del trabajo.";
             return;
         }
         confirmando = true;
@@ -254,7 +254,7 @@
             }
             else
             {
-                avisoDictado = "Este navegador no permite dictar (prueba con Chrome o Edge).";
+                avisoDictado = "Este navegador no permite dictar (probá con Chrome o Edge).";
             }
         }
         catch (JSException)
@@ -281,8 +281,8 @@
         avisoDictado = error switch
         {
             "" => null,
-            "not-allowed" => "Permite el uso del micrófono en el navegador para poder dictar.",
-            "no-speech" => "No se escuchó nada. Prueba de nuevo.",
+            "not-allowed" => "Permití el uso del micrófono en el navegador para poder dictar.",
+            "no-speech" => "No se escuchó nada. Probá de nuevo.",
             _ => "Se cortó el dictado."
         };
         return InvokeAsync(StateHasChanged);

@@ -13,7 +13,7 @@
         <div>
             <span class="inst-page-kicker">Nuevo reporte</span>
             <h3 class="inst-page-title">Crear Reporte</h3>
-            <p class="inst-page-subtitle">Cuéntanos qué problema hay y dónde está.</p>
+            <p class="inst-page-subtitle">Contanos qué problema hay y dónde está.</p>
         </div>
         <a href="/reportes/misreportes" class="btn btn-secondary btn-sm">Volver a mis reportes</a>
     </div>
@@ -31,14 +31,14 @@
         <div class="inst-card-body">
             <label class="inst-label">Foto del problema</label>
             <InputFile OnChange="AnalizarFoto" accept="image/jpeg,image/png,image/webp" class="form-control" />
-            <div class="inst-help">Sube una foto (hasta 2 MB) y la IA completa el formulario por ti. Después puedes cambiar lo que quieras.</div>
+            <div class="inst-help">Subí una foto (hasta 2 MB) y la IA completa el formulario por vos. Después podés cambiar lo que quieras.</div>
             @if (analizando)
             {
                 <div class="alert alert-info mt-3 mb-0">Analizando imagen...</div>
             }
             @if (sugerenciaAplicada)
             {
-                <div class="alert alert-success mt-3 mb-0">La IA completó el formulario. Revisa los datos antes de enviar.</div>
+                <div class="alert alert-success mt-3 mb-0">La IA completó el formulario. Revisá los datos antes de enviar.</div>
             }
             @if (errorIA != null)
             {
@@ -55,12 +55,12 @@
             <EditForm EditContext="editContext" OnValidSubmit="GuardarReporte">
                 <DataAnnotationsValidator />
 
-                <div class="inst-section-title">1 · ¿Cual es el problema?</div>
+                <div class="inst-section-title">1 · ¿Cuál es el problema?</div>
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label class="inst-label">Categoría</label>
                         <InputSelect @bind-Value="reporte.CategoriaId" @bind-Value:after="CargarTipos" class="form-select">
-                            <option value="0">Elige una categoría</option>
+                            <option value="0">Elegí una categoría</option>
                             @foreach (var categoria in categorias)
                             {
                                 <option value="@categoria.Id">@categoria.Nombre</option>
@@ -72,7 +72,7 @@
                     <div class="col-md-6">
                         <label class="inst-label">Tipo de problema</label>
                         <InputSelect @bind-Value="reporte.TipoProblemaId" class="form-select" disabled="@(categoriaSeleccionada == null)">
-                            <option value="0">Elige un tipo de problema</option>
+                            <option value="0">Elegí un tipo de problema</option>
                             @if (categoriaSeleccionada != null)
                             {
                                 @foreach (var tipoProblema in categoriaSeleccionada.Tipos)
@@ -100,7 +100,7 @@
                 <div class="inst-section-title">2 · ¿Dónde está?</div>
                 @* Mapa de Leaflet (wwwroot/mapa.js): toma la ubicación del dispositivo y se puede cambiar con un clic *@
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                    <span class="inst-help mt-0">@(avisoMapa ?? "Usamos la ubicación de tu dispositivo. Si no es el lugar exacto, haz clic en el mapa para cambiarla.")</span>
+                    <span class="inst-help mt-0">@(avisoMapa ?? "Usamos la ubicación de tu dispositivo. Si no es el lugar exacto, hacé clic en el mapa para cambiarla.")</span>
                     <button type="button" class="btn btn-outline-primary btn-sm" @onclick="Ubicarme">📍 Usar ubicación actual</button>
                 </div>
                 <div id="mapa-reporte" class="inst-map"></div>
@@ -220,7 +220,7 @@
             reporte.Direccion = direccion.Length > 200 ? direccion[..200] : direccion;
         }
 
-        // Para que se borre el mensaje "Elige la ubicación en el mapa"
+        // Para que se borre el mensaje "Elegí la ubicación en el mapa"
         editContext.NotifyFieldChanged(editContext.Field(nameof(ReporteCreateDto.Latitud)));
         editContext.NotifyFieldChanged(editContext.Field(nameof(ReporteCreateDto.Direccion)));
         await InvokeAsync(StateHasChanged);
@@ -230,7 +230,7 @@
     [JSInvokable]
     public Task SinUbicacion()
     {
-        avisoMapa = "No pudimos tomar la ubicación de tu dispositivo. Haz clic en el mapa para marcar el lugar.";
+        avisoMapa = "No pudimos tomar la ubicación de tu dispositivo. Hacé clic en el mapa para marcar el lugar.";
         return InvokeAsync(StateHasChanged);
     }
 
@@ -296,7 +296,7 @@
         catch (Exception)
         {
             // Si falla la IA, el formulario sigue funcionando a mano
-            errorIA = "No pudimos leer la foto (tiene que pesar hasta 2 MB y ser JPG, PNG o WEBP). Completa el formulario a mano.";
+            errorIA = "No pudimos leer la foto (tiene que pesar hasta 2 MB y ser JPG, PNG o WEBP). Completá el formulario a mano.";
         }
         finally
         {
@@ -342,7 +342,7 @@
         {
             mensaje = idCreado != null
                 ? $"El reporte se creó (N° {idCreado}), pero no se pudieron subir las fotos."
-                : "No se pudo crear el reporte. Prueba de nuevo.";
+                : "No se pudo crear el reporte. Probá de nuevo.";
         }
         finally
         {

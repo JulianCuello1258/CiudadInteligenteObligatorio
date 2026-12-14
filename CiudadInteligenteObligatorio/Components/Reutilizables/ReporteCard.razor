@@ -8,7 +8,7 @@
             <h5 class="inst-record-title">@Reporte.Categoria · @Reporte.TipoProblema</h5>
             @if (EsLider)
             {
-                <span class="inst-tag inst-tag-gold">Eres el líder</span>
+                <span class="inst-tag inst-tag-gold">@TextoLider</span>
             }
             @if (Reporte.Reabierto)
             {
@@ -66,6 +66,10 @@
     // Si se pasa, indica si ese empleado es el líder del reporte (Mis tareas)
     [Parameter]
     public int? EmpleadoId { get; set; }
+
+    // Texto de la etiqueta del líder: "Sos el líder" en Mis Tareas, "Líder" cuando lo ve el administrador
+    [Parameter]
+    public string TextoLider { get; set; } = "Sos el líder";
 
     private bool EsLider => EmpleadoId.HasValue && Reporte.Empleados.Any(e => e.EmpleadoId == EmpleadoId && e.EsLider);
 }

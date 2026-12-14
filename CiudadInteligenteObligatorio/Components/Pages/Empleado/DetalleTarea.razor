@@ -26,7 +26,7 @@
                     @reporte.Categoria · @reporte.TipoProblema
                     @if (EsLider)
                     {
-                        <span class="inst-tag inst-tag-gold ms-2">Eres el líder</span>
+                        <span class="inst-tag inst-tag-gold ms-2">Sos el líder</span>
                     }
                 </p>
             }
@@ -58,7 +58,7 @@
     {
         @if (!EstaAsignado)
         {
-            <div class="alert alert-warning">No estás asignado a este reporte: puedes verlo pero no modificarlo.</div>
+            <div class="alert alert-warning">No estás asignado a este reporte: podés verlo pero no modificarlo.</div>
         }
 
         <Confirmacion Visible="confirmandoInicio"
@@ -74,7 +74,7 @@
 
         @if (reporte.Reabierto && CosasEstaticasUtiles.EstadosEnCurso.Contains(reporte.Estado))
         {
-            <div class="alert alert-warning">El reporte fue <strong>reabierto</strong>: el problema seguía. Revisa el motivo en el historial.</div>
+            <div class="alert alert-warning">El reporte fue <strong>reabierto</strong>: el problema seguía. Revisá el motivo en el historial.</div>
         }
 
         <div class="row g-3">
@@ -152,7 +152,7 @@
                                 </div>
                                 <ValidationMessage For="@(() => solucion.ResultadoEsperado)" />
 
-                                <label class="inst-label mt-3">Comentario @(solucion.ResultadoEsperado == false ? "(cuenta qué faltó)" : "(opcional)")</label>
+                                <label class="inst-label mt-3">Comentario @(solucion.ResultadoEsperado == false ? "(contá qué faltó)" : "(opcional)")</label>
                                 <InputTextArea @bind-Value="solucion.Comentario" class="form-control" rows="2" />
                                 <ValidationMessage For="@(() => solucion.Comentario)" />
 
@@ -511,12 +511,12 @@
         errorSolucion = null;
         if (fotosSolucion.Count == 0)
         {
-            errorSolucion = "Adjunta al menos una foto del resultado.";
+            errorSolucion = "Adjuntá al menos una foto del resultado.";
             return;
         }
         if (solucion.ResultadoEsperado == false && string.IsNullOrWhiteSpace(solucion.Comentario))
         {
-            errorSolucion = "Si el resultado no fue el esperado, cuenta qué faltó en el comentario.";
+            errorSolucion = "Si el resultado no fue el esperado, contá qué faltó en el comentario.";
             return;
         }
         confirmandoSolucion = true;
@@ -573,7 +573,7 @@
             }
             else
             {
-                avisoDictado = "Este navegador no permite dictar (prueba con Chrome o Edge).";
+                avisoDictado = "Este navegador no permite dictar (probá con Chrome o Edge).";
             }
         }
         catch (JSException)
@@ -600,8 +600,8 @@
         avisoDictado = error switch
         {
             "" => null,
-            "not-allowed" => "Permite el uso del micrófono en el navegador para poder dictar.",
-            "no-speech" => "No se escuchó nada. Prueba de nuevo.",
+            "not-allowed" => "Permití el uso del micrófono en el navegador para poder dictar.",
+            "no-speech" => "No se escuchó nada. Probá de nuevo.",
             _ => "Se cortó el dictado."
         };
         return InvokeAsync(StateHasChanged);

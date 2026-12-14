@@ -8,13 +8,13 @@ namespace CiudadInteligenteObligatorio.DTOs
     // La API tiene que rechazarlo (400) si queda alguna foto sin verificar.
     public class VerificacionDto
     {
-        [Range(1, int.MaxValue, ErrorMessage = "Elige la categoría")]
+        [Range(1, int.MaxValue, ErrorMessage = "Elegí la categoría")]
         public int CategoriaId { get; set; }
 
-        [Range(1, int.MaxValue, ErrorMessage = "Elige el tipo de problema")]
+        [Range(1, int.MaxValue, ErrorMessage = "Elegí el tipo de problema")]
         public int TipoProblemaId { get; set; }
 
-        [Required(ErrorMessage = "Elige la prioridad")]
+        [Required(ErrorMessage = "Elegí la prioridad")]
         [RegularExpression("^(Alta|Media|Baja)$", ErrorMessage = "La prioridad debe ser Alta, Media o Baja")]
         public string Prioridad { get; set; } = "";
     }
@@ -24,7 +24,7 @@ namespace CiudadInteligenteObligatorio.DTOs
     // (campos: resultadoEsperado, comentario, fotos). Es obligatoria al menos una foto.
     public class SolucionDto
     {
-        [Required(ErrorMessage = "Indica si el resultado fue el esperado")]
+        [Required(ErrorMessage = "Indicá si el resultado fue el esperado")]
         public bool? ResultadoEsperado { get; set; }
 
         [StringLength(1000, ErrorMessage = "Máximo 1000 caracteres")]
@@ -48,7 +48,7 @@ namespace CiudadInteligenteObligatorio.DTOs
     // El reporte queda vinculado al principal (ReportePrincipalId) y no se borra.
     public class MarcarDuplicadoDto
     {
-        [Range(1, int.MaxValue, ErrorMessage = "Ingresa el número del reporte principal")]
+        [Range(1, int.MaxValue, ErrorMessage = "Ingresá el número del reporte principal")]
         public int ReportePrincipalId { get; set; }
     }
 }

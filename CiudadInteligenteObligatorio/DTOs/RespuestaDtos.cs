@@ -14,7 +14,7 @@ namespace CiudadInteligenteObligatorio.DTOs
     // Se manda en POST api/reportes/{id}/respuestas
     public class RespuestaCreateDto
     {
-        [Required(ErrorMessage = "Escribe la respuesta")]
+        [Required(ErrorMessage = "Escribí la respuesta")]
         [StringLength(1000, MinimumLength = 3, ErrorMessage = "La respuesta debe tener entre 3 y 1000 caracteres")]
         public string Mensaje { get; set; } = "";
     }

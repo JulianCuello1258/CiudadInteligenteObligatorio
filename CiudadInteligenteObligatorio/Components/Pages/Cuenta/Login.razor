@@ -22,13 +22,13 @@
 
             <div class="mb-3">
                 <label for="loginEmail" class="form-label">Correo electrónico</label>
-                <InputText id="loginEmail" type="email" @bind-Value="modelo.Email" class="form-control" placeholder="Ingresa tu correo electrónico" />
+                <InputText id="loginEmail" type="email" @bind-Value="modelo.Email" class="form-control" placeholder="Ingresá tu correo electrónico" />
                 <ValidationMessage For="@(() => modelo.Email)" />
             </div>
 
             <div class="mb-4">
                 <label for="loginPassword" class="form-label">Contraseña</label>
-                <InputText id="loginPassword" type="password" @bind-Value="modelo.Password" class="form-control" placeholder="Ingresa tu contraseña" />
+                <InputText id="loginPassword" type="password" @bind-Value="modelo.Password" class="form-control" placeholder="Ingresá tu contraseña" />
                 <ValidationMessage For="@(() => modelo.Password)" />
             </div>
 
@@ -37,7 +37,7 @@
             </button>
 
             <p class="text-center small text-muted mt-3 mb-0 pt-3 border-top">
-                ¿No tienes cuenta? <a href="/registro">Regístrate aquí</a>
+                ¿No tenés cuenta? <a href="/registro">Registrate acá</a>
             </p>
         </EditForm>
     </div>
@@ -83,17 +83,17 @@
         catch (ApiException ex)
         {
             // 403 = usuario inactivo (la API manda el motivo)
-            error = ex.Codigo == 403 && ex.Message.StartsWith("No tienes permiso")
-                ? "Tu usuario está inactivo. Comunícate con la administración."
+            error = ex.Codigo == 403 && ex.Message.StartsWith("No tenés permiso")
+                ? "Tu usuario está inactivo. Comunicate con la administración."
                 : ex.Message;
         }
         catch (HttpRequestException)
         {
-            error = "No se pudo conectar con la API (https://localhost:7001). Revisa que la API esté corriendo.";
+            error = "No se pudo conectar con la API (https://localhost:7001). Revisá que la API esté corriendo.";
         }
         catch (Exception)
         {
-            error = "No se pudo iniciar sesión. Intenta de nuevo.";
+            error = "No se pudo iniciar sesión. Intentá de nuevo.";
         }
         finally
         {
