@@ -3,10 +3,12 @@ import { useState } from "react";
 import { useRouter } from "expo-router";
 import { authApi } from "../services";
 import { ApiError } from "../services/api";
+import { inicioDelRol, useSesion } from "../context/SesionContext";
 import { ModeloRegistro, validarRegistro } from "../screens/Auth/validacionAuth";
 
 export function useRegistro() {
   const router = useRouter();
+  const { iniciar } = useSesion();
   const [modelo, setModelo] = useState<ModeloRegistro>({ nombre: "", email: "", password: "", confirmarPassword: "" });
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +28,14 @@ export function useRegistro() {
         setError("El correo ya está registrado.");
         return;
       }
-      router.replace("/login");
+      // La API no devuelve token al registrar: se inicia sesión con los mismos datos y se entra directo
+      const sesion = await authApi.login(modelo.email.trim(), modelo.password).catch(() => null);
+      if (!sesion || sesion.requiereCodigo) {
+        router.replace("/login");
+        return;
+      }
+      await iniciar(sesion);
+      router.replace(inicioDelRol(sesion.rol));
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "No fué posible crear la cuenta. Intenta de nuevo.");
     } finally {
