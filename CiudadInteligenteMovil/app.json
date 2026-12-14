@@ -20,7 +20,7 @@
     "android": {
       "package": "com.ciudadinteligente.movil",
       "adaptiveIcon": {
-        "backgroundColor": "#003366",
+        "backgroundColor": "#00224E",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -41,9 +41,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#003366",
+          "backgroundColor": "#00224E",
           "image": "./assets/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 220
         }
       ],
       "expo-dev-client",

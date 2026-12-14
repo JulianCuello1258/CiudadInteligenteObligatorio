@@ -1,5 +1,5 @@
 // Crear una cuenta de ciudadano (Pages/Cuenta/Registro.razor)
-import { KeyboardAvoidingView, Platform, ScrollView, Text } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, Text, Image } from "react-native";
 import { Link } from "expo-router";
 import { useRegistro } from "../../hooks/useRegistro";
 import { Aviso, Button, Card, Field, styles } from "../../components/ui";
@@ -11,6 +11,7 @@ export default function RegistroScreen() {
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <Image source={require("../../../assets/logo.png")} style={authStyles.logo} accessibilityLabel="Colonia Ciudad Inteligente" />
         <Card>
           <Text style={styles.kicker}>Registro Ciudadano</Text>
           <Text style={styles.title}>Crear una cuenta</Text>
